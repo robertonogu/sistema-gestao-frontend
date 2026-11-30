@@ -10,7 +10,7 @@ const UNSORTED_EXPENSE_CATEGORIES: { [category: string]: SubCategoryType[] } = {
   ],
   [CategoryType.TAXES]: [
     SubCategoryType.IVA, SubCategoryType.IRC, SubCategoryType.IES, SubCategoryType.FONT_RETENTION,
-    SubCategoryType.IMI, SubCategoryType.FINES_PENALTIES, SubCategoryType.LATE_PAYMENT_INTEREST,
+    SubCategoryType.IMI, SubCategoryType.AIMI, SubCategoryType.FINES_PENALTIES, SubCategoryType.LATE_PAYMENT_INTEREST,
     SubCategoryType.LEGAL_COSTS, SubCategoryType.OTHER_TAXES
   ],
   [CategoryType.PEOPLE]: [
