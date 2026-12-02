@@ -126,11 +126,21 @@ export class ListCurrentAccountsComponent implements OnInit {
 
     this.currentAccountLogService.exportCurrentAccountLogs(this.selectedOrigin, this.filters).subscribe({
       next: async (result) => {
-        const logs = result.objectList;
+        let logs = result.objectList;
+        let openingBalance = 0;
+        if (logs.length > 0) {
+          const first = logs[0];
+          if (first.description === 'Saldo inicial') {
+            openingBalance = first.balance;
+            logs = logs.slice(1);
+          } else {
+            openingBalance = first.balance - first.credit + first.debt;
+          }
+        }
         const dates = logs.map(log => parseLocalDate(log.date as any));
         const totalCredit = logs.reduce((sum, log) => sum + log.credit, 0);
         const totalDebt = logs.reduce((sum, log) => sum + log.debt, 0);
-        const balance = logs.length > 0 ? logs[logs.length - 1].balance : 0;
+        const balance = logs.length > 0 ? logs[logs.length - 1].balance : openingBalance;
 
         await exportStatementPdf({
           title: `Extrato da Conta Corrente de ${this.selectedOriginType} - ${this.selectedOriginName}`,
@@ -138,12 +148,13 @@ export class ListCurrentAccountsComponent implements OnInit {
           company: 'ALVEDA GOLD, LDA',
           fontSize: 8,
           singleLine: true,
-          head: ['Data', 'Documento', 'Método', 'Crédito', 'Débito', 'Saldo'],
-          columnWidths: { 0: 19, 1: 46, 2: 28, 3: 28, 4: 28, 5: 32 },
+          head: ['Data', 'Método', 'Descrição', 'Crédito', 'Débito', 'Saldo'],
+          columnWidths: { 0: 18, 1: 38, 2: 57, 3: 22, 4: 22, 5: 24 },
+          transported: `Saldo transportado: ${euros(openingBalance)}`,
           body: logs.map((log, i) => [
             dates[i]?.toLocaleDateString('pt-PT') ?? '',
-            log.documentNumber ?? '',
             log.paymentMethod ? (this.PaymentMethod[log.paymentMethod] ?? log.paymentMethod) : '',
+            log.description ?? '',
             log.credit !== 0 || log.debt === 0 ? euros(log.credit) : '',
             log.debt !== 0 ? euros(log.debt) : '',
             euros(log.balance)

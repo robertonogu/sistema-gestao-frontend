@@ -14,6 +14,7 @@ export interface StatementPdf {
     company?: string;
     fontSize?: number;
     singleLine?: boolean;
+    transported?: string;
     fileName: string;
 }
 
@@ -70,12 +71,21 @@ export async function exportStatementPdf(data: StatementPdf): Promise<void> {
             cellPadding: { top: 2.2, bottom: 1, left: 1.2, right: 1.2 } },
         columnStyles,
         head: [data.head],
-        body: data.body,
+        body: data.transported
+            ? [[{ content: data.transported, colSpan: data.head.length, styles: { halign: 'center', fontStyle: 'bold' } }], ...data.body]
+            : data.body,
         foot: data.foot,
         showFoot: 'lastPage',
         didParseCell: (hook) => {
             if (hook.section === 'body') {
-                const first = hook.row.index === 0;
+                const offset = data.transported ? 1 : 0;
+                if (offset && hook.row.index === 0) {
+                    hook.cell.styles.cellPadding = { top: 2.2, bottom: 2.2, left: 1.2, right: 1.2 };
+                    hook.cell.styles.lineColor = 0;
+                    hook.cell.styles.lineWidth = { bottom: 0.5 };
+                    return;
+                }
+                const first = hook.row.index === offset;
                 const last = hook.row.index === hook.table.body.length - 1;
                 if (first || last) {
                     hook.cell.styles.cellPadding = { top: first ? 2.2 : 0.8, bottom: last && data.foot ? 2.2 : 0.8, left: 1.2, right: 1.2 };
