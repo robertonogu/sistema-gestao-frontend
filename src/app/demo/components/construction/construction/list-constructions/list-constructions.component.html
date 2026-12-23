@@ -1,115 +1,166 @@
-﻿<div class="grid">
-    <div class="col-12 lg:col-6 xl:col-3" *ngFor="let construction of favouriteConstructions">
-        <div *ngIf="construction.favourite" class="cursor-pointer" (click)="goToDetails(construction)">
-            <p-card header="{{ construction.name }}" subheader="{{ construction.client }}">
-                <ng-template pTemplate="header">
-                    <div class="relative mx-auto">
-                        <i
-                            (click)="addFavorite(construction); $event.stopPropagation()"
-                            class="absolute pi pi-star text-yellow-300 text-2xl cursor-pointer"
-                            [ngStyle]="{ 'left.px': 5, 'top.px': 5 }" 
-                        >
-                        </i>
-                        <img alt="Card" class="favourite-img" [src]="construction.imageUrl || 'assets/demo/images/product/product-placeholder.svg'" />
-                    </div>
-                </ng-template>
-                <div class="flex justify-content-around">
-                    <div class="text-center">
-                        <p class="text-green-500 font-semibold">{{ construction.netValueReceived | number: '1.2-2' }} €</p>
-                        <p class="font-bold">Recebido</p>
-                    </div>
-                    <p-divider layout="vertical" />
-                    <div class="text-center">
-                        <p class="text-red-500 font-semibold">{{ construction.amountToReceive | number: '1.2-2' }} €</p>
-                        <p class="font-bold">A Receber</p>
-                    </div>
-                </div>
-            </p-card>
+﻿<div class="list-page">
+
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">Obras</h1>
+            <p class="page-sub" *ngIf="!isFirstLoad">{{ totalRecords }} {{ totalRecords === 1 ? 'obra registada' : 'obras registadas' }}</p>
+        </div>
+        <div class="page-actions">
+            <button
+                class="p-button-rounded p-button-outlined"
+                (click)="newConstruction()"
+                label="Nova obra"
+                icon="pi pi-plus"
+                pButton
+                type="button"
+            ></button>
+            <button
+                class="p-button-rounded p-button-outlined"
+                type="button"
+                pButton
+                pTooltip="Exportar"
+                tooltipPosition="bottom"
+                icon="pi pi-download"
+                aria-label="Exportar"
+            ></button>
         </div>
     </div>
-</div>
 
-<div class="grid">
-	<div class="col-12">
-		<div class="card">
-
-            <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-                <div class="text-900 text-xl font-semibold">Obras</div>
-                <div class="flex gap-2 sm:ml-auto">
-                    <button 
-                        class="p-button-rounded p-button-outlined"
-                        (click)="newConstruction()" 
-                        label="Nova"
-                        icon="pi pi-plus" 
-                        pButton 
-                        type="button"  
-                    ></button>
-                    <button 
-                        class="p-button-rounded"
-                        type="button" 
-                        pButton 
-                        pTooltip="Exportar" 
-                        tooltipPosition="bottom" 
-                        icon="pi pi-download" 
-                    ></button>
+    <ng-container *ngIf="isFirstLoad">
+        <div class="fav-grid">
+            <div class="fav-card" *ngFor="let s of [1, 2, 3, 4]">
+                <p-skeleton height="140px" borderRadius="0"></p-skeleton>
+                <div class="fav-body">
+                    <p-skeleton width="70%" height="1.2rem" styleClass="mb-2"></p-skeleton>
+                    <p-skeleton width="45%" height="0.9rem" styleClass="mb-4"></p-skeleton>
+                    <p-skeleton height="8px"></p-skeleton>
                 </div>
             </div>
+        </div>
+    </ng-container>
 
-			<p-table 
-                currentPageReportTemplate="{first} de {last} de {totalRecords} obras"
-                dataKey="name"
+    <section *ngIf="!isFirstLoad && favouriteConstructions && favouriteConstructions.length > 0">
+        <div class="section-head">
+            <h2 class="section-title">Favoritas</h2>
+            <span class="section-sub">{{ favouriteConstructions.length }} de 4</span>
+        </div>
+
+        <div class="fav-grid">
+            <article
+                class="fav-card"
+                *ngFor="let construction of favouriteConstructions; trackBy: trackById"
+                (click)="goToDetails(construction)"
+                tabindex="0"
+                (keydown.enter)="goToDetails(construction)"
+            >
+                <div class="fav-media">
+                    <img
+                        alt=""
+                        class="favourite-img"
+                        [src]="construction.imageUrl || 'assets/demo/images/product/product-placeholder.svg'"
+                    />
+                    <button
+                        type="button"
+                        class="fav-star"
+                        pTooltip="Remover dos favoritos"
+                        tooltipPosition="bottom"
+                        aria-label="Remover dos favoritos"
+                        (click)="addFavorite(construction); $event.stopPropagation()"
+                    >
+                        <i class="pi pi-star-fill"></i>
+                    </button>
+                </div>
+
+                <div class="fav-body">
+                    <div class="fav-name" [title]="construction.name">{{ construction.name }}</div>
+                    <div class="fav-client">{{ clientOf(construction) || 'Sem cliente' }}</div>
+
+                    <div class="fav-progress">
+                        <div class="fav-progress-bar">
+                            <span [style.width.%]="receivedPct(construction)"></span>
+                        </div>
+                        <span class="fav-progress-pct">{{ receivedPct(construction) | number: '1.0-0' }}%</span>
+                    </div>
+
+                    <div class="fav-values">
+                        <div>
+                            <div class="fav-label">Recebido</div>
+                            <div class="fav-amount fav-in">{{ construction.netValueReceived | number: '1.2-2' }} €</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="fav-label">A receber</div>
+                            <div class="fav-amount fav-out">{{ construction.amountToReceive | number: '1.2-2' }} €</div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="table-section">
+        <div class="section-head">
+            <h2 class="section-title">Todas as obras</h2>
+        </div>
+
+        <div class="card table-card">
+            <p-table
+                currentPageReportTemplate="{first} a {last} de {totalRecords} obras"
+                dataKey="constructionId"
                 [lazy]="true"
                 [loading]="loading"
                 (onLazyLoad)="nextPage($event)"
                 (onRowSelect)="onRowSelect($event)"
                 [paginator]="true"
                 [rows]="20"
-                [rowsPerPageOptions]="[5, 10, 20, 50, 100]" 
+                [rowsPerPageOptions]="[5, 10, 20, 50, 100]"
                 selectionMode="single"
                 [showCurrentPageReport]="true"
-                styleClass="p-datatable-striped" 
+                styleClass="construction-table"
                 [totalRecords]="totalRecords"
-                [tableStyle]="{ 'min-width': '50rem' }"
                 [value]="constructions"
             >
 
                 <ng-template pTemplate="header">
                     <tr>
-                        <th><i class="pi pi-star" ></i></th>
-                        <th>Número</th>
-                        <th>Nome</th>
-                        <th>Cliente</th>
-                        <th>Orçamento Inicial</th>
-                        <th>Valor Recebido</th>
-                        <th>Valor a Receber</th>
-                        <th>Ações</th>
+                        <th class="col-star"></th>
+                        <th>Obra</th>
+                        <th class="col-client">Cliente</th>
+                        <th class="num">Orçamento</th>
+                        <th class="num">Recebido</th>
+                        <th class="num">A receber</th>
+                        <th class="col-actions"></th>
                     </tr>
                 </ng-template>
 
                 <ng-template pTemplate="body" let-construction>
                     <tr [pSelectableRow]="construction" class="cursor-pointer">
-                        <td>
-                            <i
+                        <td class="col-star">
+                            <button
+                                type="button"
+                                class="star-btn"
+                                [class.is-on]="construction.favourite"
+                                [attr.aria-label]="construction.favourite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'"
                                 (click)="addFavorite(construction); $event.stopPropagation()"
-                                class="pi pi-star cursor-pointer"
-                                [ngClass]="construction.favourite ? 'text-yellow-500' : '' "
                             >
-                            </i>
+                                <i class="pi" [ngClass]="construction.favourite ? 'pi-star-fill' : 'pi-star'"></i>
+                            </button>
                         </td>
-                        <td>{{ construction.constructionNumber }}</td>
-                        <td>{{ construction.name }}</td>
-                        <td>{{ construction.clientName }}</td>
-                        <td>{{ construction.initialBudget | number: '1.2-2' }} €</td>
-                        <td>{{ construction.netValueReceived | number: '1.2-2' }} €</td>
-                        <td>{{ construction.amountToReceive | number: '1.2-2' }} €</td>
-                        <td>
+                        <td class="col-name">
+                            <div class="row-name">{{ construction.name }}</div>
+                            <div class="row-code">{{ construction.constructionNumber }}</div>
+                        </td>
+                        <td class="col-client" data-label="Cliente">{{ clientOf(construction) || '–' }}</td>
+                        <td class="num" data-label="Orçamento">{{ construction.initialBudget | number: '1.2-2' }} €</td>
+                        <td class="num in" data-label="Recebido">{{ construction.netValueReceived | number: '1.2-2' }} €</td>
+                        <td class="num out" data-label="A receber">{{ construction.amountToReceive | number: '1.2-2' }} €</td>
+                        <td class="col-actions">
                             <p-button
                                 pRipple
                                 icon="pi pi-pencil"
-                                class="mr-2"
                                 [rounded]="true"
                                 [text]="true"
                                 severity="success"
+                                ariaLabel="Editar"
                                 (click)="editConstruction(construction); $event.stopPropagation()"
                             />
                             <p-button
@@ -118,15 +169,26 @@
                                 severity="danger"
                                 [rounded]="true"
                                 [text]="true"
+                                ariaLabel="Eliminar"
+                                (click)="$event.stopPropagation()"
                             />
                         </td>
                     </tr>
                 </ng-template>
-                
-            </p-table>
 
-		</div>
-	</div>
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="7" class="empty-cell">
+                            <i class="pi pi-building"></i>
+                            <div>Ainda não há obras registadas.</div>
+                        </td>
+                    </tr>
+                </ng-template>
+
+            </p-table>
+        </div>
+    </section>
+
 </div>
 
 <p-toast />

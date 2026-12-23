@@ -1,13 +1,14 @@
 <div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="card tx-list">
 
-            <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-                <div class="text-900 text-xl font-semibold">Saldos</div>
-                <div class="flex sm:ml-auto">
+            <div class="tx-head">
+                <h1 class="tx-title">Saldos</h1>
+                <div class="tx-actions-bar">
                     <button
-                        class="p-button-rounded"
+                        class="p-button-outlined"
                         icon="pi pi-download"
+                        label="Exportar"
                         pButton
                         pTooltip="Exportar PDF"
                         tooltipPosition="bottom"
@@ -18,7 +19,7 @@
                 </div>
             </div>
 
-			<p-table
+			<p-table styleClass="tx-table"
                 [tableStyle]="{ 'min-width': '30rem' }"
                 [value]="balances"
                 [loading]="loading"
@@ -41,11 +42,11 @@
 
                 <ng-template pTemplate="body" let-balance>
                     <tr class="cursor-pointer" (click)="openStatement(balance)">
-                        <td>{{ balance.name }}</td>
-                        <td class="text-right font-semibold" [ngClass]="balanceColor(balance.balance)">
+                        <td class="tx-main">{{ balance.name }}</td>
+                        <td class="text-right font-semibold num" [ngClass]="balanceColor(balance.balance)" data-label="Saldo">
                             {{ abs(balance.balance) | number: '1.2-2' }} €
                         </td>
-                        <td class="text-right"><i class="pi pi-angle-right text-500"></i></td>
+                        <td class="text-right num"><i class="pi pi-angle-right text-500"></i></td>
                     </tr>
                 </ng-template>
 

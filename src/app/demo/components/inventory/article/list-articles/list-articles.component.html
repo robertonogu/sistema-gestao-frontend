@@ -1,22 +1,31 @@
 <div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="card tx-list">
 
             <p-tabView [activeIndex]="activeTab" (onChange)="handleChange($event)">
                 <p-tabPanel header="Entrada">
 
-                    <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-                        <div class="text-900 text-xl font-semibold">Entrada de Artigos</div>
-                        <div class="flex sm:ml-auto">
-                            <button 
-                                class="p-button-rounded"
-                                icon="pi pi-download" 
+                    <div class="tx-head">
+                        <h1 class="tx-title">Entrada de Artigos</h1>
+                        <div class="tx-actions-bar">
+                    <button
+                        class="p-button-text p-button-secondary"
+                        (click)="dtEntries.clear(); dtEntries.clearState()"
+                        icon="pi pi-filter-slash"
+                        label="Limpar filtros"
+                        pButton
+                        type="button"
+                    ></button>
+                    <button 
+                                class="p-button-outlined"
+                                icon="pi pi-download"
+                        label="Exportar" 
                                 pTooltip="Exportar" 
                                 tooltipPosition="bottom" 
                                 pButton 
                                 type="button" 
                             ></button>
-                        </div>
+                </div>
                     </div>
 
                     <p-table #dtEntries
@@ -30,16 +39,9 @@
                         [tableStyle]="{ 'min-width': '50rem' }"
                         currentPageReportTemplate="{first} de {last} de {totalRecords} registos totais"
                         [rowsPerPageOptions]="[5, 10, 20, 50, 100]"
-                        styleClass="p-datatable-striped"
-                        [totalRecords]="entriesTotal"
+                        styleClass="tx-table" [totalRecords]="entriesTotal"
                         [value]="stockEntries"
                     >
-                        <ng-template pTemplate="caption">
-                            <div class="flex justify-content-end">
-                                <button pButton type="button" icon="pi pi-filter-slash" label="Limpar filtros"
-                                    class="p-button-outlined p-button-sm" (click)="dtEntries.clear(); dtEntries.clearState()"></button>
-                            </div>
-                        </ng-template>
 
 
                         <ng-template pTemplate="header">
@@ -81,24 +83,24 @@
                                         </p-columnFilter>
                                     </div>
                                 </th>
-                                <th>Quantidade</th>
+                                <th class="num">Quantidade</th>
                                 <th>Unidade</th>
-                                <th>Valor Unitário</th>
-                                <th>Valor Total</th>
+                                <th class="num">Valor Unitário</th>
+                                <th class="num">Valor Total</th>
                             </tr>
                         </ng-template>
 
                         <ng-template pTemplate="body" let-article>
                             <tr>
-                                <td>{{ article.date | date: 'dd/MM/yyyy' }}</td>
-                                <td>{{ article.articleCode }}</td>
-                                <td>{{ article.documentNumber }}</td>
-                                <td>{{ article.origin }}</td>
-                                <td>{{ article.articleName }}</td>
-                                <td>{{ article.quantity }}</td>
-                                <td>{{ article.unit }}</td>
-                                <td>{{ article.unitValue | number: '1.2-2' }} €</td>
-                                <td>{{ article.totalValue | number: '1.2-2' }} €</td>
+                                <td data-label="Data">{{ article.date | date: 'dd/MM/yyyy' }}</td>
+                                <td data-label="Código">{{ article.articleCode }}</td>
+                                <td data-label="Número de Documento">{{ article.documentNumber }}</td>
+                                <td data-label="Origem">{{ article.origin }}</td>
+                                <td class="tx-main">{{ article.articleName }}</td>
+                                <td class="num" data-label="Quantidade">{{ article.quantity }}</td>
+                                <td data-label="Unidade">{{ article.unit }}</td>
+                                <td class="num" data-label="Valor Unitário">{{ article.unitValue | number: '1.2-2' }} €</td>
+                                <td class="num" data-label="Valor Total">{{ article.totalValue | number: '1.2-2' }} €</td>
 
                             </tr>
                         </ng-template>
@@ -109,11 +111,19 @@
 
                 <p-tabPanel header="Saída">
 
-                    <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-                        <div class="text-900 text-xl font-semibold">Saída de Artigos</div>
-                        <div class="flex sm:ml-auto">
-                            <button label="Novo" (click)="newArticleExit()" type="button" pButton icon="pi pi-plus" class="p-button-rounded p-button-outlined"></button>
-                        </div>
+                    <div class="tx-head">
+                        <h1 class="tx-title">Saída de Artigos</h1>
+                        <div class="tx-actions-bar">
+                    <button
+                        class="p-button-text p-button-secondary"
+                        (click)="dtExits.clear(); dtExits.clearState()"
+                        icon="pi pi-filter-slash"
+                        label="Limpar filtros"
+                        pButton
+                        type="button"
+                    ></button>
+                    <button label="Novo" (click)="newArticleExit()" type="button" pButton icon="pi pi-plus" ></button>
+                </div>
                     </div>
 
                     <p-table #dtExits
@@ -127,16 +137,9 @@
                         [tableStyle]="{ 'min-width': '50rem' }"
                         currentPageReportTemplate="{first} de {last} de {totalRecords} registos totais"
                         [rowsPerPageOptions]="[5, 10, 20, 50, 100]"
-                        styleClass="p-datatable-striped"
-                        [totalRecords]="exitsTotal"
+                        styleClass="tx-table" [totalRecords]="exitsTotal"
                         [value]="stockExits"
                     >
-                        <ng-template pTemplate="caption">
-                            <div class="flex justify-content-end">
-                                <button pButton type="button" icon="pi pi-filter-slash" label="Limpar filtros"
-                                    class="p-button-outlined p-button-sm" (click)="dtExits.clear(); dtExits.clearState()"></button>
-                            </div>
-                        </ng-template>
 
 
                         <ng-template pTemplate="header">
@@ -178,10 +181,10 @@
                                         </p-columnFilter>
                                     </div>
                                 </th>
-                                <th>Quantidade</th>
+                                <th class="num">Quantidade</th>
                                 <th>Unidade</th>
-                                <th>Valor Unitário</th>
-                                <th>Valor Total</th>
+                                <th class="num">Valor Unitário</th>
+                                <th class="num">Valor Total</th>
                                 <th>Obra</th>
                                 <th></th>
                             </tr>
@@ -189,17 +192,17 @@
 
                         <ng-template pTemplate="body" let-article>
                             <tr>
-                                <td>{{ article.date | date: 'dd/MM/yyyy' }}</td>
-                                <td>{{ article.articleCode }}</td>
-                                <td>{{ article.documentNumber }}</td>
-                                <td>{{ article.origin }}</td>
-                                <td>{{ article.articleName }}</td>
-                                <td>{{ article.quantity }}</td>
-                                <td>{{ article.unit }}</td>
-                                <td>{{ article.unitValue | number: '1.2-2' }} €</td>
-                                <td>{{ article.totalValue | number: '1.2-2' }} €</td>
-                                <td>{{ article.constructionName }}</td>
-                                <td>
+                                <td data-label="Data">{{ article.date | date: 'dd/MM/yyyy' }}</td>
+                                <td data-label="Código">{{ article.articleCode }}</td>
+                                <td data-label="Número de Documento">{{ article.documentNumber }}</td>
+                                <td data-label="Origem">{{ article.origin }}</td>
+                                <td class="tx-main">{{ article.articleName }}</td>
+                                <td class="num" data-label="Quantidade">{{ article.quantity }}</td>
+                                <td data-label="Unidade">{{ article.unit }}</td>
+                                <td class="num" data-label="Valor Unitário">{{ article.unitValue | number: '1.2-2' }} €</td>
+                                <td class="num" data-label="Valor Total">{{ article.totalValue | number: '1.2-2' }} €</td>
+                                <td data-label="Obra">{{ article.constructionName }}</td>
+                                <td class="tx-actions">
                                     <button
                                         *ngIf="article.expenseId"
                                         pButton
@@ -219,10 +222,18 @@
 
                 <p-tabPanel header="Stock">
 
-                    <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-                        <div class="text-900 text-xl font-semibold">Stock</div>
-                        <div class="flex gap-2 sm:ml-auto">
-                            <p-calendar 
+                    <div class="tx-head">
+                        <h1 class="tx-title">Stock</h1>
+                        <div class="tx-actions-bar">
+                    <button
+                        class="p-button-text p-button-secondary"
+                        (click)="dtStock.clear(); dtStock.clearState()"
+                        icon="pi pi-filter-slash"
+                        label="Limpar filtros"
+                        pButton
+                        type="button"
+                    ></button>
+                    <p-calendar 
                                 (onSelect)="getStockAsOfDate()"
                                 [(ngModel)]="date"
                                 dateFormat="dd/mm/yy"
@@ -230,8 +241,9 @@
                                 [showIcon]="true" 
                                 inputId="icondisplay" 
                             />
-                            <button type="button" pButton pTooltip="Exportar" tooltipPosition="bottom" icon="pi pi-download" class="p-button-rounded"></button>
-                        </div>
+                    <button type="button" pButton pTooltip="Exportar" tooltipPosition="bottom" icon="pi pi-download"
+                        label="Exportar" class="p-button-outlined"></button>
+                </div>
                     </div>
 
                     <p-table #dtStock
@@ -245,16 +257,9 @@
                         [tableStyle]="{ 'min-width': '50rem' }"
                         currentPageReportTemplate="{first} de {last} de {totalRecords} registos totais"
                         [rowsPerPageOptions]="[5, 10, 20, 50, 100]"
-                        styleClass="p-datatable-striped"
-                        [totalRecords]="stockTotal"
+                        styleClass="tx-table" [totalRecords]="stockTotal"
                         [value]="articlesStock"
                     >
-                        <ng-template pTemplate="caption">
-                            <div class="flex justify-content-end">
-                                <button pButton type="button" icon="pi pi-filter-slash" label="Limpar filtros"
-                                    class="p-button-outlined p-button-sm" (click)="dtStock.clear(); dtStock.clearState()"></button>
-                            </div>
-                        </ng-template>
 
 
                         <ng-template pTemplate="header">
@@ -295,23 +300,23 @@
                                         </p-columnFilter>
                                     </div>
                                 </th>
-                                <th>Quantidade em Stock</th>
+                                <th class="num">Quantidade em Stock</th>
                                 <th>Unidade</th>
-                                <th>Valor Unitário</th>
-                                <th>Valor Total</th>
+                                <th class="num">Valor Unitário</th>
+                                <th class="num">Valor Total</th>
                             </tr>
                         </ng-template>
 
                         <ng-template pTemplate="body" let-article>
                             <tr>
-                                <td>{{ article.code }}</td>
-                                <td>{{ article.documentNumber }}</td>
-                                <td>{{ article.origin }}</td>
-                                <td>{{ article.name }}</td>
-                                <td>{{ article.quantity }}</td>
-                                <td>{{ article.unit }}</td>
-                                <td>{{ article.unitValue | number: '1.2-2' }} €</td>
-                                <td>{{ article.totalValue | number: '1.2-2' }} €</td>
+                                <td data-label="Código">{{ article.code }}</td>
+                                <td data-label="Número de Documento">{{ article.documentNumber }}</td>
+                                <td data-label="Origem">{{ article.origin }}</td>
+                                <td class="tx-main">{{ article.name }}</td>
+                                <td class="num" data-label="Quantidade em Stock">{{ article.quantity }}</td>
+                                <td data-label="Unidade">{{ article.unit }}</td>
+                                <td class="num" data-label="Valor Unitário">{{ article.unitValue | number: '1.2-2' }} €</td>
+                                <td class="num" data-label="Valor Total">{{ article.totalValue | number: '1.2-2' }} €</td>
                             </tr>
                         </ng-template>
 

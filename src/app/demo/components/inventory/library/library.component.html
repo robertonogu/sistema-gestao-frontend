@@ -1,7 +1,7 @@
 <div class="grid">
 	<div class="col-12">
-		<div class="card">
-			<div class="text-900 text-xl font-semibold mb-3">Biblioteca</div>
+		<div class="card tx-list">
+			<div class="tx-head"><h1 class="tx-title">Biblioteca</h1></div>
 			<p-table #dt
 				[value]="books"
 				[loading]="loading"
@@ -9,8 +9,7 @@
 				[rows]="10"
 				[rowsPerPageOptions]="[10, 25, 50]"
 				[globalFilterFields]="['name', 'supplier', 'documentNumber']"
-				styleClass="p-datatable-striped"
-				[tableStyle]="{ 'min-width': '50rem' }">
+				styleClass="tx-table" [tableStyle]="{ 'min-width': '50rem' }">
 				<ng-template pTemplate="caption">
 					<span class="p-input-icon-left">
 						<i class="pi pi-search"></i>
@@ -29,12 +28,12 @@
 				</ng-template>
 				<ng-template pTemplate="body" let-book>
 					<tr>
-						<td>{{ book.name }}</td>
-						<td>{{ book.date | date:'dd/MM/yyyy' }}</td>
-						<td>{{ book.supplier }}</td>
-						<td>{{ book.documentNumber }}</td>
-						<td class="text-right">{{ book.quantity }}</td>
-						<td class="text-right">{{ book.totalValue | currency:'EUR' }}</td>
+						<td class="tx-main">{{ book.name }}</td>
+						<td data-label="Data">{{ book.date | date:'dd/MM/yyyy' }}</td>
+						<td data-label="Fornecedor">{{ book.supplier }}</td>
+						<td data-label="Documento">{{ book.documentNumber }}</td>
+						<td class="text-right num" data-label="Quantidade">{{ book.quantity }}</td>
+						<td class="text-right num" data-label="Valor">{{ book.totalValue | currency:'EUR' }}</td>
 					</tr>
 				</ng-template>
 				<ng-template pTemplate="emptymessage">

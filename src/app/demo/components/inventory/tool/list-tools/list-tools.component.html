@@ -1,23 +1,24 @@
 ﻿<div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="card tx-list">
 
-            <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-                <div class="text-900 text-xl font-semibold">Ferramentas</div>
-                <div class="flex gap-2 sm:ml-auto">
+            <div class="tx-head">
+                <h1 class="tx-title">Ferramentas</h1>
+                <div class="tx-actions-bar">
                     <button
-                        class="p-button-rounded p-button-outlined"
-                        (click)="newTool()"
-                        icon="pi pi-plus"
-                        label="Nova"
+                        class="p-button-outlined"
+                        icon="pi pi-download"
+                        label="Exportar"
+                        pTooltip="Exportar"
+                        tooltipPosition="bottom"
                         pButton
                         type="button"
                     ></button>
                     <button
-                        class="p-button-rounded"
-                        icon="pi pi-download"
-                        pTooltip="Exportar"
-                        tooltipPosition="bottom"
+                        
+                        (click)="newTool()"
+                        icon="pi pi-plus"
+                        label="Nova"
                         pButton
                         type="button"
                     ></button>
@@ -33,8 +34,7 @@
                 [rows]="20"
                 [rowsPerPageOptions]="[5, 10, 20, 50, 100]"
                 [showCurrentPageReport]="true"
-                styleClass="p-datatable-striped"
-                [totalRecords]="totalRecords"
+                styleClass="tx-table" [totalRecords]="totalRecords"
                 [tableStyle]="{ 'min-width': '50rem' }"
                 [value]="tools"
             >
@@ -46,7 +46,7 @@
                         <th>Marca</th>
                         <th>Modelo</th>
                         <th>Localização</th>
-                        <th>Valor de Compra</th>
+                        <th class="num">Valor de Compra</th>
                         <th>Estado</th>
                         <th>Ações</th>
                     </tr>
@@ -54,14 +54,14 @@
 
                 <ng-template pTemplate="body" let-tool>
                     <tr>
-                        <td class="font-bold">{{ tool.code }}</td>
-                        <td>{{ tool.name }}</td>
-                        <td>{{ tool.brand }}</td>
-                        <td>{{ tool.model }}</td>
-                        <td>{{ tool.location }}</td>
-                        <td>{{ tool.purchaseValue | number: '1.2-2' }} €</td>
-                        <td><span [class]="'tool-badge status-' + tool.status.toLowerCase()">{{ toolStatus[tool.status] }}</span></td>
-                        <td>
+                        <td class="font-bold" data-label="Código">{{ tool.code }}</td>
+                        <td class="tx-main">{{ tool.name }}</td>
+                        <td data-label="Marca">{{ tool.brand }}</td>
+                        <td data-label="Modelo">{{ tool.model }}</td>
+                        <td data-label="Localização">{{ tool.location }}</td>
+                        <td class="num" data-label="Valor de Compra">{{ tool.purchaseValue | number: '1.2-2' }} €</td>
+                        <td data-label="Estado"><span [class]="'tool-badge status-' + tool.status.toLowerCase()">{{ toolStatus[tool.status] }}</span></td>
+                        <td class="tx-actions">
                             <p-button
                                 pRipple
                                 icon="pi pi-pencil"

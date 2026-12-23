@@ -1,23 +1,24 @@
 ﻿<div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="card tx-list">
 
-            <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-                <div class="text-900 text-xl font-semibold">Viaturas</div>
-                <div class="flex gap-2 sm:ml-auto">
+            <div class="tx-head">
+                <h1 class="tx-title">Viaturas</h1>
+                <div class="tx-actions-bar">
                     <button 
-                        class="p-button-rounded p-button-outlined"
-                        (click)="newVehicle()" 
-                        icon="pi pi-plus" 
-                        label="Novo"
+                        class="p-button-outlined"
+                        icon="pi pi-download"
+                        label="Exportar" 
+                        pTooltip="Exportar" 
+                        tooltipPosition="bottom" 
                         pButton 
                         type="button" 
                     ></button>
                     <button 
-                        class="p-button-rounded"
-                        icon="pi pi-download" 
-                        pTooltip="Exportar" 
-                        tooltipPosition="bottom" 
+                        
+                        (click)="newVehicle()" 
+                        icon="pi pi-plus" 
+                        label="Novo"
                         pButton 
                         type="button" 
                     ></button>
@@ -33,8 +34,7 @@
                 [rows]="20"
                 [rowsPerPageOptions]="[5, 10, 20, 50, 100]"
                 [showCurrentPageReport]="true"
-                styleClass="p-datatable-striped" 
-                [totalRecords]="totalRecords"
+                styleClass="tx-table" [totalRecords]="totalRecords"
                 [tableStyle]="{ 'min-width': '50rem' }"
                 [value]="vehicles"
             >
@@ -45,19 +45,19 @@
                         <th>Inspeção</th>
                         <th>Seguro</th>
                         <th>IUC</th>
-                        <th>Valor por Quilómetro</th>
+                        <th class="num">Valor por Quilómetro</th>
                         <th>Ações</th>
                     </tr>
                 </ng-template>
 
                 <ng-template pTemplate="body" let-vehicle>
                     <tr>
-                        <td class="font-bold text-primary cursor-pointer" pTooltip="Ver painel da viatura" (click)="openVehicle(vehicle)">{{ vehicle.registration }}</td>
-                        <td>{{ vehicle.inspectionDate | date: 'dd/MM/yyyy' }}</td>
-                        <td>{{ vehicle.insuranceDate | date: 'dd/MM/yyyy' }}</td>
-                        <td>{{ vehicle.roadTaxDate | date: 'dd/MM/yyyy' }}</td>
-                        <td>{{ vehicle.valueKilometer | number: '1.2-2' }} €</td>
-                        <td>
+                        <td class="font-bold text-primary cursor-pointer tx-main" pTooltip="Ver painel da viatura" (click)="openVehicle(vehicle)">{{ vehicle.registration }}</td>
+                        <td data-label="Inspeção">{{ vehicle.inspectionDate | date: 'dd/MM/yyyy' }}</td>
+                        <td data-label="Seguro">{{ vehicle.insuranceDate | date: 'dd/MM/yyyy' }}</td>
+                        <td data-label="IUC">{{ vehicle.roadTaxDate | date: 'dd/MM/yyyy' }}</td>
+                        <td class="num" data-label="Valor por Quilómetro">{{ vehicle.valueKilometer | number: '1.2-2' }} €</td>
+                        <td class="tx-actions">
                             <p-button
                                 pRipple
                                 icon="pi pi-pencil"

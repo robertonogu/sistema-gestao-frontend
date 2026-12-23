@@ -1,27 +1,33 @@
 <div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="card tx-list">
 
-            <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-                <div class="text-900 text-xl font-semibold">Despesas</div>
-                <div class="flex gap-2 sm:ml-auto">
-                    <button 
-                        class="p-button-rounded p-button-outlined"
-                        (click)="newExpense()" 
-                        icon="pi pi-plus" 
-                        label="Nova"
-                        pButton 
-                        type="button" 
+            <div class="tx-head">
+                <h1 class="tx-title">Despesas</h1>
+                <div class="tx-actions-bar">
+                    <button
+                        class="p-button-text p-button-secondary"
+                        (click)="dt.clear(); dt.clearState()"
+                        icon="pi pi-filter-slash"
+                        label="Limpar filtros"
+                        pButton
+                        type="button"
                     ></button>
                     <button
-                        class="p-button-rounded"
+                        class="p-button-outlined"
                         icon="pi pi-download"
-                        pTooltip="Exportar"
-                        tooltipPosition="bottom"
+                        label="Exportar"
                         pButton
                         type="button"
                         [loading]="exporting"
                         (click)="exportPdf()"
+                    ></button>
+                    <button
+                        (click)="newExpense()"
+                        icon="pi pi-plus"
+                        label="Nova"
+                        pButton
+                        type="button"
                     ></button>
                 </div>
             </div>
@@ -41,18 +47,11 @@
                 selectionMode="single" 
                 [(selection)]="selectedExpense" 
                 dataKey="expenseId"
-                styleClass="p-datatable-striped" 
-                [showCurrentPageReport]="true"
+                styleClass="tx-table" [showCurrentPageReport]="true"
                 [totalRecords]="totalRecords"
                 [tableStyle]="{ 'min-width': '50rem' }"
                 [value]="expenses"
             >
-			    <ng-template pTemplate="caption">
-			        <div class="flex justify-content-end">
-			            <button pButton type="button" icon="pi pi-filter-slash" label="Limpar filtros"
-			                class="p-button-outlined p-button-sm" (click)="dt.clear(); dt.clearState()"></button>
-			        </div>
-			    </ng-template>
 
 
                 <ng-template pTemplate="header">
@@ -121,8 +120,8 @@
                             </div>
                         </th>
                         <th>Meio de Pagamento</th>
-                        <th>Valor Total</th>
-                        <th>Valor Pendente</th>
+                        <th class="num">Valor Total</th>
+                        <th class="num">Valor Pendente</th>
                         <th>Data Limite</th>
                         <th>Ações</th>
                     </tr>
@@ -130,12 +129,12 @@
 
                 <ng-template pTemplate="body" let-expense>
                     <tr [pSelectableRow]="expense">
-                        <td class="text-center">
+                        <td class="text-center tx-status">
                             <span [class]="'status-dot status-' + expense.paymentStatus.toLowerCase()"
                                   [pTooltip]="PaymentStatus[expense.paymentStatus]" tooltipPosition="top"></span>
                         </td>
-                        <td>{{ expense.date | date: 'dd/MM/yyyy' }}</td>
-                        <td>
+                        <td data-label="Data">{{ expense.date | date: 'dd/MM/yyyy' }}</td>
+                        <td data-label="Categoria">
                             <span *ngFor="let c of expense.categories"
                                   class="category-dot"
                                   [style.background]="categoryColor(c)"
@@ -144,13 +143,13 @@
                                 {{ categoryInitial(c) }}
                             </span>
                         </td>
-                        <td class="font-semibold">{{ expense.documentNumber }}</td>
-                        <td>{{ expense.origin }}</td>
-                        <td>{{ paymentMethodsLabel(expense.paymentMethods) }}</td>
-                        <td>{{ expense.totalValue | number: '1.2-2' }} €</td>
-                        <td>{{ expense.pendingValue | number: '1.2-2' }} €</td>
-                        <td>{{ expense.paymentDeadline | date: 'dd/MM/yyyy' }}</td>
-                        <td>
+                        <td class="tx-main">{{ expense.documentNumber }}</td>
+                        <td data-label="Origem">{{ expense.origin }}</td>
+                        <td data-label="Pagamento">{{ paymentMethodsLabel(expense.paymentMethods) }}</td>
+                        <td class="num" data-label="Valor total">{{ expense.totalValue | number: '1.2-2' }} €</td>
+                        <td class="num" data-label="Pendente">{{ expense.pendingValue | number: '1.2-2' }} €</td>
+                        <td data-label="Data limite">{{ expense.paymentDeadline | date: 'dd/MM/yyyy' }}</td>
+                        <td class="tx-actions">
                             <p-button
                                 pRipple
                                 icon="pi pi-pencil"

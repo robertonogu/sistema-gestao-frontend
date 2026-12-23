@@ -45,7 +45,13 @@ export class AppMenuComponent implements OnInit, OnDestroy {
             {
                 label: 'Dashboard',
                 icon: 'pi pi-home',
-                routerLink: ['/']
+                items: [
+                    {
+                        label: 'Visão geral',
+                        icon: 'pi pi-fw pi-home',
+                        routerLink: ['/']
+                    }
+                ]
             },
             {
                 label: "Atalhos",

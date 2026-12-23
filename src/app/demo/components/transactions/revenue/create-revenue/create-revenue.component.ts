@@ -200,7 +200,6 @@ export class CreateRevenueComponent {
     const saleLines = this.buildSaleLines();
     if (saleLines === null) return;
     this.revenue = new RevenueCreation(this.date, this.selectedRevenueType, this.documentNumber, this.selectedOrigin, this.selectedAccount, this.selectedPaymentMethod, this.totalValue, this.iva, 0, saleLines);
-    console.log(this.revenue);
     if (this.revenue != null) {
       this.revenueService.createRevenue(this.revenue).subscribe({
         next: () => {

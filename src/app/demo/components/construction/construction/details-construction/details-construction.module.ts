@@ -23,6 +23,7 @@ import { ChartModule } from 'primeng/chart';
 import { CardModule } from "primeng/card";
 import { TagModule } from "primeng/tag";
 import { TreeSelectModule } from 'primeng/treeselect';
+import { SkeletonModule } from 'primeng/skeleton';
 
 @NgModule({
 	imports: [
@@ -45,7 +46,8 @@ import { TreeSelectModule } from 'primeng/treeselect';
     DetailsConstructionRoutingModule,
     CardModule,
     TagModule,
-    TreeSelectModule
+    TreeSelectModule,
+    SkeletonModule
 ],
 	declarations: [DetailsConstructionComponent, MaterialDetailsComponent, WorkLogDetailsComponent, ExternalServiceDetailsComponent]
 })

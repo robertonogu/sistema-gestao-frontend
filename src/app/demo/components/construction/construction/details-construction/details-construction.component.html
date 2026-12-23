@@ -1,10 +1,13 @@
+<ng-container *ngIf="constructionDetails; else estado">
 <header class="obra-header">
     <div class="obra-photo">
       <img *ngIf="constructionDetails.imageUrl; else fotoPlaceholder"
            [src]="constructionDetails.imageUrl"
            [alt]="constructionDetails.name" />
       <ng-template #fotoPlaceholder>
-        <div class="obra-photo-placeholder">[ FOTO ]</div>
+        <div class="obra-photo-placeholder">
+          <i class="pi pi-building"></i>
+        </div>
       </ng-template>
     </div>
 
@@ -12,50 +15,56 @@
       <div class="obra-main">
         <div class="obra-id">
           <p-tag value="Em curso" severity="warning"></p-tag>
-          <span class="muted mono">{{ constructionDetails.constructionNumber }}</span>
+          <span class="obra-code">Obra {{ constructionDetails.constructionNumber }}</span>
         </div>
 
         <h1 class="obra-name">{{ constructionDetails.name }}</h1>
 
-        <div class="obra-morada muted">
-          {{ constructionDetails.client }} · {{ constructionDetails.address }}
-        </div>
+        <ul class="obra-facts">
+          <li *ngIf="constructionDetails.client"><i class="pi pi-user"></i>{{ constructionDetails.client }}</li>
+          <li *ngIf="constructionDetails.address"><i class="pi pi-map-marker"></i>{{ constructionDetails.address }}</li>
+        </ul>
 
         <div class="obra-progress">
           <div class="progress-head">
-            <span>Progresso temporal · {{ constructionDetails.daysElapsed }}/{{ constructionDetails.totalDays }} dias</span>
-            <span class="mono">{{ constructionDetails.timeProgress | number:'1.0-0' }}%</span>
+            <span>Prazo: {{ constructionDetails.daysElapsed }} de {{ constructionDetails.totalDays }} dias</span>
+            <span class="mono" [class.danger]="timeOverrun > 0">{{ constructionDetails.timeProgress | number:'1.0-0' }}%</span>
           </div>
 
           <div class="progress-track">
-            <div class="progress-fill" [style.width.%]="constructionDetails.timeProgress"></div>
+            <div class="progress-fill" [class.overrun]="timeOverrun > 0" [style.width.%]="progressFill"></div>
+          </div>
+
+          <div *ngIf="timeOverrun > 0" class="progress-alert">
+            <i class="pi pi-exclamation-triangle"></i>
+            Prazo excedido em {{ timeOverrun }} dias
           </div>
         </div>
       </div>
 
       <div class="obra-meta">
+        <div class="meta-row key">
+          <span class="meta-label">Margem atual</span>
+          <span class="meta-value mono" [ngClass]="constructionDetails.margin < 0 ? 'danger' : 'success'">{{ constructionDetails.margin | number:'1.0-0' }}%</span>
+        </div>
+        <div class="meta-row key">
+          <span class="meta-label">Lucro</span>
+          <span class="meta-value mono">{{ fmtEUR(constructionDetails.profit) }}</span>
+        </div>
         <div class="meta-row">
           <span class="meta-label">Adjudicação</span>
-          <span class="meta-value mono">{{ constructionDetails.adjudicationDate | date:'dd-MM-yyyy' }}</span>
+          <span class="meta-value mono">{{ constructionDetails.adjudicationDate | date:'dd/MM/yyyy' }}</span>
         </div>
         <div class="meta-row">
           <span class="meta-label">Início</span>
-          <span class="meta-value mono">{{ constructionDetails.initialDate | date:'dd-MM-yyyy' }}</span>
-        </div>
-        <div class="meta-row">
-          <span class="meta-label">Margem Actual</span>
-          <span class="meta-value mono success">{{ constructionDetails.margin | number:'1.0-0' }}%</span>
-        </div>
-        <div class="meta-row">
-          <span class="meta-label">Lucro</span>
-          <span class="meta-value mono">{{ fmtEUR(constructionDetails.profit) }}</span>
+          <span class="meta-value mono">{{ constructionDetails.initialDate | date:'dd/MM/yyyy' }}</span>
         </div>
       </div>
     </div>
   </header>
 
   <section class="kpi-grid">
-    <div *ngFor="let k of kpis()" class="card mb-0" [style.border-top]="'3px solid ' + k.accent">
+    <div *ngFor="let k of kpis()" class="card mb-0 kpi-card" [style.--kpi-accent]="k.accent" [style.border-top]="'3px solid ' + k.accent">
       <a *ngIf="k.label === 'Orçamento'"
          class="obra-edit-lupa"
          [routerLink]="['/constructions/edit-construction', constructionId]"
@@ -63,11 +72,12 @@
          tooltipPosition="left">
         <i class="pi pi-search"></i>
       </a>
-      <span class="font-semibold text-lg">{{ k.label }}</span>
-      <div class="mt-3">
-        <span class="text-2xl font-bold text-900">{{ k.value }}</span>
-        <div class="text-500 text-sm mt-1">{{ k.sub }}</div>
+      <div class="kpi-top">
+        <span class="kpi-icon"><i [class]="k.icon"></i></span>
+        <span class="kpi-label">{{ k.label }}</span>
       </div>
+      <div class="kpi-value">{{ k.value }}</div>
+      <div class="kpi-sub">{{ k.sub }}</div>
     </div>
   </section>
 
@@ -93,116 +103,146 @@
         {{ s.label }} <strong class="mono">{{ fmtEUR(s.value) }}</strong>
       </span>
     </div>
+
+    <div *ngIf="execOver > 0" class="exec-note">
+      <i class="pi pi-info-circle"></i>
+      Faturado acima do orçamentado em <strong class="mono">{{ fmtEUR(execOver) }}</strong>
+    </div>
   </p-card>
 
-  <h3 class="section-title">Distribuição de custos</h3>
+  <div class="section-head">
+    <h3 class="section-title">Distribuição de custos</h3>
+    <p class="section-sub">Peso de cada tipo de custo no total da obra</p>
+  </div>
 
   <p-card>
     <div *ngIf="costCategoryData; else noCostCategory" class="cost-pie-host">
-      <p-chart type="pie" [data]="costCategoryData" [options]="costCategoryOptions" [plugins]="costCategoryPlugins" [responsive]="false" width="560px" height="380px"></p-chart>
+      <p-chart type="pie" [data]="costCategoryData" [options]="costCategoryOptions" [plugins]="costCategoryPlugins" [responsive]="true" width="100%" height="100%"></p-chart>
     </div>
     <ng-template #noCostCategory>
-      <div class="text-center muted">Sem custos lançados.</div>
+      <div class="empty-state">
+        <i class="pi pi-chart-pie"></i>
+        <span>Sem custos lançados.</span>
+      </div>
     </ng-template>
   </p-card>
 
-  <h3 class="section-title">Custos por budget item</h3>
+  <div class="section-head">
+    <h3 class="section-title">Custos por budget item</h3>
+    <p class="section-sub">Custo acumulado em cada item do orçamento</p>
+  </div>
 
   <p-card>
-    <p-table [value]="costBreakdownRows" styleClass="p-datatable-striped p-datatable-sm" [tableStyle]="{ 'min-width': '40rem' }">
+    <p-table [value]="costBreakdownRows" styleClass="cost-table" [tableStyle]="{ 'min-width': '42rem' }">
       <ng-template pTemplate="header">
         <tr>
-          <th>Descrição</th>
-          <th class="text-right">Materiais</th>
-          <th class="text-right">Mão-de-obra</th>
-          <th class="text-right">Serviços Externos</th>
-          <th class="text-right">Indiretos</th>
-          <th class="text-right">Subtotal</th>
+          <th>Item do orçamento</th>
+          <th class="num">Materiais</th>
+          <th class="num">Mão-de-obra</th>
+          <th class="num">Serviços externos</th>
+          <th class="num">Indiretos</th>
+          <th class="num total-col">Total</th>
         </tr>
       </ng-template>
 
       <ng-template pTemplate="body" let-row>
-        <tr [class.font-bold]="row.level === 0">
-          <td [style.padding-left.rem]="0.75 + row.level * 1.5">
-            <span class="mono text-500 mr-2">{{ row.number }}</span>{{ row.description }}
+        <tr [class.row-root]="row.level === 0">
+          <td class="item-cell" [style.padding-left.rem]="0.9 + row.level * 1.4">
+            <span class="item-num">{{ row.number }}</span>
+            <span class="item-name">{{ row.description }}</span>
           </td>
-          <td class="text-right mono">{{ fmtEUR(row.materials) }}</td>
-          <td class="text-right mono">{{ fmtEUR(row.labor) }}</td>
-          <td class="text-right mono">{{ fmtEUR(row.externalServices) }}</td>
-          <td class="text-right mono">{{ fmtEUR(row.indirect) }}</td>
-          <td class="text-right mono font-semibold">{{ fmtEUR(row.subtotal) }}</td>
+          <td class="num" [class.zero]="!row.materials">{{ cell(row.materials) }}</td>
+          <td class="num" [class.zero]="!row.labor">{{ cell(row.labor) }}</td>
+          <td class="num" [class.zero]="!row.externalServices">{{ cell(row.externalServices) }}</td>
+          <td class="num" [class.zero]="!row.indirect">{{ cell(row.indirect) }}</td>
+          <td class="num total-col">
+            <span class="total-val">{{ cell(row.subtotal) }}</span>
+            <span *ngIf="row.level === 0 && costBreakdownTotals.subtotal > 0" class="share-bar">
+              <i [style.width.%]="sharePct(row)"></i>
+            </span>
+          </td>
         </tr>
       </ng-template>
 
       <ng-template pTemplate="footer">
-        <tr *ngIf="costBreakdownRows.length">
-          <td class="font-semibold">Total</td>
-          <td class="text-right mono">{{ fmtEUR(costBreakdownTotals.materials) }}</td>
-          <td class="text-right mono">{{ fmtEUR(costBreakdownTotals.labor) }}</td>
-          <td class="text-right mono">{{ fmtEUR(costBreakdownTotals.externalServices) }}</td>
-          <td class="text-right mono">{{ fmtEUR(costBreakdownTotals.indirect) }}</td>
-          <td class="text-right mono font-semibold">{{ fmtEUR(costBreakdownTotals.subtotal) }}</td>
+        <tr *ngIf="costBreakdownRows.length" class="row-total">
+          <td>Total da obra</td>
+          <td class="num">{{ cell(costBreakdownTotals.materials) }}</td>
+          <td class="num">{{ cell(costBreakdownTotals.labor) }}</td>
+          <td class="num">{{ cell(costBreakdownTotals.externalServices) }}</td>
+          <td class="num">{{ cell(costBreakdownTotals.indirect) }}</td>
+          <td class="num total-col">{{ cell(costBreakdownTotals.subtotal) }}</td>
         </tr>
       </ng-template>
 
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td class="text-center muted" colspan="6">Sem custos lançados.</td>
+          <td class="empty-cell" colspan="6">Sem custos lançados.</td>
         </tr>
       </ng-template>
     </p-table>
   </p-card>
 
-  <h3 class="section-title">Custos por item</h3>
+  <div class="section-head">
+    <h3 class="section-title">Custos por item</h3>
+    <p class="section-sub">Custo real face ao orçamentado, por origem</p>
+  </div>
 
   <section class="source-grid">
-    <p-card *ngFor="let col of sourceCols" styleClass="source-card">
+    <p-card *ngFor="let col of sourceCols; trackBy: trackBySource" styleClass="source-card">
       <ng-template pTemplate="header">
-        <div class="source-head">
-          <div class="source-title">
-            <span class="swatch" [style.background]="col.color"></span>
-            <i [class]="col.icon"></i>
-            {{ col.title }}
+        <div class="source-card-head">
+          <div class="source-head">
+            <div class="source-title">
+              <span class="source-icon" [style.background]="col.soft" [style.color]="col.color"><i [class]="col.icon"></i></span>
+              <div class="source-title-text">
+                <span class="source-name">{{ col.title }}</span>
+                <span class="source-count">{{ sourceRows[col.key].length }} {{ sourceRows[col.key].length === 1 ? 'item com custo' : 'itens com custo' }}</span>
+              </div>
+            </div>
+            <div class="source-actions">
+              <a class="export-materials-btn"
+                 [routerLink]="[col.route]"
+                 pTooltip="Ver todos os registos da obra"
+                 tooltipPosition="top">
+                <i class="pi pi-search"></i>
+              </a>
+              <button *ngIf="col.key === 'materials'"
+                      type="button"
+                      class="export-materials-btn"
+                      (click)="exportMaterials()"
+                      [disabled]="exportingMaterials"
+                      pTooltip="Exportar materiais para Excel"
+                      tooltipPosition="top">
+                <i class="pi" [ngClass]="exportingMaterials ? 'pi-spin pi-spinner' : 'pi-download'"></i>
+              </button>
+            </div>
           </div>
-          <div class="source-actions">
-            <a class="export-materials-btn"
-               [routerLink]="[col.route]"
-               pTooltip="Ver todos os registos da obra"
-               tooltipPosition="top">
-              <i class="pi pi-search"></i>
-            </a>
-            <button *ngIf="col.key === 'materials'"
-                    type="button"
-                    class="export-materials-btn"
-                    (click)="exportMaterials()"
-                    [disabled]="exportingMaterials"
-                    pTooltip="Exportar materiais para Excel"
-                    tooltipPosition="top">
-              <i class="pi" [ngClass]="exportingMaterials ? 'pi-spin pi-spinner' : 'pi-download'"></i>
-            </button>
-            <p-tag [value]="itemsSplit.length + ' itens'"
-                   [style.background]="col.soft"
-                   [style.color]="col.color"></p-tag>
+
+          <div class="source-summary">
+            <div class="source-real" [class.over]="totalActual(col.key) > totalBudgeted(col.key)">{{ fmtEUR(totalActual(col.key)) }}</div>
+            <div class="source-of">de {{ fmtEUR(totalBudgeted(col.key)) }} orçamentados</div>
+            <div class="source-meter">
+              <div class="source-meter-fill"
+                   [style.width.%]="meterPct(col.key)"
+                   [style.background]="totalActual(col.key) > totalBudgeted(col.key) ? 'oklch(0.62 0.18 25)' : col.color"></div>
+            </div>
+            <div class="source-meter-foot">
+              <span>{{ pctOf(totalActual(col.key), totalBudgeted(col.key)) }}% do orçamento</span>
+              <span *ngIf="totalActual(col.key) > totalBudgeted(col.key)" class="over-pill">
+                <i class="pi pi-exclamation-triangle"></i> Acima do orçamento
+              </span>
+            </div>
           </div>
-        </div>
-        <div class="source-totals mono">
-          <span>Real
-            <strong [class.over]="totalActual(col.key) > totalBudgeted(col.key)">
-              {{ fmtEUR(totalActual(col.key)) }}
-            </strong>
-          </span>
-          <span>Orçamentado
-            <strong>{{ fmtEUR(totalBudgeted(col.key)) }}</strong>
-          </span>
         </div>
       </ng-template>
 
       <div class="bars">
-        <div *ngFor="let it of itemsSplit" class="bar-row">
-          <div class="bar-row-head">
-            <span class="bar-name-wrap">
-              <span class="bar-name">{{ it.name }}</span>
-              <a class="bar-lupa"
+        <div *ngFor="let it of visibleRows[col.key]; trackBy: trackByItem" class="item-row">
+          <div class="item-row-head">
+            <span class="item-name-wrap">
+              <span class="item-label" [title]="it.name">{{ it.name }}</span>
+              <a class="item-lupa"
                  [routerLink]="[col.route, it.budgetItemId]"
                  [queryParams]="{ name: it.name }"
                  pTooltip="Ver detalhes"
@@ -210,32 +250,73 @@
                 <i class="pi pi-search"></i>
               </a>
             </span>
-            <span class="bar-pct"
-                  [class.over]="isOverrun(bucket(it, col.key).actual, bucket(it, col.key).budgeted)">
-              {{ pctOf(bucket(it, col.key).actual, bucket(it, col.key).budgeted) }}%
+            <span class="item-pct" [ngClass]="statusOf(it[col.key].actual, it[col.key].budgeted)">
+              {{ pctLabel(it[col.key].actual, it[col.key].budgeted) }}
             </span>
           </div>
 
-          <div class="bar-track">
-            <div class="bar-orcado"
-                 [style.width.%]="100"
-                 [style.background]="col.soft"></div>
-            <div class="bar-real"
+          <div class="item-bar">
+            <div class="item-bar-fill"
                  [style.width.%]="realWidthPct(it, col.key)"
-                 [style.background]="isOverrun(bucket(it, col.key).actual, bucket(it, col.key).budgeted)
-                                       ? 'oklch(0.62 0.18 25)'
-                                       : col.color"></div>
+                 [style.background]="barColor(it[col.key].actual, it[col.key].budgeted, col.color)"></div>
           </div>
 
-          <div class="bar-foot mono">
-            <span [class.over]="isOverrun(bucket(it, col.key).actual, bucket(it, col.key).budgeted)">
-              {{ fmtEUR(bucket(it, col.key).actual) }}
-            </span>
-            <span class="muted">{{ fmtEUR(bucket(it, col.key).budgeted) }}</span>
+          <div class="item-amounts">
+            <span><strong [class.over]="isOverrun(it[col.key].actual, it[col.key].budgeted)">{{ fmtEUR(it[col.key].actual) }}</strong> gastos</span>
+            <span>de {{ fmtEUR(it[col.key].budgeted) }}</span>
           </div>
         </div>
+
+        <div *ngIf="!sourceRows[col.key].length" class="empty-state small">
+          <i [class]="col.icon"></i>
+          <span>Sem custos nesta origem.</span>
+        </div>
+
+        <button *ngIf="sourceRows[col.key].length > sourceLimit"
+                type="button"
+                class="more-btn"
+                (click)="toggleSource(col.key)">
+          {{ expandedSources.has(col.key) ? 'Mostrar menos' : 'Mostrar todos (' + sourceRows[col.key].length + ')' }}
+        </button>
       </div>
     </p-card>
   </section>
+</ng-container>
+
+<ng-template #estado>
+  <div *ngIf="!loadError" class="loading-state" aria-busy="true" aria-live="polite">
+    <div class="loading-hint">
+      <i class="pi pi-spin pi-spinner"></i>
+      <span>A carregar os dados da obra...</span>
+    </div>
+
+    <div class="sk-header">
+      <p-skeleton class="sk-photo" width="190px" height="100%" borderRadius="10px 0 0 10px"></p-skeleton>
+      <div class="sk-card">
+        <p-skeleton width="30%" height="1rem"></p-skeleton>
+        <p-skeleton width="65%" height="1.6rem"></p-skeleton>
+        <p-skeleton width="50%" height="1rem"></p-skeleton>
+        <p-skeleton width="100%" height="0.5rem" borderRadius="999px"></p-skeleton>
+      </div>
+    </div>
+
+    <div class="sk-kpis">
+      <p-skeleton *ngFor="let i of [1,2,3,4,5]" width="100%" height="5.5rem" borderRadius="10px"></p-skeleton>
+    </div>
+
+    <p-skeleton width="100%" height="6.5rem" borderRadius="10px"></p-skeleton>
+    <p-skeleton width="100%" height="16rem" borderRadius="10px"></p-skeleton>
+  </div>
+
+  <div *ngIf="loadError" class="load-error">
+    <i class="pi pi-exclamation-circle"></i>
+    <strong>Não foi possível carregar a obra</strong>
+    <span class="muted">{{ loadError }}</span>
+    <div class="load-error-actions">
+      <button pButton type="button" icon="pi pi-refresh" label="Tentar novamente" (click)="load()"></button>
+      <button pButton type="button" class="p-button-text" icon="pi pi-arrow-left" label="Voltar" (click)="back()"></button>
+    </div>
+  </div>
+</ng-template>
 
 <p-toast />

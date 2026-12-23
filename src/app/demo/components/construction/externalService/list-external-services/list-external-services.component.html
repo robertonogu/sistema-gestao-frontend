@@ -1,11 +1,12 @@
 ﻿<div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="card tx-list">
 
-            <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-                <div class="text-900 text-xl font-semibold">Serviços Externos</div>
-                <div class="flex sm:ml-auto">
-                    <button type="button" pButton pTooltip="Exportar" tooltipPosition="bottom" icon="pi pi-download" class="p-button-rounded"></button>
+            <div class="tx-head">
+                <h1 class="tx-title">Serviços Externos</h1>
+                <div class="tx-actions-bar">
+                    <button type="button" pButton pTooltip="Exportar" tooltipPosition="bottom" icon="pi pi-download"
+                        label="Exportar" class="p-button-outlined"></button>
                 </div>
             </div>
 
@@ -18,8 +19,7 @@
                 [rows]="20"
                 [rowsPerPageOptions]="[5, 10, 20, 50, 100]"
                 [showCurrentPageReport]="true"
-                styleClass="p-datatable-striped" 
-                [totalRecords]="totalRecords"
+                styleClass="tx-table" [totalRecords]="totalRecords"
                 [tableStyle]="{ 'min-width': '50rem' }"
                 [value]="externalServices"
             >
@@ -30,17 +30,17 @@
                         <th>Sub-Item</th>
                         <th>Descrição</th>
                         <th>Número de Documento</th>
-                        <th>Valor</th>
+                        <th class="num">Valor</th>
                     </tr>
                 </ng-template>
 
                 <ng-template pTemplate="body" let-externalService>
                     <tr>
-                        <td>{{ externalService.construction }}</td>
-                        <td>{{ externalService.budgetSubItem }}</td>
-                        <td></td>
-                        <td>{{ externalService.expense }}</td>
-                        <td>{{ externalService.value | number: '1.2-2' }} €</td>
+                        <td class="tx-main">{{ externalService.construction }}</td>
+                        <td data-label="Sub-Item">{{ externalService.budgetSubItem }}</td>
+                        <td data-label="Descrição"></td>
+                        <td data-label="Número de Documento">{{ externalService.expense }}</td>
+                        <td class="num" data-label="Valor">{{ externalService.value | number: '1.2-2' }} €</td>
                     </tr>
                 </ng-template>
                 

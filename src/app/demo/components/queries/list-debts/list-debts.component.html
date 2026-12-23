@@ -1,13 +1,22 @@
 <div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="card tx-list">
 
-            <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-                <div class="text-900 text-xl font-semibold">Débitos</div>
-                <div class="flex sm:ml-auto">
+            <div class="tx-head">
+                <h1 class="tx-title">Débitos</h1>
+                <div class="tx-actions-bar">
+                    <button
+                        class="p-button-text p-button-secondary"
+                        (click)="dt.clear(); dt.clearState()"
+                        icon="pi pi-filter-slash"
+                        label="Limpar filtros"
+                        pButton
+                        type="button"
+                    ></button>
                     <button 
-                        class="p-button-rounded"
-                        icon="pi pi-download" 
+                        class="p-button-outlined"
+                        icon="pi pi-download"
+                        label="Exportar" 
                         pButton 
                         pTooltip="Exportar PDF"
                         tooltipPosition="bottom"
@@ -27,12 +36,6 @@
                 [expandedRowKeys]="expandedRows"
                 (onFilter)="onFilter($event)"
             >
-			    <ng-template pTemplate="caption">
-			        <div class="flex justify-content-end">
-			            <button pButton type="button" icon="pi pi-filter-slash" label="Limpar filtros"
-			                class="p-button-outlined p-button-sm" (click)="dt.clear(); dt.clearState()"></button>
-			        </div>
-			    </ng-template>
 
 
                 <ng-template pTemplate="header">

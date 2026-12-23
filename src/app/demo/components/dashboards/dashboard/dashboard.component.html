@@ -1,122 +1,182 @@
-<div *ngIf="loading" class="flex flex-column align-items-center justify-content-center" style="min-height: 60vh">
-    <i class="pi pi-spin pi-spinner text-primary" style="font-size: 2.5rem"></i>
-    <span class="text-600 mt-3">A carregar…</span>
-</div>
+<header class="dash-head">
+    <div>
+        <h1 class="dash-title">Visão geral</h1>
+        <p class="dash-sub">Resumo financeiro de {{ selectedYear }}</p>
+    </div>
+    <p-dropdown [options]="years" [(ngModel)]="selectedYear" styleClass="year-select"
+        (onChange)="onYearChange()" [disabled]="loading"></p-dropdown>
+</header>
 
-<div class="grid" *ngIf="!loading">
-    <div class="col-12 md:col-6 xl:col-3">
-        <div class="card">
-            <span class="font-semibold text-lg">Receitas</span>
-            <div class="flex justify-content-between align-items-start mt-3">
-                <div class="w-6">
-                    <span class="text-3xl font-bold text-900">{{ revenuesValue | number: '1.2-2' }} €</span>
-                    <div class="text-600 mt-1">
-                        Faturado: <span class="font-medium text-900">{{ invoicedValue | number: '1.2-2' }} €</span>
+<ng-container *ngIf="!loading && !loadError; else estado">
+    <div class="dash-body" [class.refreshing]="refreshing">
+        <section class="kpi-grid">
+            <article class="panel kpi" style="--kpi-accent: #3d8f6a">
+                <div class="kpi-top">
+                    <span class="kpi-icon"><i class="pi pi-chart-line"></i></span>
+                    <span class="kpi-label">Receitas</span>
+                </div>
+                <div class="kpi-value">{{ fmt.revenues.int }}<small>,{{ fmt.revenues.dec }} €</small></div>
+                <div class="kpi-meta">
+                    <span>Faturado <strong>{{ fmt.invoiced.int }},{{ fmt.invoiced.dec }} €</strong></span>
+                </div>
+                <svg class="spark" viewBox="0 0 258 56" preserveAspectRatio="none" aria-hidden="true">
+                    <path [attr.d]="sparks.revenuesArea" fill="#3d8f6a" fill-opacity="0.14" />
+                    <path [attr.d]="sparks.revenuesLine" fill="none" stroke="#3d8f6a" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+                </svg>
+            </article>
+
+            <article class="panel kpi" style="--kpi-accent: #d9a24a">
+                <div class="kpi-top">
+                    <span class="kpi-icon"><i class="pi pi-wallet"></i></span>
+                    <span class="kpi-label">Despesas</span>
+                </div>
+                <div class="kpi-value">{{ fmt.expenses.int }}<small>,{{ fmt.expenses.dec }} €</small></div>
+                <div class="kpi-meta">
+                    <span *ngIf="expensesVariation !== null" class="chip" [ngClass]="expensesVariation > 0 ? 'bad' : 'good'">
+                        <i class="pi" [ngClass]="expensesVariation > 0 ? 'pi-arrow-up' : 'pi-arrow-down'"></i>
+                        {{ expensesVariation > 0 ? '+' : '' }}{{ expensesVariation }}%
+                    </span>
+                    <span *ngIf="expensesVariation !== null" class="muted">face a {{ selectedYear - 1 }}</span>
+                    <span *ngIf="expensesVariation === null" class="muted">Sem ano anterior para comparar</span>
+                </div>
+                <svg class="spark" viewBox="0 0 258 56" preserveAspectRatio="none" aria-hidden="true">
+                    <path [attr.d]="sparks.expensesArea" fill="#d9a24a" fill-opacity="0.16" />
+                    <path [attr.d]="sparks.expensesLine" fill="none" stroke="#d9a24a" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+                </svg>
+            </article>
+
+            <article class="panel kpi no-spark" style="--kpi-accent: #c8553d">
+                <div class="kpi-top">
+                    <span class="kpi-icon"><i class="pi pi-file"></i></span>
+                    <span class="kpi-label">Débitos</span>
+                    <a routerLink="/queries/debts" class="kpi-link" pTooltip="Ver débitos" tooltipPosition="left" aria-label="Ver débitos">
+                        <i class="pi pi-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="kpi-value">{{ fmt.debts.int }}<small>,{{ fmt.debts.dec }} €</small></div>
+                <div class="kpi-meta">
+                    <span *ngIf="overdueDebtsCount > 0" class="chip bad">
+                        <i class="pi pi-exclamation-triangle"></i>
+                        {{ overdueDebtsCount }} {{ overdueDebtsCount === 1 ? 'documento' : 'documentos' }} em atraso
+                    </span>
+                    <span *ngIf="overdueDebtsCount === 0" class="chip good">
+                        <i class="pi pi-check"></i> Sem documentos em atraso
+                    </span>
+                </div>
+            </article>
+
+            <article class="panel kpi no-spark" style="--kpi-accent: #4f6fd8">
+                <div class="kpi-top">
+                    <span class="kpi-icon"><i class="pi pi-euro"></i></span>
+                    <span class="kpi-label">Saldo</span>
+                </div>
+                <div class="kpi-value" [class.negative]="balance < 0">{{ fmt.balance.sign }}{{ fmt.balance.int }}<small>,{{ fmt.balance.dec }} €</small></div>
+                <dl class="split">
+                    <div><dt><i class="pi pi-money-bill"></i> Caixa</dt><dd>{{ fmt.cash.sign }}{{ fmt.cash.int }},{{ fmt.cash.dec }} €</dd></div>
+                    <div><dt><i class="pi pi-building"></i> Banco</dt><dd>{{ fmt.bank.sign }}{{ fmt.bank.int }},{{ fmt.bank.dec }} €</dd></div>
+                </dl>
+            </article>
+        </section>
+
+        <section class="charts-grid">
+            <article class="panel chart-panel">
+                <div class="panel-head">
+                    <div>
+                        <h2 class="panel-title">Receitas e despesas</h2>
+                        <p class="panel-sub">Evolução mensal em {{ selectedYear }}</p>
+                    </div>
+                    <div class="legend-inline">
+                        <span><i class="dot" style="background:#3d8f6a"></i>Receitas</span>
+                        <span><i class="dot" style="background:#d9a24a"></i>Despesas</span>
                     </div>
                 </div>
-                <div class="w-6">
-                    <svg width="100%" viewBox="0 0 258 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path [attr.d]="buildSparklinePath(revenuesPerMonth, 258, 96)"
-                            style="stroke-width:2px;stroke:var(--primary-color);stroke-linecap:round;stroke-linejoin:round" />
-                    </svg>
+                <div class="chart-box">
+                    <p-chart type="bar" [data]="barData" [options]="barOptions" width="100%" height="100%"></p-chart>
                 </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-12 md:col-6 xl:col-3">
-        <div class="card h-full">
-            <span class="font-semibold text-lg">Despesas</span>
-            <div class="flex justify-content-between align-items-start mt-3">
-                <div class="w-6">
-                    <span class="text-3xl font-bold text-900">{{ expensesValue | number: '1.2-2' }} €</span>
-                    <div *ngIf="expensesVariation !== null" class="mt-1" [class.text-pink-500]="expensesVariation > 0" [class.text-green-500]="expensesVariation <= 0">
-                        <span class="font-medium">{{ expensesVariation > 0 ? '+' : '' }}{{ expensesVariation }}%</span>
-                        <i class="pi text-xs ml-1" [class.pi-arrow-up]="expensesVariation > 0" [class.pi-arrow-down]="expensesVariation <= 0"></i>
-                        <span class="text-600 ml-1">vs {{ selectedYear - 1 }}</span>
+            </article>
+
+            <article class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2 class="panel-title">Despesas por categoria</h2>
+                        <p class="panel-sub">Onde foi gasto o dinheiro</p>
                     </div>
                 </div>
-                <div class="w-6">
-                    <svg width="100%" viewBox="0 0 258 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path [attr.d]="buildSparklinePath(expensesPerMonth, 258, 96)"
-                            style="stroke-width:2px;stroke:var(--primary-color);stroke-linecap:round;stroke-linejoin:round" />
-                    </svg>
+                <div *ngIf="categoryRows.length; else noCategories" class="donut-wrap">
+                    <div class="donut-box">
+                        <p-chart type="doughnut" [data]="pieData" [options]="pieOptions" width="100%" height="100%"></p-chart>
+                        <div class="donut-center">
+                            <span>Total</span>
+                            <strong>{{ fmt.categoryTotal.int }}<small>,{{ fmt.categoryTotal.dec }} €</small></strong>
+                        </div>
+                    </div>
+                    <ul class="cat-list">
+                        <li *ngFor="let c of categoryRows; trackBy: trackByCategory" class="cat-item">
+                            <i class="dot" [style.background]="c.color"></i>
+                            <span class="cat-name">{{ c.name }}</span>
+                            <span class="cat-val">{{ c.label }}</span>
+                            <span class="cat-pct">{{ c.pct }}%</span>
+                        </li>
+                    </ul>
                 </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-12 md:col-6 xl:col-3">
-        <div class="card h-full">
-            <div class="flex align-items-center justify-content-between">
-                <span class="font-semibold text-lg">Débitos</span>
-                <a routerLink="/queries/debts" class="text-500 hover:text-700 no-underline flex align-items-center cursor-pointer" pTooltip="Ver débitos" tooltipPosition="left">
-                    <i class="pi pi-arrow-right"></i>
-                </a>
-            </div>
-            <div class="mt-3">
-                <span class="text-4xl font-bold text-900">{{ debtsValue | number: '1.2-2' }} €</span>
-                <div class="mt-1" [class.text-pink-500]="overdueDebtsCount > 0" [class.text-green-500]="overdueDebtsCount === 0">
-                    <span class="font-medium" *ngIf="overdueDebtsCount > 0">{{ overdueDebtsCount }} {{ overdueDebtsCount === 1 ? 'documento' : 'documentos' }} em atraso</span>
-                    <span class="font-medium" *ngIf="overdueDebtsCount === 0">Sem documentos em atraso</span>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-12 md:col-6 xl:col-3">
-        <div class="card h-full">
-            <span class="font-semibold text-lg">Saldo</span>
-            <div class="mt-3">
-                <span class="text-4xl font-bold text-900">{{ balance | number: '1.2-2' }} €</span>
-                <div class="text-600 mt-1">
-                    Caixa: <span class="font-medium text-900">{{ cashBalance | number: '1.2-2' }} €</span>
-                </div>
-                <div class="text-600">
-                    Banco: <span class="font-medium text-900">{{ bankBalance | number: '1.2-2' }} €</span>
-                </div>
-            </div>
-        </div>
-    </div>
+                <ng-template #noCategories>
+                    <div class="empty-state"><i class="pi pi-chart-pie"></i><span>Sem despesas neste ano.</span></div>
+                </ng-template>
+            </article>
+        </section>
 
-    <div class="col-12 xl:col-9">
-        <div class="card h-full">
-            <div class="flex align-items-start justify-content-between mb-6">
-                <span class="text-900 text-xl font-semibold">Análise Financeira</span>
-                <p-dropdown [options]="years" [(ngModel)]="selectedYear" styleClass="w-10rem"
-                    (onChange)="onYearChange()"></p-dropdown>
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title">Débitos urgentes</h2>
+                    <p class="panel-sub">Documentos por pagar, ordenados pela data limite</p>
+                </div>
+                <a routerLink="/queries/debts" class="see-all">Ver todos <i class="pi pi-arrow-right"></i></a>
             </div>
-            <p-chart type="bar" [data]="barData" [options]="barOptions" height="300px"></p-chart>
-        </div>
-    </div>
-    <div class="col-12 xl:col-3">
-        <div class="card h-full">
-            <div class="text-900 text-xl font-semibold mb-6">Despesas por Categoria</div>
-            <p-chart type="pie" [data]="pieData" [options]="pieOptions" height="300px"></p-chart>
-        </div>
-    </div>
-
-    <div class="col-12">
-        <div class="card">
-            <div class="flex flex-column md:flex-row md:align-items-start md:justify-content-between mb-3">
-                <div class="text-900 text-xl font-semibold mb-3 md:mb-0">Débitos Urgentes</div>
-            </div>
-            <p-table #dt [value]="expensesInDebt" [paginator]="true" [rows]="5" responsiveLayout="scroll"
-                [globalFilterFields]="['origin','documentNumber']">
+            <p-table [value]="debtRows" [paginator]="debtRows.length > 5" [rows]="5" [rowHover]="true"
+                styleClass="debt-table" [tableStyle]="{ 'min-width': '34rem' }">
                 <ng-template pTemplate="header">
                     <tr>
-                        <th pSortableColumn="origin" style="min-width:12rem" class="white-space-nowrap">Origem</th>
-                        <th pSortableColumn="documentNumber" style="min-width:10rem" class="white-space-nowrap">Documento</th>
-                        <th pSortableColumn="totalValue" style="min-width:10rem" class="white-space-nowrap">Valor</th>
-                        <th pSortableColumn="paymentDeadline" style="min-width:10rem" class="white-space-nowrap">Data Limite</th>
+                        <th>Origem</th>
+                        <th>Documento</th>
+                        <th class="num">Valor</th>
+                        <th>Data limite</th>
                     </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-debt>
                     <tr>
-                        <td>{{ debt.origin }}</td>
-                        <td>{{ debt.documentNumber }}</td>
-                        <td>{{ debt.totalValue | number: '1.2-2' }} €</td>
-                        <td>{{ debt.paymentDeadline ? (debt.paymentDeadline | date:'dd/MM/yyyy') : '-' }}</td>
+                        <td class="origin-cell">{{ debt.origin }}</td>
+                        <td class="doc-cell">{{ debt.documentNumber }}</td>
+                        <td class="num">{{ debt.valueLabel }}</td>
+                        <td><span class="chip" [ngClass]="debt.info.cls" [title]="debt.info.date">{{ debt.info.label }}</span></td>
                     </tr>
                 </ng-template>
+                <ng-template pTemplate="emptymessage">
+                    <tr><td class="empty-cell" colspan="4">Sem débitos por pagar.</td></tr>
+                </ng-template>
             </p-table>
-        </div>
+        </section>
     </div>
-</div>
+</ng-container>
+
+<ng-template #estado>
+    <div *ngIf="loading" class="loading-state" aria-busy="true" aria-live="polite">
+        <div class="sk-kpis">
+            <p-skeleton *ngFor="let i of [1,2,3,4]" width="100%" height="9.5rem" borderRadius="14px"></p-skeleton>
+        </div>
+        <div class="sk-charts">
+            <p-skeleton width="100%" height="22rem" borderRadius="14px"></p-skeleton>
+            <p-skeleton width="100%" height="22rem" borderRadius="14px"></p-skeleton>
+        </div>
+        <p-skeleton width="100%" height="16rem" borderRadius="14px"></p-skeleton>
+    </div>
+
+    <div *ngIf="!loading && loadError" class="load-error">
+        <i class="pi pi-exclamation-circle"></i>
+        <strong>Não foi possível carregar o dashboard</strong>
+        <span class="muted">{{ loadError }}</span>
+        <button pButton type="button" icon="pi pi-refresh" label="Tentar novamente" (click)="loadDashboardData()"></button>
+    </div>
+</ng-template>

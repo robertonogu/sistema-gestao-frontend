@@ -1,21 +1,21 @@
 <div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="card tx-list">
 
-            <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-                <div class="text-900 text-xl font-semibold">Registos por aprovar</div>
-                <div class="flex gap-2 sm:ml-auto">
-                    <button pButton type="button" icon="pi pi-refresh" class="p-button-rounded p-button-outlined"
+            <div class="tx-head">
+                <h1 class="tx-title">Registos por aprovar</h1>
+                <div class="tx-actions-bar">
+                    <button pButton type="button" icon="pi pi-refresh" class="p-button-outlined"
                             pTooltip="Atualizar" tooltipPosition="bottom" (click)="loadSubmissions()"></button>
                 </div>
             </div>
 
-			<p-table [value]="submissions" [loading]="loading" styleClass="p-datatable-striped" [tableStyle]="{ 'min-width': '60rem' }">
+			<p-table [value]="submissions" [loading]="loading" styleClass="tx-table" [tableStyle]="{ 'min-width': '60rem' }">
                 <ng-template pTemplate="header">
                     <tr>
                         <th>Data</th>
                         <th>Funcionário</th>
-                        <th>Horas</th>
+                        <th class="num">Horas</th>
                         <th>Obra</th>
                         <th>Item</th>
                         <th>Local</th>
@@ -27,15 +27,15 @@
 
                 <ng-template pTemplate="body" let-submission>
                     <tr>
-                        <td>{{ parseDate(submission.date) | date: 'dd/MM/yyyy' }}</td>
-                        <td>{{ submission.employeeName }}</td>
-                        <td class="white-space-nowrap">{{ formatHours(submission.hours) }}</td>
-                        <td>{{ submission.constructionName }}</td>
-                        <td>{{ submission.budgetItemName }}</td>
-                        <td>{{ submission.workOnConstruction ? 'Obra' : 'Empresa' }}</td>
-                        <td class="text-600">{{ submission.description }}</td>
-                        <td class="text-600">{{ submission.createdAt | date: 'dd/MM HH:mm' }}</td>
-                        <td class="white-space-nowrap">
+                        <td data-label="Data">{{ parseDate(submission.date) | date: 'dd/MM/yyyy' }}</td>
+                        <td class="tx-main">{{ submission.employeeName }}</td>
+                        <td class="white-space-nowrap num" data-label="Horas">{{ formatHours(submission.hours) }}</td>
+                        <td data-label="Obra">{{ submission.constructionName }}</td>
+                        <td data-label="Item">{{ submission.budgetItemName }}</td>
+                        <td data-label="Local">{{ submission.workOnConstruction ? 'Obra' : 'Empresa' }}</td>
+                        <td class="text-600" data-label="Descrição">{{ submission.description }}</td>
+                        <td class="text-600" data-label="Submetido">{{ submission.createdAt | date: 'dd/MM HH:mm' }}</td>
+                        <td class="white-space-nowrap tx-actions">
                             <p-button icon="pi pi-check" [rounded]="true" [text]="true" severity="success" pTooltip="Aprovar"
                                       (click)="openApprove(submission)" />
                             <p-button icon="pi pi-times" [rounded]="true" [text]="true" severity="danger" pTooltip="Rejeitar"

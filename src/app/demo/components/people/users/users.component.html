@@ -1,15 +1,15 @@
 <div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="card tx-list">
 
-            <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-                <div class="text-900 text-xl font-semibold">Utilizadores</div>
-                <div class="flex gap-2 sm:ml-auto">
-                    <button pButton type="button" icon="pi pi-plus" label="Novo" class="p-button-rounded p-button-outlined" (click)="openNew()"></button>
+            <div class="tx-head">
+                <h1 class="tx-title">Utilizadores</h1>
+                <div class="tx-actions-bar">
+                    <button pButton type="button" icon="pi pi-plus" label="Novo"  (click)="openNew()"></button>
                 </div>
             </div>
 
-			<p-table [value]="users" [loading]="loading" styleClass="p-datatable-striped" [tableStyle]="{ 'min-width': '50rem' }">
+			<p-table [value]="users" [loading]="loading" styleClass="tx-table" [tableStyle]="{ 'min-width': '50rem' }">
                 <ng-template pTemplate="header">
                     <tr>
                         <th>Utilizador</th>
@@ -23,14 +23,14 @@
 
                 <ng-template pTemplate="body" let-user>
                     <tr [class.text-500]="!user.active">
-                        <td class="font-semibold">{{ user.username }}</td>
-                        <td>{{ user.employeeName ?? '—' }}</td>
-                        <td>{{ roleLabel(user.role) }}</td>
-                        <td>
+                        <td class="font-semibold tx-main">{{ user.username }}</td>
+                        <td data-label="Nome">{{ user.employeeName ?? '—' }}</td>
+                        <td data-label="Perfil">{{ roleLabel(user.role) }}</td>
+                        <td data-label="Estado">
                             <p-tag [value]="user.active ? 'Ativo' : 'Inativo'" [severity]="user.active ? 'success' : 'danger'"></p-tag>
                         </td>
-                        <td>{{ user.createdAt | date: 'dd/MM/yyyy' }}</td>
-                        <td class="white-space-nowrap">
+                        <td data-label="Criado">{{ user.createdAt | date: 'dd/MM/yyyy' }}</td>
+                        <td class="white-space-nowrap tx-actions">
                             <p-button icon="pi pi-key" [rounded]="true" [text]="true" severity="secondary" pTooltip="Nova palavra-passe"
                                       (click)="openPassword(user)" />
                             <p-button [icon]="user.active ? 'pi pi-ban' : 'pi pi-check-circle'" [rounded]="true" [text]="true"

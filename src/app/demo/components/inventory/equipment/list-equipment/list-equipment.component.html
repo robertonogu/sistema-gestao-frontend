@@ -1,23 +1,24 @@
 ﻿<div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="card tx-list">
 
-            <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-                <div class="text-900 text-xl font-semibold">Equipamentos</div>
-                <div class="flex gap-2 sm:ml-auto">
+            <div class="tx-head">
+                <h1 class="tx-title">Equipamentos</h1>
+                <div class="tx-actions-bar">
                     <button
-                        class="p-button-rounded p-button-outlined"
-                        (click)="newEquipment()"
-                        icon="pi pi-plus"
-                        label="Novo"
+                        class="p-button-outlined"
+                        icon="pi pi-download"
+                        label="Exportar"
+                        pTooltip="Exportar"
+                        tooltipPosition="bottom"
                         pButton
                         type="button"
                     ></button>
                     <button
-                        class="p-button-rounded"
-                        icon="pi pi-download"
-                        pTooltip="Exportar"
-                        tooltipPosition="bottom"
+                        
+                        (click)="newEquipment()"
+                        icon="pi pi-plus"
+                        label="Novo"
                         pButton
                         type="button"
                     ></button>
@@ -38,8 +39,7 @@
                 [rows]="20"
                 [rowsPerPageOptions]="[5, 10, 20, 50, 100]"
                 [showCurrentPageReport]="true"
-                styleClass="p-datatable-striped"
-                [totalRecords]="totalRecords"
+                styleClass="tx-table" [totalRecords]="totalRecords"
                 [tableStyle]="{ 'min-width': '50rem' }"
                 [value]="equipments"
                 selectionMode="single"
@@ -52,7 +52,7 @@
                         <th>Nome</th>
                         <th>Marca</th>
                         <th>Modelo</th>
-                        <th>Valor de Compra</th>
+                        <th class="num">Valor de Compra</th>
                         <th>Estado</th>
                         <th>Ações</th>
                     </tr>
@@ -60,13 +60,13 @@
 
                 <ng-template pTemplate="body" let-equipment>
                     <tr [pSelectableRow]="equipment" class="cursor-pointer">
-                        <td class="font-bold">{{ equipment.code }}</td>
-                        <td>{{ equipment.name }}</td>
-                        <td>{{ equipment.brand }}</td>
-                        <td>{{ equipment.model }}</td>
-                        <td>{{ equipment.purchaseValue | number: '1.2-2' }} €</td>
-                        <td><span [class]="'equipment-badge status-' + equipment.status.toLowerCase()">{{ equipmentStatus[equipment.status] }}</span></td>
-                        <td>
+                        <td class="font-bold" data-label="Código">{{ equipment.code }}</td>
+                        <td class="tx-main">{{ equipment.name }}</td>
+                        <td data-label="Marca">{{ equipment.brand }}</td>
+                        <td data-label="Modelo">{{ equipment.model }}</td>
+                        <td class="num" data-label="Valor de Compra">{{ equipment.purchaseValue | number: '1.2-2' }} €</td>
+                        <td data-label="Estado"><span [class]="'equipment-badge status-' + equipment.status.toLowerCase()">{{ equipmentStatus[equipment.status] }}</span></td>
+                        <td class="tx-actions">
                             <p-button
                                 pRipple
                                 icon="pi pi-pencil"

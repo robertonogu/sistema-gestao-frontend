@@ -1,33 +1,35 @@
 <div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="card tx-list">
 
-            <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-                <div class="text-900 text-xl font-semibold">Vendas</div>
-                <div class="flex gap-2 sm:ml-auto">
+            <div class="tx-head">
+                <div>
+                    <h1 class="tx-title">Vendas</h1>
+                    <p class="tx-total-line">Total de vendas <strong>{{ netValue | number: '1.2-2' }} €</strong></p>
+                </div>
+                <div class="tx-actions-bar">
                     <button
-                        class="p-button-rounded p-button-outlined"
+                        class="p-button-text p-button-secondary"
+                        (click)="dt.clear(); dt.clearState()"
+                        icon="pi pi-filter-slash"
+                        label="Limpar filtros"
+                        pButton
+                        type="button"
+                    ></button>
+                    <button
+                        class="p-button-outlined"
+                        icon="pi pi-download"
+                        label="Exportar"
+                        pButton
+                        type="button"
+                    ></button>
+                    <button
                         (click)="newSale()"
                         icon="pi pi-plus"
                         label="Nova"
                         pButton
                         type="button"
                     ></button>
-                    <button
-                        class="p-button-rounded"
-                        icon="pi pi-download"
-                        pTooltip="Exportar"
-                        tooltipPosition="bottom"
-                        pButton
-                        type="button"
-                    ></button>
-                </div>
-            </div>
-
-            <div class="flex flex-column sm:flex-row sm:align-items-center gap-3 mb-4">
-                <div class="sm:ml-auto text-right">
-                    <span class="text-500 text-sm block">Total de vendas</span>
-                    <span class="text-900 text-xl font-bold">{{ netValue | number: '1.2-2' }} €</span>
                 </div>
             </div>
 
@@ -42,17 +44,10 @@
                 [rows]="20"
                 [rowsPerPageOptions]="[5, 10, 20, 50, 100]"
                 [showCurrentPageReport]="true"
-                styleClass="p-datatable-striped" 
-                [totalRecords]="totalRecords"
+                styleClass="tx-table" [totalRecords]="totalRecords"
                 [tableStyle]="{ 'min-width': '50rem' }"
                 [value]="sales" 
             >
-			    <ng-template pTemplate="caption">
-			        <div class="flex justify-content-end">
-			            <button pButton type="button" icon="pi pi-filter-slash" label="Limpar filtros"
-			                class="p-button-outlined p-button-sm" (click)="dt.clear(); dt.clearState()"></button>
-			        </div>
-			    </ng-template>
 
 
                 <ng-template pTemplate="header">
@@ -83,8 +78,8 @@
                                 </p-columnFilter>
                             </div>
                         </th>
-                        <th>Valor Total</th>
-                        <th>Valor Pendente</th>
+                        <th class="num">Valor Total</th>
+                        <th class="num">Valor Pendente</th>
                         <th>Obra</th>
                         <th>Ações</th>
                     </tr>
@@ -92,18 +87,18 @@
 
                 <ng-template pTemplate="body" let-sale>
                     <tr>
-                        <td>{{ sale.date | date: 'dd/MM/yyyy' }}</td>
-                        <td>
+                        <td data-label="Data">{{ sale.date | date: 'dd/MM/yyyy' }}</td>
+                        <td class="tx-main">
                             {{ sale.documentNumber }}
                             <span *ngIf="sale.creditNote" class="text-blue-500 text-sm font-semibold ml-1"
                                 [pTooltip]="sale.creditedSaleDocumentNumber ? 'Nota de crédito de ' + sale.creditedSaleDocumentNumber : 'Nota de crédito (crédito do cliente)'"
                                 tooltipPosition="top">NC</span>
                         </td>
-                        <td>{{ sale.client }}</td>
-                        <td>{{ sale.netValue | number: '1.2-2' }} €</td>
-                        <td>{{ sale.pendingValue | number: '1.2-2' }} €</td>
-                        <td>{{ sale.construction }}</td>
-                        <td>
+                        <td data-label="Cliente">{{ sale.client }}</td>
+                        <td class="num" data-label="Valor total">{{ sale.netValue | number: '1.2-2' }} €</td>
+                        <td class="num" data-label="Pendente">{{ sale.pendingValue | number: '1.2-2' }} €</td>
+                        <td data-label="Obra">{{ sale.construction }}</td>
+                        <td class="tx-actions">
                             <p-button
                                 (click)="editSale(sale)"
                                 class="mr-2"

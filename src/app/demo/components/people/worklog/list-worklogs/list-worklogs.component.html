@@ -1,23 +1,32 @@
 <div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="card tx-list">
 
-            <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-                <div class="text-900 text-xl font-semibold">Registos de Trabalho</div>
-                <div class="flex gap-2 sm:ml-auto">
+            <div class="tx-head">
+                <h1 class="tx-title">Registos de Trabalho</h1>
+                <div class="tx-actions-bar">
                     <button
-                        class="p-button-rounded p-button-outlined"
-                        (click)="openNew()"
-                        icon="pi pi-plus"
-                        label="Novo"
+                        class="p-button-text p-button-secondary"
+                        (click)="dt.clear(); dt.clearState()"
+                        icon="pi pi-filter-slash"
+                        label="Limpar filtros"
                         pButton
                         type="button"
                     ></button>
                     <button
-                        class="p-button-rounded"
+                        class="p-button-outlined"
                         icon="pi pi-download"
+                        label="Exportar"
                         pTooltip="Exportar"
                         tooltipPosition="bottom"
+                        pButton
+                        type="button"
+                    ></button>
+                    <button
+                        
+                        (click)="openNew()"
+                        icon="pi pi-plus"
+                        label="Novo"
                         pButton
                         type="button"
                     ></button>
@@ -36,17 +45,10 @@
                 [rows]="20"
                 [rowsPerPageOptions]="[5, 10, 20, 50, 100]"
                 [showCurrentPageReport]="true"
-                styleClass="p-datatable-striped"
-                [totalRecords]="totalRecords"
+                styleClass="tx-table" [totalRecords]="totalRecords"
                 [tableStyle]="{ 'min-width': '50rem' }"
                 [value]="workLogs"
             >
-			    <ng-template pTemplate="caption">
-			        <div class="flex justify-content-end">
-			            <button pButton type="button" icon="pi pi-filter-slash" label="Limpar filtros"
-			                class="p-button-outlined p-button-sm" (click)="dt.clear(); dt.clearState()"></button>
-			        </div>
-			    </ng-template>
 
 
                 <ng-template pTemplate="header">
@@ -65,7 +67,7 @@
                                 </p-columnFilter>
                             </div>
                         </th>
-                        <th>Horas</th>
+                        <th class="num">Horas</th>
                         <th>
                             <div class="flex align-items-center">
                                 Obra
@@ -101,13 +103,13 @@
 
                 <ng-template pTemplate="body" let-worklog>
                     <tr>
-                        <td>{{ worklog.date | date: 'dd/MM/yyyy' }}</td>
-                        <td>{{ worklog.employee }}</td>
-                        <td>{{ worklog.hours }} h</td>
-                        <td>{{ worklog.construction }}</td>
-                        <td>{{ worklog.budgetItem }}</td>
-                        <td>{{ worklog.workOnConstruction == true ? 'Obra' : 'Empresa' }}</td>
-                        <td>
+                        <td data-label="Data">{{ worklog.date | date: 'dd/MM/yyyy' }}</td>
+                        <td class="tx-main">{{ worklog.employee }}</td>
+                        <td class="num" data-label="Horas">{{ worklog.hours }} h</td>
+                        <td data-label="Obra">{{ worklog.construction }}</td>
+                        <td data-label="Item">{{ worklog.budgetItem }}</td>
+                        <td data-label="Local">{{ worklog.workOnConstruction == true ? 'Obra' : 'Empresa' }}</td>
+                        <td class="tx-actions">
                             <p-button
                                 pRipple
                                 icon="pi pi-pencil"

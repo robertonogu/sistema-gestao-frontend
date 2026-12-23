@@ -1,33 +1,35 @@
 <div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="card tx-list">
           
-            <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-                <div class="text-900 text-xl font-semibold">Receitas</div>
-                <div class="flex gap-2 sm:ml-auto">
-                    <button 
-                        class="p-button-rounded p-button-outlined"
-                        (click)="newRevenue()" 
-                        icon="pi pi-plus" 
-                        label="Nova"
-                        pButton 
-                        type="button" 
-                    ></button>
-                    <button 
-                        class="p-button-rounded"
-                        icon="pi pi-download" 
-                        pTooltip="Exportar" 
-                        tooltipPosition="bottom" 
-                        pButton 
-                        type="button" 
-                    ></button>
+            <div class="tx-head">
+                <div>
+                    <h1 class="tx-title">Receitas</h1>
+                    <p class="tx-total-line">Total de receitas <strong>{{ totalValue | number: '1.2-2' }} €</strong></p>
                 </div>
-            </div>
-
-            <div class="flex flex-column sm:flex-row sm:align-items-center gap-3 mb-4">
-                <div class="sm:ml-auto text-right">
-                    <span class="text-500 text-sm block">Total de receitas</span>
-                    <span class="text-900 text-xl font-bold">{{ totalValue | number: '1.2-2' }} €</span>
+                <div class="tx-actions-bar">
+                    <button
+                        class="p-button-text p-button-secondary"
+                        (click)="dt.clear(); dt.clearState()"
+                        icon="pi pi-filter-slash"
+                        label="Limpar filtros"
+                        pButton
+                        type="button"
+                    ></button>
+                    <button
+                        class="p-button-outlined"
+                        icon="pi pi-download"
+                        label="Exportar"
+                        pButton
+                        type="button"
+                    ></button>
+                    <button
+                        (click)="newRevenue()"
+                        icon="pi pi-plus"
+                        label="Nova"
+                        pButton
+                        type="button"
+                    ></button>
                 </div>
             </div>
 
@@ -41,18 +43,11 @@
                 [paginator]="true"
                 [rows]="20"
                 [rowsPerPageOptions]="[5, 10, 20, 50, 100]"
-                styleClass="p-datatable-striped" 
-                [showCurrentPageReport]="true"
+                styleClass="tx-inline-table" [showCurrentPageReport]="true"
                 [totalRecords]="totalRecords"
                 [tableStyle]="{ 'min-width': '50rem' }"
                 [value]="revenues"
             >
-			    <ng-template pTemplate="caption">
-			        <div class="flex justify-content-end">
-			            <button pButton type="button" icon="pi pi-filter-slash" label="Limpar filtros"
-			                class="p-button-outlined p-button-sm" (click)="dt.clear(); dt.clearState()"></button>
-			        </div>
-			    </ng-template>
 
                 <ng-template pTemplate="header">
                     <tr>
@@ -71,21 +66,21 @@
                         <th>Tipo</th>
                         <th>Nº Documento</th>
                         <th>Origem</th>
-                        <th>Valor Total</th>
-                        <th>IVA</th>
+                        <th class="num">Valor Total</th>
+                        <th class="num">IVA</th>
                         <th>Ações</th>
                     </tr>
                 </ng-template>
 
                 <ng-template pTemplate="body" let-revenue>
                     <tr>
-                        <td>{{ revenue.date | date: 'dd/MM/yyyy' }}</td>
-                        <td><span [class]="'revenue-badge status-' + revenue.revenueType.toLowerCase()">{{ RevenueType[revenue.revenueType] }}</span></td>
-                        <td>{{ revenue.documentNumber }}</td>
-                        <td>{{ revenue.origin }}</td>
-                        <td>{{ revenue.totalValue | number: '1.2-2' }} €</td>
-                        <td>{{ revenue.iva | number: '1.2-2' }} €</td>
-                        <td>
+                        <td data-label="Data">{{ revenue.date | date: 'dd/MM/yyyy' }}</td>
+                        <td data-label="Tipo"><span [class]="'revenue-badge status-' + revenue.revenueType.toLowerCase()">{{ RevenueType[revenue.revenueType] }}</span></td>
+                        <td class="tx-main">{{ revenue.documentNumber }}</td>
+                        <td data-label="Origem">{{ revenue.origin }}</td>
+                        <td class="num" data-label="Valor total">{{ revenue.totalValue | number: '1.2-2' }} €</td>
+                        <td class="num" data-label="IVA">{{ revenue.iva | number: '1.2-2' }} €</td>
+                        <td class="tx-actions">
                             <p-button
                                 pRipple
                                 (click)="editRevenue(revenue)"

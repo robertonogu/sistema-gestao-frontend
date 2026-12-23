@@ -1,23 +1,24 @@
 <div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="card tx-list">
 
-            <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-                <div class="text-900 text-xl font-semibold">Funcionários</div>
-                <div class="flex gap-2 sm:ml-auto">
+            <div class="tx-head">
+                <h1 class="tx-title">Funcionários</h1>
+                <div class="tx-actions-bar">
                     <button
-                        class="p-button-rounded p-button-outlined"
-                        (click)="openNew()"
-                        icon="pi pi-plus"
-                        label="Novo"
+                        class="p-button-outlined"
+                        icon="pi pi-download"
+                        label="Exportar"
+                        pTooltip="Exportar"
+                        tooltipPosition="bottom"
                         pButton
                         type="button"
                     ></button>
                     <button
-                        class="p-button-rounded"
-                        icon="pi pi-download"
-                        pTooltip="Exportar"
-                        tooltipPosition="bottom"
+                        
+                        (click)="openNew()"
+                        icon="pi pi-plus"
+                        label="Novo"
                         pButton
                         type="button"
                     ></button>
@@ -33,8 +34,7 @@
                 [rows]="20"
                 [rowsPerPageOptions]="[5, 10, 20, 50, 100]"
                 [showCurrentPageReport]="true"
-                styleClass="p-datatable-striped"
-                [totalRecords]="totalRecords"
+                styleClass="tx-table" [totalRecords]="totalRecords"
                 [tableStyle]="{ 'min-width': '50rem' }"
                 [value]="displayedEmployees"
             >
@@ -88,12 +88,12 @@
                         <td>
                             <i *ngIf="employee.internal" class="pi pi-star-fill text-yellow-500" pTooltip="Interno"></i>
                         </td>
-                        <td>{{ employee.name }}</td>
-                        <td>
+                        <td class="tx-main">{{ employee.name }}</td>
+                        <td data-label="Estado">
                             <p-tag [value]="employee.statusEmployee === employeeStatus.ACTIVE ? 'Ativo' : 'Inativo'"
                                 [severity]="employee.statusEmployee === employeeStatus.ACTIVE ? 'success' : 'danger'"></p-tag>
                         </td>
-                        <td>
+                        <td class="tx-actions">
                             <p-button
                                 pRipple
                                 icon="pi pi-pencil"

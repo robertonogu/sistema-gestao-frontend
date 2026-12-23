@@ -1,18 +1,26 @@
 <div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="card tx-list">
 
-            <div class="flex flex-column sm:flex-row sm:align-items-center gap-4 mb-3">
+            <div class="tx-head">
                 <div class="flex flex-column gap-1">
-                    <div class="text-900 text-xl font-semibold">Extrato Caixa</div>
+                    <h1 class="tx-title">Extrato Caixa</h1>
                     <div class="text-500 font-medium">
                         Saldo:
                         <span class="font-semibold" [ngClass]="balance > 0 ? 'text-green-500' : balance < 0 ? 'text-red-500' : 'text-900'">{{ balance | number: '1.2-2' }} €</span>
                     </div>
                 </div>
-                <div class="flex gap-2 sm:ml-auto align-items-center">
+                <div class="tx-actions-bar">
                     <button
-                        class="p-button-rounded p-button-outlined p-button-success"
+                        class="p-button-text p-button-secondary"
+                        (click)="dt.clear(); dt.clearState()"
+                        icon="pi pi-filter-slash"
+                        label="Limpar filtros"
+                        pButton
+                        type="button"
+                    ></button>
+                    <button
+                        class="p-button-outlined p-button-success"
                         icon="pi pi-file-excel"
                         pButton
                         pTooltip="Exportar Excel"
@@ -22,7 +30,7 @@
                         (click)="export('excel')"
                     ></button>
                     <button
-                        class="p-button-rounded p-button-outlined p-button-danger"
+                        class="p-button-outlined p-button-danger"
                         icon="pi pi-file-pdf"
                         pButton
                         pTooltip="Exportar PDF"
@@ -46,17 +54,10 @@
                 [rows]="20"
                 [rowsPerPageOptions]="[5, 10, 20, 50, 100]"
                 [showCurrentPageReport]="true"
-                styleClass="p-datatable-striped"
-                [totalRecords]="totalRecords"
+                styleClass="tx-table" [totalRecords]="totalRecords"
                 [tableStyle]="{ 'min-width': '50rem' }"
                 [value]="accountLogs"
             >
-			    <ng-template pTemplate="caption">
-			        <div class="flex justify-content-end">
-			            <button pButton type="button" icon="pi pi-filter-slash" label="Limpar filtros"
-			                class="p-button-outlined p-button-sm" (click)="dt.clear(); dt.clearState()"></button>
-			        </div>
-			    </ng-template>
 
 
                 <ng-template pTemplate="header">
@@ -88,21 +89,21 @@
                         </th>
                         <th>Origem</th>
                         <th>Número de Documento</th>
-                        <th>Crédito</th>
-                        <th>Débito</th>
-                        <th>Saldo</th>
+                        <th class="num">Crédito</th>
+                        <th class="num">Débito</th>
+                        <th class="num">Saldo</th>
                     </tr>
                 </ng-template>
 
                 <ng-template pTemplate="body" let-accountLog>
                     <tr>
-                        <td>{{ accountLog.date | date: 'dd/MM/yyyy' }}</td>
-                        <td><span [class]="'movement-badge status-' + accountLog.movementType.toLowerCase()">{{ MovementType[accountLog.movementType] }}</span></td>
-                        <td>{{ accountLog.origin }}</td>
-                        <td>{{ accountLog.documentNumber }}</td>
-                        <td class="text-green-500 font-semibold">{{ accountLog.credit !== 0 ? (accountLog.credit | number: '1.2-2') + ' €' : '' }}</td>
-                        <td class="text-red-500 font-semibold">{{ accountLog.debt !== 0 ? (accountLog.debt | number: '1.2-2') + ' €' : '' }}</td>
-                        <td class="font-semibold" [ngStyle]="{'color' : getBalanceColor(accountLog.balance)}">{{ accountLog.balance | number: '1.2-2' }} €</td>
+                        <td data-label="Data">{{ accountLog.date | date: 'dd/MM/yyyy' }}</td>
+                        <td data-label="Tipo de Movimento"><span [class]="'movement-badge status-' + accountLog.movementType.toLowerCase()">{{ MovementType[accountLog.movementType] }}</span></td>
+                        <td class="tx-main">{{ accountLog.origin }}</td>
+                        <td data-label="Número de Documento">{{ accountLog.documentNumber }}</td>
+                        <td class="text-green-500 font-semibold num" data-label="Crédito">{{ accountLog.credit !== 0 ? (accountLog.credit | number: '1.2-2') + ' €' : '' }}</td>
+                        <td class="text-red-500 font-semibold num" data-label="Débito">{{ accountLog.debt !== 0 ? (accountLog.debt | number: '1.2-2') + ' €' : '' }}</td>
+                        <td class="font-semibold num" [ngStyle]="{'color' : getBalanceColor(accountLog.balance)}" data-label="Saldo">{{ accountLog.balance | number: '1.2-2' }} €</td>
                     </tr>
                 </ng-template>
 

@@ -17,6 +17,7 @@ import { ListConstructionsRoutingModule } from './list-constructions-routing.mod
 import { CardModule } from 'primeng/card';
 import { DividerModule } from 'primeng/divider';
 import { TooltipModule } from 'primeng/tooltip';
+import { SkeletonModule } from 'primeng/skeleton';
 
 @NgModule({
 	imports: [
@@ -36,6 +37,7 @@ import { TooltipModule } from 'primeng/tooltip';
 		CardModule,
 		DividerModule,
 		TooltipModule,
+		SkeletonModule,
 		ToastModule,
 		ListConstructionsRoutingModule
 	],

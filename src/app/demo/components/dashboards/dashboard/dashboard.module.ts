@@ -12,6 +12,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { ChartModule } from 'primeng/chart';
 import { KnobModule } from 'primeng/knob';
 import { RippleModule } from 'primeng/ripple';
+import { SkeletonModule } from 'primeng/skeleton';
 
 @NgModule({
 	imports: [
@@ -26,7 +27,8 @@ import { RippleModule } from 'primeng/ripple';
 		InputTextModule,
 		InputTextareaModule,
 		ChartModule,
-		KnobModule
+		KnobModule,
+		SkeletonModule
 	],
 	declarations: [DashboardComponent]
 })

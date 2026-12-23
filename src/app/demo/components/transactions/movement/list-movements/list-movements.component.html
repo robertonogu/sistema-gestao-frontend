@@ -1,23 +1,29 @@
 <div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="card tx-list">
 
-            <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-                <div class="text-900 text-xl font-semibold">Movimentos</div>
-                <div class="flex gap-2 sm:ml-auto">
+            <div class="tx-head">
+                <h1 class="tx-title">Movimentos</h1>
+                <div class="tx-actions-bar">
                     <button
-                        class="p-button-rounded p-button-outlined"
-                        (click)="openNew()"
-                        icon="pi pi-plus"
-                        label="Nova"
+                        class="p-button-text p-button-secondary"
+                        (click)="dt.clear(); dt.clearState()"
+                        icon="pi pi-filter-slash"
+                        label="Limpar filtros"
                         pButton
                         type="button"
                     ></button>
                     <button
-                        class="p-button-rounded"
+                        class="p-button-outlined"
                         icon="pi pi-download"
-                        pTooltip="Exportar"
-                        tooltipPosition="bottom"
+                        label="Exportar"
+                        pButton
+                        type="button"
+                    ></button>
+                    <button
+                        (click)="openNew()"
+                        icon="pi pi-plus"
+                        label="Nova"
                         pButton
                         type="button"
                     ></button>
@@ -35,18 +41,11 @@
                 [paginator]="true"
                 [rows]="20"
                 [rowsPerPageOptions]="[5, 10, 20, 50, 100]"
-                styleClass="p-datatable-striped"
-                [showCurrentPageReport]="true"
+                styleClass="tx-table" [showCurrentPageReport]="true"
                 [totalRecords]="totalRecords"
                 [tableStyle]="{ 'min-width': '50rem' }"
                 [value]="movements"
             >
-			    <ng-template pTemplate="caption">
-			        <div class="flex justify-content-end">
-			            <button pButton type="button" icon="pi pi-filter-slash" label="Limpar filtros"
-			                class="p-button-outlined p-button-sm" (click)="dt.clear(); dt.clearState()"></button>
-			        </div>
-			    </ng-template>
 
 
                 <ng-template pTemplate="header">
@@ -65,18 +64,18 @@
                         </th>
                         <th>De</th>
                         <th>Para</th>
-                        <th>Valor</th>
+                        <th class="num">Valor</th>
                         <th>Ações</th>
                     </tr>
                 </ng-template>
 
                 <ng-template pTemplate="body" let-movement>
                     <tr>
-                        <td>{{ movement.date | date: 'dd/MM/yyyy' }}</td>
-                        <td>{{ movement.originAccount }}</td>
-                        <td>{{ movement.targetAccount }}</td>
-                        <td>{{ movement.value | number: '1.2-2' }} €</td>
-                        <td>
+                        <td class="tx-main">{{ movement.date | date: 'dd/MM/yyyy' }}</td>
+                        <td data-label="De">{{ movement.originAccount }}</td>
+                        <td data-label="Para">{{ movement.targetAccount }}</td>
+                        <td class="num" data-label="Valor">{{ movement.value | number: '1.2-2' }} €</td>
+                        <td class="tx-actions">
                             <p-button
                                 pRipple
                                 (click)="editMovement(movement)"

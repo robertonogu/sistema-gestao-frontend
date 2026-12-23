@@ -1,51 +1,56 @@
-<div class="grid">
-	<div class="col-12">
-		<div class="card">
+<div class="tx-list tx-form">
 
-			<div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-				<div class="text-900 text-xl font-semibold">Editar Receita</div>
-				<div class="flex gap-2 sm:ml-auto">
-                    <button (click)="back()" type="button" pButton pTooltip="Voltar" tooltipPosition="bottom" icon="pi pi-arrow-left" class="p-button-rounded p-button-outlined"></button>
-					<button (click)="saveRevenue()" type="button" label="Guardar" pButton tooltipPosition="bottom" icon="pi pi-save" class="p-button-rounded"></button>
-                </div>
-            </div>
+    <div class="tx-head">
+        <div>
+            <h1 class="tx-title">Editar receita</h1>
+            <p class="tx-total-line">Altere os dados da receita e guarde.</p>
+        </div>
+        <div class="tx-actions-bar">
+            <button (click)="back()" type="button" label="Voltar" pButton icon="pi pi-arrow-left" class="p-button-text p-button-secondary"></button>
+            <button (click)="saveRevenue()" type="button" label="Guardar" pButton icon="pi pi-save"></button>
+        </div>
+    </div>
 
-            <div *ngIf="loading" class="flex justify-content-center py-6">
-                <i class="pi pi-spin pi-spinner text-3xl text-500"></i>
-            </div>
+    <div *ngIf="loading" class="flex justify-content-center py-6">
+        <i class="pi pi-spin pi-spinner text-3xl text-500"></i>
+    </div>
 
-			<div *ngIf="!loading" class="p-fluid p-formgrid grid">
+    <div *ngIf="!loading" class="tx-form-body">
 
-				<div class="field col-12 md:col-4">
+        <section class="tx-section">
+            <h2 class="tx-section-title">Documento</h2>
+            <div class="p-fluid p-formgrid grid">
+
+                <div class="field col-12 md:col-6 lg:col-3">
                     <label>Data</label>
-					<p-calendar
-						dateFormat="dd/mm/yy"
-						[(ngModel)]="date"
+                    <p-calendar
+                        dateFormat="dd/mm/yy"
+                        [(ngModel)]="date"
                         [iconDisplay]="'input'"
                         [showIcon]="true"
                         inputId="icondisplay"
-						[ngClass]="{ 'ng-dirty ng-invalid': !date }"
+                        [ngClass]="{ 'ng-dirty ng-invalid': !date }"
                     />
-				</div>
+                </div>
 
-				<div class="field col-12 md:col-4">
-					<label>Tipo</label>
-					<p-dropdown
-						[(ngModel)]="selectedRevenueType"
-						(onChange)="onRevenueTypeChange()"
+                <div class="field col-12 md:col-6 lg:col-3">
+                    <label>Tipo</label>
+                    <p-dropdown
+                        [(ngModel)]="selectedRevenueType"
+                        (onChange)="onRevenueTypeChange()"
                         [options]="revenueTypes | keyvalue"
                         optionLabel="value"
-						optionValue="key"
-                        placeholder="Selecione um Tipo"
-						[ngClass]="{ 'ng-dirty ng-invalid': !selectedRevenueType }"
-					/>
-				</div>
+                        optionValue="key"
+                        placeholder="Selecione um tipo"
+                        [ngClass]="{ 'ng-dirty ng-invalid': !selectedRevenueType }"
+                    />
+                </div>
 
-				<div class="field col-12 md:col-4">
-					<label>Origem</label>
-					<p-dropdown
-						(onChange)="onOriginChange()"
-						[(ngModel)]="selectedOrigin"
+                <div class="field col-12 md:col-6 lg:col-3">
+                    <label>Origem</label>
+                    <p-dropdown
+                        (onChange)="onOriginChange()"
+                        [(ngModel)]="selectedOrigin"
                         [options]="originOptions"
                         placeholder="Selecione uma origem"
                         [group]="true"
@@ -54,7 +59,7 @@
                         optionLabel="label"
                         optionValue="value"
                         appendTo="body"
-						[ngClass]="{ 'ng-dirty ng-invalid': !selectedOrigin }"
+                        [ngClass]="{ 'ng-dirty ng-invalid': !selectedOrigin }"
                     >
                         <ng-template let-group pTemplate="group">
                             <div class="flex align-items-center">
@@ -62,127 +67,138 @@
                             </div>
                         </ng-template>
                     </p-dropdown>
-				</div>
+                </div>
 
-				<div class="field col-12 md:col-4">
-                    <label>Número de Documento</label>
-					<span class="p-input-icon-left">
-						<i class="pi pi-file"></i>
-						<input
-							[(ngModel)]="documentNumber"
-							type="text"
-							pInputText
-							appUppercase
-							[ngClass]="{ 'ng-dirty ng-invalid': !documentNumber }"
-						/>
-					</span>
-				</div>
+                <div class="field col-12 md:col-6 lg:col-3">
+                    <label>Número de documento</label>
+                    <span class="p-input-icon-left">
+                        <i class="pi pi-file"></i>
+                        <input
+                            [(ngModel)]="documentNumber"
+                            type="text"
+                            pInputText
+                            appUppercase
+                            [ngClass]="{ 'ng-dirty ng-invalid': !documentNumber }"
+                        />
+                    </span>
+                </div>
 
+            </div>
+        </section>
 
-				<div class="field col-12 md:col-4">
-					<label>Conta</label>
-					<p-dropdown
-						[(ngModel)]="selectedAccount"
+        <section class="tx-section">
+            <h2 class="tx-section-title">Pagamento</h2>
+            <div class="p-fluid p-formgrid grid">
+
+                <div class="field col-12 md:col-6 lg:col-3">
+                    <label>Conta</label>
+                    <p-dropdown
+                        [(ngModel)]="selectedAccount"
                         [options]="accountNames"
                         optionLabel="name"
-						optionValue="objectId"
-                        placeholder="Selecione uma Conta"
-						(onChange)="onAccountChange()"
-						[ngClass]="{ 'ng-dirty ng-invalid': !selectedAccount }"
-					/>
-				</div>
+                        optionValue="objectId"
+                        placeholder="Selecione uma conta"
+                        (onChange)="onAccountChange()"
+                        [ngClass]="{ 'ng-dirty ng-invalid': !selectedAccount }"
+                    />
+                </div>
 
-				<div class="field col-12 md:col-4">
-					<label>Método de Pagamento</label>
-					<p-dropdown
-						[(ngModel)]="selectedPaymentMethod"
+                <div class="field col-12 md:col-6 lg:col-3">
+                    <label>Método de pagamento</label>
+                    <p-dropdown
+                        [(ngModel)]="selectedPaymentMethod"
                         [options]="paymentMethodOptions"
                         optionLabel="value"
-						optionValue="key"
-                        placeholder="Selecione um Método de Pagamento"
-						[disabled]="isCashAccountSelected"
-						[ngClass]="{ 'ng-dirty ng-invalid': !selectedPaymentMethod }"
-					/>
-				</div>
+                        optionValue="key"
+                        placeholder="Selecione um método"
+                        [disabled]="isCashAccountSelected"
+                        [ngClass]="{ 'ng-dirty ng-invalid': !selectedPaymentMethod }"
+                    />
+                </div>
 
-				<div class="field col-12 md:col-4">
-					<label>IVA</label>
-					<p-dropdown
-						[(ngModel)]="iva"
+                <div class="field col-12 md:col-6 lg:col-3">
+                    <label>IVA</label>
+                    <p-dropdown
+                        [(ngModel)]="iva"
                         [options]="validIvaRates | keyvalue"
                         optionLabel="value"
-						optionValue="value"
-                        placeholder="Selecione uma Taxa"
-						[disabled]="isSalesRevenueType || isMemberLoan"
-					>
-						<ng-template let-option pTemplate="item">
-							{{ option.value }}%
-						</ng-template>
-						<ng-template let-option pTemplate="selectedItem">
-							{{ option?.value ? option.value + '%' : '' }}
-						</ng-template>
-					</p-dropdown>
-				</div>
+                        optionValue="value"
+                        placeholder="Selecione uma taxa"
+                        [disabled]="isSalesRevenueType || isMemberLoan"
+                    >
+                        <ng-template let-option pTemplate="item">
+                            {{ option.value }}%
+                        </ng-template>
+                        <ng-template let-option pTemplate="selectedItem">
+                            {{ option?.value ? option.value + '%' : '' }}
+                        </ng-template>
+                    </p-dropdown>
+                </div>
 
-				<div class="field col-12 md:col-4">
-					<label>Valor Total</label>
-					<p-inputNumber
-						[(ngModel)]="totalValue"
-						(onInput)="onTotalInput($event.value)"
+                <div class="field col-12 md:col-6 lg:col-3">
+                    <label>Valor total</label>
+                    <p-inputNumber
+                        [(ngModel)]="totalValue"
+                        (onInput)="onTotalInput($event.value)"
                         mode="decimal"
                         inputId="currency-germany"
                         [minFractionDigits]="2" [maxFractionDigits]="2" suffix=" €"
                         locale="en-US" [useGrouping]="false"
-						[ngClass]="{ 'ng-dirty ng-invalid': !totalValue }"
-					/>
-				</div>
+                        [ngClass]="{ 'ng-dirty ng-invalid': !totalValue }"
+                    />
+                </div>
 
-			</div>
+            </div>
+        </section>
 
-            <ng-container *ngIf="isSalesRevenueType && salesSelection.sales.length > 0">
+        <section class="tx-section" *ngIf="isSalesRevenueType && salesSelection.sales.length > 0">
+            <div class="tx-section-head">
+                <h2 class="tx-section-title">Vendas pendentes do cliente</h2>
+                <div class="tx-chips">
+                    <span class="tx-chip">Pendente <strong>{{ salesSelection.totalPending | number: '1.2-2' }} €</strong></span>
+                    <span class="tx-chip" *ngIf="salesSelection.totalCredit > 0">Crédito do cliente <strong>{{ salesSelection.totalCredit | number: '1.2-2' }} €</strong></span>
+                    <span class="tx-chip tx-chip-primary">Distribuído <strong>{{ salesSelection.total | number: '1.2-2' }} €</strong></span>
+                    <span
+                        *ngIf="revenueExcess > 0"
+                        class="tx-chip tx-chip-warn"
+                        pTooltip="Fica como crédito do cliente na conta corrente"
+                        tooltipPosition="top"
+                    >Excedente <strong>{{ revenueExcess | number: '1.2-2' }} €</strong></span>
+                </div>
+            </div>
+
+            <div class="tx-scroll">
                 <p-table
                     [value]="salesSelection.sales"
                     [(selection)]="salesSelection.selected"
                     (onRowSelect)="onSaleSelect($event.data)"
                     (onRowUnselect)="onSaleUnselect($event.data)"
                     (onHeaderCheckboxToggle)="onSelectAllSales($event.checked)"
-                    styleClass="p-datatable-striped"
+                    [tableStyle]="{ 'min-width': '42rem' }"
+                    styleClass="tx-inline-table"
                 >
-                    <ng-template pTemplate="caption">
-                        <div class="flex align-items-center justify-content-between">
-                            Vendas pendentes do cliente
-                            <small>
-                                Pendente: {{ salesSelection.totalPending | number: '1.2-2' }} €
-                                <ng-container *ngIf="salesSelection.totalCredit > 0"> · Crédito do cliente: {{ salesSelection.totalCredit | number: '1.2-2' }} €</ng-container>
-                                · Distribuído: {{ salesSelection.total | number: '1.2-2' }} €
-                                <span *ngIf="revenueExcess > 0" class="text-orange-500 font-semibold" pTooltip="Fica como crédito do cliente na conta corrente" tooltipPosition="top">
-                                    · Excedente: {{ revenueExcess | number: '1.2-2' }} €
-                                </span>
-                            </small>
-                        </div>
-                    </ng-template>
                     <ng-template pTemplate="header">
-                        <tr class="border-left-3 border-solid border-primary">
-                            <th><p-tableHeaderCheckbox /></th>
+                        <tr>
+                            <th style="width: 3rem"><p-tableHeaderCheckbox /></th>
                             <th>Venda</th>
                             <th>Obra</th>
-                            <th>IVA</th>
-                            <th>Valor Pendente</th>
-                            <th>Valor a Receber</th>
+                            <th class="num">IVA</th>
+                            <th class="num">Valor pendente</th>
+                            <th style="width: 12rem">Valor a receber</th>
                         </tr>
                     </ng-template>
                     <ng-template pTemplate="body" let-sale let-i="rowIndex">
                         <tr>
                             <td><p-tableCheckbox [value]="sale" /></td>
-                            <td class="font-bold">
+                            <td class="tx-main">
                                 {{ sale.documentNumber }}
                                 <span *ngIf="salesSelection.isCredit(sale)" class="text-blue-500 text-sm font-normal ml-1"
                                     pTooltip="Crédito do cliente: use um valor negativo para o descontar nesta receita ou, sozinho, devolver o dinheiro ao cliente"
                                     tooltipPosition="top">(crédito)</span>
                             </td>
                             <td>{{ sale.constructionName }}</td>
-                            <td>{{ sale.ivaRate }}%</td>
-                            <td>{{ sale.pendingValue | number: '1.2-2' }} €</td>
+                            <td class="num">{{ sale.ivaRate }}%</td>
+                            <td class="num">{{ sale.pendingValue | number: '1.2-2' }} €</td>
                             <td>
                                 <p-inputNumber
                                     [disabled]="!salesSelection.isSelected(sale)"
@@ -198,9 +214,10 @@
                         </tr>
                     </ng-template>
                 </p-table>
-            </ng-container>
-		</div>
-	</div>
+            </div>
+        </section>
+
+    </div>
 </div>
 
 <p-toast />

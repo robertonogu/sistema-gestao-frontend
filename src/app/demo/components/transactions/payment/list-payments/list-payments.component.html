@@ -1,25 +1,31 @@
 <div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="card tx-list">
 
-            <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-                <div class="text-900 text-xl font-semibold">Pagamentos</div>
-                <div class="flex gap-2 sm:ml-auto">
-                    <button 
-                        class="p-button-rounded p-button-outlined"
-                        (click)="newPayment()" 
-                        icon="pi pi-plus" 
-                        label="Novo"
-                        pButton 
-                        type="button" 
+            <div class="tx-head">
+                <h1 class="tx-title">Pagamentos</h1>
+                <div class="tx-actions-bar">
+                    <button
+                        class="p-button-text p-button-secondary"
+                        (click)="dt.clear(); dt.clearState()"
+                        icon="pi pi-filter-slash"
+                        label="Limpar filtros"
+                        pButton
+                        type="button"
                     ></button>
-                    <button 
-                        class="p-button-rounded"
-                        icon="pi pi-download" 
-                        pTooltip="Exportar" 
-                        tooltipPosition="bottom" 
-                        pButton 
-                        type="button" 
+                    <button
+                        class="p-button-outlined"
+                        icon="pi pi-download"
+                        label="Exportar"
+                        pButton
+                        type="button"
+                    ></button>
+                    <button
+                        (click)="newPayment()"
+                        icon="pi pi-plus"
+                        label="Novo"
+                        pButton
+                        type="button"
                     ></button>
                 </div>
             </div>
@@ -34,18 +40,11 @@
                 [paginator]="true"
                 [rows]="20"
                 [rowsPerPageOptions]="[5, 10, 20, 50, 100]"
-                styleClass="p-datatable-striped" 
-                [showCurrentPageReport]="true"
+                styleClass="tx-table" [showCurrentPageReport]="true"
                 [totalRecords]="totalRecords"
                 [tableStyle]="{ 'min-width': '50rem' }"
                 [value]="payments"
             >
-			    <ng-template pTemplate="caption">
-			        <div class="flex justify-content-end">
-			            <button pButton type="button" icon="pi pi-filter-slash" label="Limpar filtros"
-			                class="p-button-outlined p-button-sm" (click)="dt.clear(); dt.clearState()"></button>
-			        </div>
-			    </ng-template>
 
 
                 <ng-template pTemplate="header">
@@ -93,7 +92,7 @@
                                 </p-columnFilter>
                             </div>
                         </th>
-                        <th>Valor Pago</th>
+                        <th class="num">Valor Pago</th>
                         <th>
                             <div class="flex align-items-center">
                                 Método de Pagamento
@@ -114,13 +113,13 @@
 
                 <ng-template pTemplate="body" let-payment>
                     <tr>
-                        <td>{{ payment.date | date: 'dd/MM/yyyy' }}</td>
-                        <td class="white-space-nowrap"><app-origin-badge [type]="payment.originType" />{{ payment.origin }}</td>
-                        <td class="font-semibold">{{ payment.documentNumber }}</td>
-                        <td class="text-red-500 font-semibold">- {{ payment.value | number: '1.2-2' }} €</td>
-                        <td><span [class]="'payment-badge status-' + payment.paymentMethod.toLowerCase()">{{ PaymentMethod[payment.paymentMethod] }}</span></td>
-                        <td>{{ payment.account }}</td>
-                        <td>
+                        <td data-label="Data">{{ payment.date | date: 'dd/MM/yyyy' }}</td>
+                        <td data-label="Origem"><app-origin-badge [type]="payment.originType" />{{ payment.origin }}</td>
+                        <td class="tx-main">{{ payment.documentNumber }}</td>
+                        <td class="num text-red-500" data-label="Valor pago">- {{ payment.value | number: '1.2-2' }} €</td>
+                        <td data-label="Método"><span [class]="'payment-badge status-' + payment.paymentMethod.toLowerCase()">{{ PaymentMethod[payment.paymentMethod] }}</span></td>
+                        <td data-label="Conta">{{ payment.account }}</td>
+                        <td class="tx-actions">
                             <p-button 
                                 pRipple 
                                 icon="pi pi-pencil"

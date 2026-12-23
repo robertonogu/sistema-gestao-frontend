@@ -1,12 +1,12 @@
 <div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="card tx-list">
 
-            <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-                <div class="text-900 text-xl font-semibold">Credores</div>
-                <div class="flex gap-2 sm:ml-auto">
+            <div class="tx-head">
+                <h1 class="tx-title">Credores</h1>
+                <div class="tx-actions-bar">
                     <button
-                        class="p-button-rounded p-button-outlined"
+                        
                         (click)="openNew()"
                         icon="pi pi-plus"
                         label="Novo"
@@ -18,8 +18,7 @@
 
 			<p-table
                 [loading]="loading"
-                styleClass="p-datatable-striped"
-                [tableStyle]="{ 'min-width': '40rem' }"
+                styleClass="tx-table" [tableStyle]="{ 'min-width': '40rem' }"
                 [value]="creditors"
             >
                 <ng-template pTemplate="header">
@@ -33,10 +32,10 @@
 
                 <ng-template pTemplate="body" let-creditor>
                     <tr>
-                        <td>{{ creditor.name }}</td>
-                        <td>{{ creditor.nif }}</td>
-                        <td><p-tag [value]="creditor.active ? 'Ativo' : 'Inativo'" [severity]="creditor.active ? 'success' : 'danger'"></p-tag></td>
-                        <td class="white-space-nowrap">
+                        <td class="tx-main">{{ creditor.name }}</td>
+                        <td data-label="NIF">{{ creditor.nif }}</td>
+                        <td data-label="Estado"><p-tag [value]="creditor.active ? 'Ativo' : 'Inativo'" [severity]="creditor.active ? 'success' : 'danger'"></p-tag></td>
+                        <td class="white-space-nowrap tx-actions">
                             <p-button pRipple icon="pi pi-pencil" class="mr-2" [rounded]="true" [text]="true" severity="success" (click)="editCreditor(creditor)" />
                             <p-button pRipple [icon]="creditor.active ? 'pi pi-ban' : 'pi pi-check'" class="mr-2" severity="warning" [rounded]="true" [text]="true"
                                 [pTooltip]="creditor.active ? 'Desativar' : 'Ativar'" (click)="updateStatus(creditor)" />

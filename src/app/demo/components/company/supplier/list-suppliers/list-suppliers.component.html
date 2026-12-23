@@ -1,30 +1,31 @@
 <div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="card tx-list">
 
-            <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-                <div class="text-900 text-xl font-semibold">Fornecedores</div>
+            <div class="tx-head">
+                <h1 class="tx-title">Fornecedores</h1>
                 <span class="p-input-icon-left sm:ml-auto">
                     <i class="pi pi-search"></i>
                     <input pInputText type="text" placeholder="Pesquisar por nome" [(ngModel)]="searchName"
                         (ngModelChange)="onSearchChange($event)" />
                 </span>
-                <div class="flex gap-2">
+                <div class="tx-actions-bar">
+                    <button 
+                        class="p-button-outlined"
+                        icon="pi pi-download"
+                        label="Exportar" 
+                        pTooltip="Exportar" 
+                        tooltipPosition="bottom" 
+                        pButton 
+                        type="button" 
+                    ></button>
                     <button
-                        class="p-button-rounded p-button-outlined"
+                        
                         (click)="openNew()"
                         icon="pi pi-plus"
                         label="Novo"
                         pButton
                         type="button"
-                    ></button>
-                    <button 
-                        class="p-button-rounded"
-                        icon="pi pi-download" 
-                        pTooltip="Exportar" 
-                        tooltipPosition="bottom" 
-                        pButton 
-                        type="button" 
                     ></button>
                 </div>
             </div>
@@ -39,8 +40,7 @@
                 [rows]="20"
                 [rowsPerPageOptions]="[5, 10, 20, 50, 100]"
                 [showCurrentPageReport]="true"
-                styleClass="p-datatable-striped" 
-                [totalRecords]="totalRecords"
+                styleClass="tx-table" [totalRecords]="totalRecords"
                 [tableStyle]="{ 'min-width': '50rem' }"
                 [value]="suppliers"
             >
@@ -56,10 +56,10 @@
 
                 <ng-template pTemplate="body" let-supplier>
                     <tr>
-                        <td>{{ supplier.name }}</td>
-                        <td>{{ supplier.nif }}</td>
-                        <td>{{ supplier.address }}</td>
-                        <td>
+                        <td class="tx-main">{{ supplier.name }}</td>
+                        <td data-label="NIF">{{ supplier.nif }}</td>
+                        <td data-label="Endereço">{{ supplier.address }}</td>
+                        <td class="tx-actions">
                             <p-button
                                 pRipple
                                 icon="pi pi-pencil"
