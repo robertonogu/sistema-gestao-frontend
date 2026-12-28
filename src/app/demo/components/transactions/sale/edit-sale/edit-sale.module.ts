@@ -1,3 +1,4 @@
+import { SelectButtonModule } from 'primeng/selectbutton';
 import { NgModule } from '@angular/core';
 import { CheckboxModule } from 'primeng/checkbox';
 import { ButtonModule } from 'primeng/button';
@@ -17,6 +18,7 @@ import { UppercaseDirective } from 'src/app/demo/directives/uppercase.directive'
 
 @NgModule({
   imports: [
+    SelectButtonModule,
 		CheckboxModule,
     ButtonModule,
     CommonModule,

@@ -9,24 +9,53 @@
 
     <div class="topbar-end">
         <ul class="topbar-menu">
-            <li class="topbar-search">
-                <span class="p-input-icon-left">
+            <li class="tb-search" (click)="$event.stopPropagation()">
+                <span class="p-input-icon-left tb-search-box">
                     <i class="pi pi-search"></i>
-                    <input type="text" pInputText placeholder="Search" class="w-12rem sm:w-full">
+                    <input #searchInput type="text" pInputText placeholder="Pesquisar páginas" autocomplete="off"
+                           [ngModel]="query" (ngModelChange)="onQueryChange($event)" (focus)="searchOpen = true"
+                           (keydown)="onSearchKey($event)" aria-label="Pesquisar páginas">
+                    <kbd class="tb-kbd" *ngIf="!query">Ctrl K</kbd>
                 </span>
+                <div class="tb-results" *ngIf="searchOpen && query.trim()">
+                    <ng-container *ngIf="results.length; else noResults">
+                        <button type="button" class="tb-result" *ngFor="let r of results; let i = index"
+                                [class.active]="i === activeIndex" (mouseenter)="activeIndex = i" (click)="go(r)">
+                            <i class="pi" [ngClass]="r.icon"></i>
+                            <span class="tb-result-label">{{ r.label }}</span>
+                            <span class="tb-result-group">{{ r.group }}</span>
+                        </button>
+                    </ng-container>
+                    <ng-template #noResults>
+                        <div class="tb-empty">Sem resultados para "{{ query }}"</div>
+                    </ng-template>
+                </div>
             </li>
-            <li *ngIf="authService.session$ | async as session" class="ml-3 flex align-items-center gap-2">
-                <span class="hidden md:inline text-700 font-medium">{{ session.name }}</span>
-                <button pButton type="button" icon="pi pi-sign-out" class="p-button-text p-button-secondary p-button-rounded flex-shrink-0"
-                        pTooltip="Sair" tooltipPosition="bottom" (click)="authService.logout()"></button>
-            </li>
-            <li class="ml-3">
-                <button pButton type="button" icon="pi pi-cog" class="p-button-text p-button-secondary p-button-rounded flex-shrink-0" (click)="onConfigButtonClick()"></button>
-            </li>
-            <li class="topbar-profile">
-                <button type="button" class="p-link" (click)="onProfileButtonClick()">
-                    <img src="assets/layout/images/avatar.png" alt="Profile" />
+
+            <li *ngIf="authService.session$ | async as session" class="tb-user" (click)="$event.stopPropagation()">
+                <button type="button" class="tb-user-btn" (click)="userOpen = !userOpen" [class.open]="userOpen"
+                        aria-haspopup="true" [attr.aria-expanded]="userOpen">
+                    <span class="tb-avatar">{{ initials(session.name) }}</span>
+                    <span class="tb-user-text">
+                        <span class="tb-user-name">{{ session.name }}</span>
+                        <span class="tb-user-role">{{ roleLabel(session.role) }}</span>
+                    </span>
+                    <i class="pi pi-chevron-down tb-chevron"></i>
                 </button>
+
+                <div class="tb-menu" *ngIf="userOpen">
+                    <div class="tb-menu-head">
+                        <span class="tb-avatar tb-avatar-lg">{{ initials(session.name) }}</span>
+                        <div class="tb-menu-id">
+                            <span class="tb-menu-name">{{ session.name }}</span>
+                            <span class="tb-menu-user">{{ session.username }}</span>
+                        </div>
+                    </div>
+                    <div class="tb-menu-sep"></div>
+                    <button type="button" class="tb-menu-item tb-danger" (click)="signOut()">
+                        <i class="pi pi-sign-out"></i>Terminar sessão
+                    </button>
+                </div>
             </li>
         </ul>
     </div>

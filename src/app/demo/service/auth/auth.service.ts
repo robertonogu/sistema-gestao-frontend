@@ -50,6 +50,11 @@ export class AuthService {
         return this.session?.role === 'EMPLOYEE' ? '/app' : '/';
     }
 
+    updateProfile(username: string, name: string): void {
+        const session = this.session;
+        if (session) this.store({ ...session, username, name });
+    }
+
     private store(session: Session): void {
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(session));

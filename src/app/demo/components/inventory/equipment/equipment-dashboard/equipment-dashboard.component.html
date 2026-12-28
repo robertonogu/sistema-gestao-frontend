@@ -6,20 +6,20 @@
 <div *ngIf="!loading && notFound" class="card flex flex-column align-items-center p-6">
 	<i class="pi pi-wrench text-500" style="font-size: 3rem"></i>
 	<span class="text-xl font-semibold mt-3">Equipamento não encontrado</span>
-	<button pButton type="button" icon="pi pi-arrow-left" class="p-button-rounded p-button-outlined mt-4" pTooltip="Voltar" tooltipPosition="bottom" (click)="back()"></button>
+	<button pButton type="button" icon="pi pi-arrow-left" label="Voltar" class="p-button-outlined mt-4" (click)="back()"></button>
 </div>
 
-<div class="grid" *ngIf="!loading && !notFound">
+<div class="grid tx-list tx-dash" *ngIf="!loading && !notFound">
 
 	<div class="col-12">
 		<div class="card flex flex-column md:flex-row md:align-items-center gap-4">
 			<div class="flex align-items-center gap-3">
-				<div class="border-circle bg-primary flex align-items-center justify-content-center flex-shrink-0" style="width: 4rem; height: 4rem">
+				<div class="tx-hero-icon bg-primary flex align-items-center justify-content-center flex-shrink-0" style="width: 4rem; height: 4rem">
 					<i class="pi pi-wrench text-white" style="font-size: 1.8rem"></i>
 				</div>
 				<div>
 					<div class="flex flex-wrap align-items-center gap-2">
-						<span class="text-3xl font-bold text-900">{{ equipment.name }}</span>
+						<span class="tx-hero-title">{{ equipment.name }}</span>
 						<p-tag [value]="statusLabel" [severity]="statusSeverity" />
 					</div>
 					<div class="text-600 mt-1">
@@ -36,32 +36,32 @@
 				</div>
 			</div>
 			<div class="flex gap-2 md:ml-auto">
-				<button pButton type="button" icon="pi pi-arrow-left" class="p-button-rounded p-button-outlined" pTooltip="Voltar" tooltipPosition="bottom" (click)="back()"></button>
-				<button pButton type="button" icon="pi pi-eye" class="p-button-rounded p-button-outlined" pTooltip="Ver ficha" tooltipPosition="bottom" (click)="view()"></button>
-				<button pButton type="button" icon="pi pi-pencil" class="p-button-rounded" pTooltip="Editar" tooltipPosition="bottom" (click)="edit()"></button>
+				<button pButton type="button" icon="pi pi-arrow-left" label="Voltar" class="p-button-text p-button-secondary" (click)="back()"></button>
+				<button pButton type="button" icon="pi pi-eye" label="Ver ficha" class="p-button-outlined" (click)="view()"></button>
+				<button pButton type="button" icon="pi pi-pencil" label="Editar" (click)="edit()"></button>
 			</div>
 		</div>
 	</div>
 
 	<div class="col-12 md:col-4">
 		<div class="card h-full">
-			<span class="text-600 font-medium">Total gasto</span>
-			<div class="text-3xl font-bold text-900 mt-2">{{ totalSpent | number: '1.2-2' }} €</div>
-			<div class="text-500 text-sm mt-1">{{ expenses.length }} {{ expenses.length === 1 ? 'registo' : 'registos' }}</div>
+			<span class="tx-kpi-label">Total gasto</span>
+			<div class="tx-kpi-value">{{ totalSpent | number: '1.2-2' }} €</div>
+			<div class="tx-kpi-sub">{{ expenses.length }} {{ expenses.length === 1 ? 'registo' : 'registos' }}</div>
 		</div>
 	</div>
 	<div class="col-12 md:col-4">
 		<div class="card h-full">
-			<span class="text-600 font-medium">Em {{ currentYear }}</span>
-			<div class="text-3xl font-bold text-900 mt-2">{{ yearSpent | number: '1.2-2' }} €</div>
-			<div class="text-500 text-sm mt-1">Desde 1 de janeiro</div>
+			<span class="tx-kpi-label">Em {{ currentYear }}</span>
+			<div class="tx-kpi-value">{{ yearSpent | number: '1.2-2' }} €</div>
+			<div class="tx-kpi-sub">Desde 1 de janeiro</div>
 		</div>
 	</div>
 	<div class="col-12 md:col-4">
 		<div class="card h-full">
-			<span class="text-600 font-medium">Média mensal</span>
-			<div class="text-3xl font-bold text-900 mt-2">{{ monthlyAverage | number: '1.2-2' }} €</div>
-			<div class="text-500 text-sm mt-1">Últimos 12 meses</div>
+			<span class="tx-kpi-label">Média mensal</span>
+			<div class="tx-kpi-value">{{ monthlyAverage | number: '1.2-2' }} €</div>
+			<div class="tx-kpi-sub">Últimos 12 meses</div>
 		</div>
 	</div>
 
@@ -69,14 +69,14 @@
 
 		<div class="col-12 xl:col-8">
 			<div class="card h-full">
-				<div class="text-900 text-xl font-semibold mb-3">Gastos mensais</div>
+				<div class="tx-section-title">Gastos mensais</div>
 				<p-chart type="bar" [data]="barData" [options]="barOptions" height="22rem" />
 			</div>
 		</div>
 
 		<div class="col-12 xl:col-4">
 			<div class="card h-full">
-				<div class="text-900 text-xl font-semibold mb-3">Distribuição</div>
+				<div class="tx-section-title">Distribuição</div>
 				<p-chart type="doughnut" [data]="doughnutData" [options]="doughnutOptions" height="22rem" />
 			</div>
 		</div>
@@ -85,7 +85,7 @@
 			<div class="card h-full cursor-pointer" [class.surface-100]="selectedGroup === summary.group.key" (click)="selectGroup(summary.group.key)" pTooltip="Filtrar a tabela" tooltipPosition="top">
 				<div class="flex align-items-center gap-2 mb-2">
 					<i [class]="summary.group.icon" [style.color]="'var(' + summary.group.color + ')'"></i>
-					<span class="text-600 font-medium">{{ summary.group.label }}</span>
+					<span class="tx-kpi-label">{{ summary.group.label }}</span>
 				</div>
 				<div class="text-2xl font-bold text-900">{{ summary.total | number: '1.2-2' }} €</div>
 				<div class="surface-200 border-round mt-3" style="height: 0.4rem">

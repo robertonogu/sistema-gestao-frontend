@@ -27,3 +27,8 @@ export interface UserCreation {
     role: UserRole;
     employeeId: number | null;
 }
+
+export interface UserUpdate {
+    username: string;
+    name: string | null;
+}

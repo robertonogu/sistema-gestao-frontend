@@ -31,6 +31,8 @@
                         </td>
                         <td data-label="Criado">{{ user.createdAt | date: 'dd/MM/yyyy' }}</td>
                         <td class="white-space-nowrap tx-actions">
+                            <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="secondary" pTooltip="Editar"
+                                      (click)="openEdit(user)" />
                             <p-button icon="pi pi-key" [rounded]="true" [text]="true" severity="secondary" pTooltip="Nova palavra-passe"
                                       (click)="openPassword(user)" />
                             <p-button [icon]="user.active ? 'pi pi-ban' : 'pi pi-check-circle'" [rounded]="true" [text]="true"
@@ -49,15 +51,15 @@
 	</div>
 </div>
 
-<p-dialog header="Novo utilizador" [(visible)]="createDialog" [style]="{ width: '450px' }" [modal]="true" class="p-fluid">
+<p-dialog styleClass="tx-dialog" header="Novo utilizador" [(visible)]="createDialog" [style]="{ width: '450px' }" [modal]="true" class="p-fluid">
     <ng-template pTemplate="content">
         <div class="field">
-            <label class="block font-bold mb-2">Perfil</label>
+            <label class="tx-dlabel">Perfil</label>
             <p-dropdown [(ngModel)]="role" [options]="roles" optionLabel="label" optionValue="value" appendTo="body" />
         </div>
 
         <div class="field">
-            <label class="block font-bold mb-2">Funcionário <span *ngIf="role === 'ADMIN'" class="text-500 font-normal">(opcional)</span></label>
+            <label class="tx-dlabel">Funcionário <span *ngIf="role === 'ADMIN'" class="text-500 font-normal">(opcional)</span></label>
             <p-dropdown [(ngModel)]="employeeId" [options]="employeesWithoutUser" optionLabel="name" optionValue="id" [filter]="true"
                         filterBy="name" [showClear]="role === 'ADMIN'" placeholder="Selecione o funcionário" appendTo="body"
                         (onChange)="onEmployeeChange()"
@@ -66,30 +68,56 @@
         </div>
 
         <div class="field">
-            <label class="block font-bold mb-2">Utilizador</label>
+            <label class="tx-dlabel">Utilizador</label>
             <input pInputText [(ngModel)]="username" autocomplete="off" autocapitalize="none" placeholder="ex.: joao.silva"
                    [ngClass]="{ 'ng-invalid ng-dirty': submitted && !username.trim() }" />
             <small class="p-error" *ngIf="submitted && !username.trim()">Indique o utilizador.</small>
         </div>
 
         <div class="field">
-            <label class="block font-bold mb-2">Palavra-passe</label>
+            <label class="tx-dlabel">Palavra-passe</label>
             <input pInputText [(ngModel)]="password" autocomplete="new-password" placeholder="Pelo menos 6 caracteres"
                    [ngClass]="{ 'ng-invalid ng-dirty': submitted && password.length < 6 }" />
         </div>
     </ng-template>
 
     <ng-template pTemplate="footer">
-        <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text" (click)="createDialog = false"></button>
-        <button pButton pRipple label="Criar" icon="pi pi-check" class="p-button-text" [loading]="saving" (click)="create()"></button>
+        <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="createDialog = false"></button>
+        <button pButton pRipple label="Criar" icon="pi pi-check" [loading]="saving" (click)="create()"></button>
     </ng-template>
 </p-dialog>
 
-<p-dialog header="Nova palavra-passe" [(visible)]="passwordDialog" [style]="{ width: '400px' }" [modal]="true" class="p-fluid">
+<p-dialog styleClass="tx-dialog" header="Editar utilizador" [(visible)]="editDialog" [style]="{ width: '450px' }" [modal]="true" class="p-fluid">
+    <ng-template pTemplate="content">
+        <div *ngIf="editUser?.employeeId != null" class="field">
+            <label class="tx-dlabel">Nome</label>
+            <input pInputText [(ngModel)]="editName" maxlength="120" autocomplete="off"
+                   [ngClass]="{ 'ng-invalid ng-dirty': submitted && !editName.trim() }" />
+            <small class="p-error" *ngIf="submitted && !editName.trim()">Indique o nome.</small>
+            <small class="text-600 block mt-1">É o nome do funcionário, por isso muda em todo o sistema.</small>
+        </div>
+
+        <div class="field">
+            <label class="tx-dlabel">Utilizador</label>
+            <input pInputText [(ngModel)]="editUsername" autocomplete="off" autocapitalize="none" placeholder="ex.: joao.silva"
+                   [ngClass]="{ 'ng-invalid ng-dirty': submitted && (!editUsername.trim() || editUsername.trim().includes(' ')) }" />
+            <small class="p-error" *ngIf="submitted && !editUsername.trim()">Indique o utilizador.</small>
+            <small class="p-error" *ngIf="submitted && editUsername.trim().includes(' ')">Não pode ter espaços.</small>
+            <small class="text-600 block mt-1">É com este nome que entra na app.</small>
+        </div>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+        <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="editDialog = false"></button>
+        <button pButton pRipple label="Guardar" icon="pi pi-check" [loading]="saving" (click)="saveEdit()"></button>
+    </ng-template>
+</p-dialog>
+
+<p-dialog styleClass="tx-dialog" header="Nova palavra-passe" [(visible)]="passwordDialog" [style]="{ width: '400px' }" [modal]="true" class="p-fluid">
     <ng-template pTemplate="content">
         <div *ngIf="passwordUser" class="mb-3 text-700">{{ passwordUser.username }}</div>
         <div class="field">
-            <label class="block font-bold mb-2">Nova palavra-passe</label>
+            <label class="tx-dlabel">Nova palavra-passe</label>
             <input pInputText [(ngModel)]="newPassword" autocomplete="new-password" placeholder="Pelo menos 6 caracteres"
                    [ngClass]="{ 'ng-invalid ng-dirty': submitted && newPassword.length < 6 }" />
             <small class="p-error" *ngIf="submitted && newPassword.length < 6">Pelo menos 6 caracteres.</small>
@@ -97,8 +125,8 @@
     </ng-template>
 
     <ng-template pTemplate="footer">
-        <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text" (click)="passwordDialog = false"></button>
-        <button pButton pRipple label="Guardar" icon="pi pi-check" class="p-button-text" [loading]="saving" (click)="changePassword()"></button>
+        <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="passwordDialog = false"></button>
+        <button pButton pRipple label="Guardar" icon="pi pi-check" [loading]="saving" (click)="changePassword()"></button>
     </ng-template>
 </p-dialog>
 

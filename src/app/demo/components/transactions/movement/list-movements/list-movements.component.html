@@ -103,7 +103,7 @@
 	</div>
 </div>
 
-<p-dialog
+<p-dialog styleClass="tx-dialog"
     [header]="movement.movementId ? 'Editar Movimento' : 'Novo Movimento'"
     [(visible)]="movementDialog"
     [style]="{ width: '450px' }"
@@ -113,7 +113,7 @@
 >
     <ng-template pTemplate="content">
         <div class="field">
-            <label class="block font-bold mb-4">Data</label>
+            <label class="tx-dlabel">Data</label>
             <p-calendar
                 [(ngModel)]="movement.date"
                 dateFormat="dd/mm/yy"
@@ -125,7 +125,7 @@
         </div>
 
         <div class="field">
-            <label class="block font-bold mb-4">Valor</label>
+            <label class="tx-dlabel">Valor</label>
             <p-inputNumber
                 [(ngModel)]="movement.value"
                 mode="decimal"
@@ -138,7 +138,7 @@
         </div>
 
         <div class="field">
-            <label class="block font-bold mb-4">De</label>
+            <label class="tx-dlabel">De</label>
             <p-dropdown
                 [(ngModel)]="movement.originAccountId"
                 [options]="accountNames"
@@ -151,7 +151,7 @@
         </div>
 
         <div class="field">
-            <label class="block font-bold mb-4">Para</label>
+            <label class="tx-dlabel">Para</label>
             <p-dropdown
                 [(ngModel)]="movement.targetAccountId"
                 [options]="accountNames"
@@ -165,8 +165,8 @@
     </ng-template>
 
     <ng-template pTemplate="footer">
-        <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text" (click)="hideDialog()"></button>
-        <button pButton pRipple label="Guardar" icon="pi pi-check" class="p-button-text" (click)="saveMovement()"></button>
+        <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="hideDialog()"></button>
+        <button pButton pRipple label="Guardar" icon="pi pi-check" (click)="saveMovement()"></button>
     </ng-template>
 </p-dialog>
 

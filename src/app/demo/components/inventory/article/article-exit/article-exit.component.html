@@ -1,30 +1,15 @@
 <div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="tx-list tx-form">
+	<div class="tx-head">
+		<h1 class="tx-title">Nova saída de artigos</h1>
+		<div class="tx-actions-bar">
+			<button (click)="back()" type="button" label="Voltar" pButton icon="pi pi-arrow-left" class="p-button-text p-button-secondary"></button>
+			<button (click)="saveStockExit()" [disabled]="saving" icon="pi pi-save" label="Guardar" pButton type="button" ></button>
+		</div>
+	</div>
 
-			<div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-				<div class="text-900 text-xl font-semibold">Nova Saída de Artigos</div>
-				<div class="flex gap-2 sm:ml-auto">
-                    <button
-						class="p-button-rounded p-button-outlined"
-						(click)="back()"
-						icon="pi pi-arrow-left"
-						pButton
-						pTooltip="Voltar"
-						tooltipPosition="bottom"
-						type="button"
-					></button>
-					<button
-						class="p-button-rounded"
-						(click)="saveStockExit()"
-						[disabled]="saving"
-						icon="pi pi-save"
-						label="Guardar"
-						pButton
-						type="button"
-					></button>
-                </div>
-            </div>
+	<div class="tx-section">
 
 			<div class="p-fluid p-formgrid grid mt-3">
 
@@ -125,6 +110,7 @@
 
 			</div>
 		</div>
+</div>
 	</div>
 </div>
 

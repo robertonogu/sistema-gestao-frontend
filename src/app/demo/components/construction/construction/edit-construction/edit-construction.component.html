@@ -1,18 +1,15 @@
 <div class="grid">
   <div class="col-12">
-    <div class="card">
+    <div class="tx-list tx-form">
+	<div class="tx-head">
+		<h1 class="tx-title">Editar obra</h1>
+		<div class="tx-actions-bar">
+			<button (click)="back()" type="button" label="Voltar" pButton icon="pi pi-arrow-left" class="p-button-text p-button-secondary"></button>
+			<button (click)="saveConstruction()" icon="pi pi-save" label="Guardar" pButton type="button"></button>
+		</div>
+	</div>
 
-      <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-        <div class="text-900 text-xl font-semibold">Editar Obra</div>
-        <div class="flex gap-2 sm:ml-auto">
-          <button class="p-button-rounded p-button-outlined" (click)="back()" icon="pi pi-arrow-left" pButton
-            pTooltip="Voltar" tooltipPosition="bottom" type="button"></button>
-          <button class="p-button-rounded bg-red-500 border-red-500 hover:shadow-8" icon="pi pi-trash" pButton
-            pTooltip="Apagar" tooltipPosition="bottom" type="button"></button>
-          <button class="p-button-rounded" (click)="saveConstruction()" icon="pi pi-save" label="Guardar" pButton
-            tooltipPosition="bottom" type="button"></button>
-        </div>
-      </div>
+	<div class="tx-form-body">
 
       <div *ngIf="loading" class="flex justify-content-center py-6">
         <i class="pi pi-spin pi-spinner text-3xl text-500"></i>
@@ -20,26 +17,36 @@
 
       <ng-container *ngIf="!loading">
 
-      <div class="p-fluid p-formgrid grid">
-
+      <section class="tx-section">
+        <h2 class="tx-section-title">Dados da obra</h2>
+        <div class="p-fluid p-formgrid grid">
         <div class="field col-12 md:col-4">
           <label>Nome</label>
           <input type="text" pInputText [(ngModel)]="name" />
         </div>
 
-        <div class="field col-12">
-          <label>Localizações</label>
-          <app-locations-editor [(locations)]="locations"></app-locations-editor>
-        </div>
-
-        <div class="field col-12 md:col-4">
+        <div class="field col-12 md:col-5">
           <label>Cliente</label>
           <p-dropdown [(ngModel)]="selectedClient" [options]="clientNames" optionLabel="name" optionValue="id"
             placeholder="Selecione um Cliente" [ngClass]="{ 'ng-dirty ng-invalid': !selectedClient }" />
         </div>
 
+        <div class="field col-12 md:col-3">
+          <label>Imagem</label>
+          <div class="flex align-items-center gap-2">
+            <img *ngIf="currentImageUrl" [src]="currentImageUrl" alt="Imagem da obra" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;" />
+            <p-fileUpload mode="basic" chooseLabel="Escolher" chooseIcon="pi pi-upload" [auto]="false"
+              accept="image/*" (onSelect)="onImageSelect($event)" />
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <section class="tx-section">
+        <h2 class="tx-section-title">Prazos</h2>
+        <div class="p-fluid p-formgrid grid">
         <div class="field col-12 md:col-4">
-          <label>Data de Ajudicação</label>
+          <label>Data de adjudicação</label>
           <p-calendar [(ngModel)]="adjudicationDate" [iconDisplay]="'input'" [showIcon]="true" inputId="icondisplay"
             dateFormat="dd/mm/yy" />
         </div>
@@ -54,18 +61,24 @@
           <label>Dias estimados</label>
           <p-inputNumber [(ngModel)]="estimatedDays" suffix=" dias" />
         </div>
-
-        <div class="field col-12 md:col-2">
-          <label>Imagem</label>
-          <div class="flex align-items-center gap-2">
-            <img *ngIf="currentImageUrl" [src]="currentImageUrl" alt="Imagem da obra" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;" />
-            <p-fileUpload mode="basic" chooseLabel="Escolher" chooseIcon="pi pi-upload" [auto]="false"
-              accept="image/*" (onSelect)="onImageSelect($event)" />
-          </div>
         </div>
+      </section>
 
-      </div>
+      <section class="tx-section">
+        <h2 class="tx-section-title">Localizações</h2>
+        <div class="p-fluid p-formgrid grid">
+        <div class="field col-12">
+          <label class="tx-hidden-label">Localizações</label>
+          <app-locations-editor [(locations)]="locations"></app-locations-editor>
+        </div>
+        </div>
+      </section>
 
+      <section class="tx-section">
+        <div class="tx-section-head">
+          <h2 class="tx-section-title">Orçamento</h2>
+          <span class="tx-hint">Arraste para reordenar. Os totais dos itens com sub-itens somam automaticamente.</span>
+        </div>
       <form [formGroup]="dynamicForm" class="orcamento-form">
 
         <div class="orcamento">
@@ -286,10 +299,12 @@
           </div>
         </div>
       </form>
+      </section>
 
       </ng-container>
 
     </div>
+</div>
   </div>
 </div>
 

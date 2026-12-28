@@ -84,7 +84,7 @@
 	</div>
 </div>
 
-<p-dialog
+<p-dialog styleClass="tx-dialog"
     [header]="editingAbsenceId ? 'Editar Ausência' : 'Registo de Ausência'"
     [(visible)]="absenceDialog"
     [style]="{ width: '550px' }"
@@ -94,7 +94,7 @@
 >
     <ng-template pTemplate="content">
         <div class="field">
-            <label for="absenceEmployee" class="block font-bold mb-4">Funcionário</label>
+            <label for="absenceEmployee" class="tx-dlabel">Funcionário</label>
             <p-dropdown
                 inputId="absenceEmployee"
                 [(ngModel)]="selectedEmployee"
@@ -108,7 +108,7 @@
         </div>
 
         <div class="field">
-            <label for="absenceType" class="block font-bold mb-4">Tipo</label>
+            <label for="absenceType" class="tx-dlabel">Tipo</label>
             <p-dropdown
                 inputId="absenceType"
                 [(ngModel)]="selectedAbsenceType"
@@ -128,7 +128,7 @@
         </div>
 
         <div class="field">
-            <label for="absencePeriod" class="block font-bold mb-4">Período</label>
+            <label for="absencePeriod" class="tx-dlabel">Período</label>
             <p-calendar
                 inputId="absencePeriod"
                 [(ngModel)]="dateRange"
@@ -144,7 +144,7 @@
         </div>
 
         <div class="field">
-            <label for="absenceHours" class="block font-bold mb-4">Horas</label>
+            <label for="absenceHours" class="tx-dlabel">Horas</label>
             <input
                 id="absenceHours"
                 pInputText
@@ -158,8 +158,8 @@
     </ng-template>
 
     <ng-template pTemplate="footer">
-        <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text" (click)="hideDialog()"></button>
-        <button pButton pRipple label="Guardar" icon="pi pi-check" class="p-button-text" (click)="saveAbsence()"></button>
+        <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="hideDialog()"></button>
+        <button pButton pRipple label="Guardar" icon="pi pi-check" (click)="saveAbsence()"></button>
     </ng-template>
 </p-dialog>
 

@@ -1,49 +1,16 @@
 <div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="tx-list tx-form">
+	<div class="tx-head">
+		<h1 class="tx-title">{{ viewMode ? 'Ver equipamento' : editingEquipmentId ? 'Editar equipamento' : 'Novo equipamento' }}</h1>
+		<div class="tx-actions-bar">
+			<button (click)="back()" type="button" label="Voltar" pButton icon="pi pi-arrow-left" class="p-button-text p-button-secondary"></button>
+			<button *ngIf="viewMode" class="" (click)="edit()" icon="pi pi-pencil" label="Editar" pButton type="button" ></button>
+			<button *ngIf="!viewMode" (click)="newEquipment()" icon="pi pi-save" label="Guardar" pButton type="button" ></button>
+		</div>
+	</div>
 
-            <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-				<div class="text-900 text-xl font-semibold">{{ viewMode ? 'Ver Equipamento' : editingEquipmentId ? 'Editar Equipamento' : 'Novo Equipamento' }}</div>
-				<div class="flex gap-2 sm:ml-auto">
-                    <button
-						class="p-button-rounded p-button-outlined"
-						(click)="back()"
-						icon="pi pi-arrow-left"
-						pButton
-						pTooltip="Voltar"
-						tooltipPosition="bottom"
-						type="button"
-					></button>
-					<button
-						*ngIf="!viewMode"
-						class="p-button-rounded bg-red-500 border-red-500"
-						icon="pi pi-trash"
-						pButton
-						pTooltip="Apagar"
-						tooltipPosition="bottom"
-						type="button"
-					></button>
-					<button
-						*ngIf="viewMode"
-						class="p-button-rounded"
-						(click)="edit()"
-						icon="pi pi-pencil"
-						label="Editar"
-						pButton
-						type="button"
-					></button>
-					<button
-						*ngIf="!viewMode"
-						class="p-button-rounded"
-						(click)="newEquipment()"
-						icon="pi pi-save"
-						label="Guardar"
-						pButton
-						tooltipPosition="bottom"
-						type="button"
-					></button>
-                </div>
-            </div>
+	<div class="tx-section">
 
 			<div class="p-fluid p-formgrid grid">
 
@@ -241,6 +208,7 @@
 				</ng-template>
 			</p-fileUpload>
 		</div>
+</div>
 	</div>
 </div>
 

@@ -3,13 +3,13 @@
     [(visible)]="visible"
     [style]="{ width: '680px' }"
     [modal]="true"
-    styleClass="p-fluid"
+    styleClass="p-fluid tx-dialog"
     appendTo="body"
     (onHide)="hide()"
 >
     <ng-template pTemplate="content">
         <div class="field">
-            <label for="supplierNif" class="block font-bold mb-4">NIF</label>
+            <label for="supplierNif" class="tx-dlabel">NIF</label>
             <div class="flex gap-2">
                 <p-inputNumber id="supplierNif" class="flex-1" styleClass="w-full" inputStyleClass="w-full" [(ngModel)]="supplier.nif" [ngModelOptions]="{ standalone: true }" [useGrouping]="false"></p-inputNumber>
                 <button *ngIf="!supplier.originId" pButton type="button" class="p-button-outlined"
@@ -18,7 +18,7 @@
             </div>
         </div>
         <div class="field">
-            <label for="supplierName" class="block font-bold mb-4">Nome</label>
+            <label for="supplierName" class="tx-dlabel">Nome</label>
             <input
                 type="text"
                 pInputText
@@ -34,19 +34,19 @@
         </div>
 
         <div class="field">
-            <label for="supplierInitialBalance" class="block font-bold mb-4">Saldo Inicial</label>
+            <label for="supplierInitialBalance" class="tx-dlabel">Saldo Inicial</label>
             <p-inputNumber id="supplierInitialBalance" styleClass="w-full" inputStyleClass="w-full" [(ngModel)]="supplier.initialBalance" [ngModelOptions]="{ standalone: true }" mode="decimal" [minFractionDigits]="2" [maxFractionDigits]="2"
                 suffix=" €" locale="en-US" [useGrouping]="false" placeholder="0,00 €"></p-inputNumber>
         </div>
 
         <div class="field">
-            <label class="block font-bold mb-4">Localizações</label>
+            <label class="tx-dlabel">Localizações</label>
             <app-locations-editor [(locations)]="supplier.locations!"></app-locations-editor>
         </div>
     </ng-template>
 
     <ng-template pTemplate="footer">
-        <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text" (click)="hide()"></button>
-        <button pButton pRipple label="Guardar" icon="pi pi-check" class="p-button-text" (click)="save()"></button>
+        <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="hide()"></button>
+        <button pButton pRipple label="Guardar" icon="pi pi-check" (click)="save()"></button>
     </ng-template>
 </p-dialog>

@@ -4,12 +4,12 @@
 
             <div class="tx-head">
                 <h1 class="tx-title">Fornecedores</h1>
-                <span class="p-input-icon-left sm:ml-auto">
+                <div class="tx-actions-bar">
+                <span class="p-input-icon-left w-full sm:w-auto">
                     <i class="pi pi-search"></i>
-                    <input pInputText type="text" placeholder="Pesquisar por nome" [(ngModel)]="searchName"
+                    <input pInputText type="text" class="w-full sm:w-18rem" placeholder="Pesquisar por nome" [(ngModel)]="searchName"
                         (ngModelChange)="onSearchChange($event)" />
                 </span>
-                <div class="tx-actions-bar">
                     <button 
                         class="p-button-outlined"
                         icon="pi pi-download"

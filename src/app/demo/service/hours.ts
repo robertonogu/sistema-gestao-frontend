@@ -18,3 +18,9 @@ export function formatHours(value: number): string {
     if (!minutes) return `${hours} h`;
     return hours ? `${hours} h ${minutes} min` : `${minutes} min`;
 }
+
+export function formatMinutes(total: number): string {
+    const hours = Math.floor(total / 60);
+    const minutes = total % 60;
+    return `${hours}h${String(minutes).padStart(2, '0')}`;
+}

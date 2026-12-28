@@ -204,7 +204,166 @@ import { ConstructionService } from 'src/app/demo/service/construction/construct
   font-family: inherit;
   &:hover { background: var(--accent-soft); }
   i { font-size: 11px; }
-}`]
+}
+.orcamento {
+  border-radius: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: var(--surface-card, #fff);
+}
+.orcamento > * { min-width: 980px; }
+.orc-head, .orc-row {
+  grid-template-columns: 24px 32px minmax(220px, 1fr) 118px 118px 118px 118px 118px 56px 44px;
+}
+.orc-head {
+  background: var(--surface-ground, #f7f8fa);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  > div { padding: 10px 10px; }
+  .col-num { text-align: right; padding-right: 14px; }
+  .col-extra { text-align: center; display: block; }
+}
+.orc-row {
+  background: var(--surface-card, #fff);
+  > div { padding: 6px 10px; }
+  &:hover { background: var(--surface-ground, #f7f8fa); }
+  &.parent {
+    background: var(--surface-card, #fff);
+    box-shadow: inset 3px 0 0 var(--accent);
+    border-top: 1px solid var(--border);
+    .parent-input { font-weight: 600; }
+    &:hover { background: var(--accent-soft); }
+  }
+  &.sub { background: var(--surface-card, #fff); }
+  &.sub-sub { background: var(--surface-ground, #f7f8fa); &:hover { background: #eef0f4; } }
+  &.add-row { background: transparent; border-bottom: 1px solid var(--border); &:hover { background: transparent; } }
+}
+.col-num {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  padding-right: 14px !important;
+  &.strong { font-weight: 700; color: var(--text); }
+}
+.col-num .muted {
+  display: block;
+  padding: 6px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+:host ::ng-deep .orc-row {
+  input.p-inputtext,
+  .p-inputnumber input {
+    border: 1px solid var(--border) !important;
+    background: var(--surface-card, #fff) !important;
+    border-radius: 8px !important;
+  }
+  input.p-inputtext:hover,
+  .p-inputnumber input:hover { border-color: var(--accent-border) !important; }
+  .cell-num input { font-family: inherit; font-variant-numeric: tabular-nums; }
+  .p-inputnumber { width: 100%; }
+}
+.col-actions .p-button, .col-actions ::ng-deep .p-button { opacity: 0.45; transition: opacity .15s; }
+.orc-row:hover .col-actions .p-button, .orc-row:hover .col-actions ::ng-deep .p-button { opacity: 1; }
+.orc-foot {
+  background: var(--surface-ground, #f7f8fa);
+  padding: 14px 18px;
+}
+.totals .t-label { margin-right: 10px; }
+.totals .t-block { display: flex; align-items: baseline; }
+.totals .t-total { font-size: 20px; font-weight: 700; font-family: inherit; font-variant-numeric: tabular-nums; }
+.btn-dashed { border-radius: 8px; padding: 7px 14px; }
+
+.orcamento, .orcamento button, .orcamento input { font-family: 'Instrument Sans Variable', var(--font-family), sans-serif; }
+.orcamento { font-size: 14px; }
+.orc-row { border-bottom: 1px solid #eef0f3; }
+:host ::ng-deep .orc-row {
+  input.p-inputtext,
+  .p-inputnumber input {
+    border: 1px solid transparent !important;
+    background: #f3f5f8 !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+  }
+  input.p-inputtext:hover,
+  .p-inputnumber input:hover { background: #eaedf2 !important; border-color: transparent !important; }
+  input.p-inputtext:focus,
+  .p-inputnumber input:focus {
+    background: #fff !important;
+    border-color: transparent !important;
+    box-shadow: 0 0 0 2px var(--accent) !important;
+  }
+  input::placeholder { color: #9aa0ab; }
+}
+.orc-row.parent { background: #fafbfd; }
+.orc-row.parent .parent-input { font-weight: 600; }
+.orc-head { border-bottom: 1px solid #eef0f3; background: #fff; }
+.orc-foot { background: #fff; border-top: 1px solid #eef0f3; }
+.btn-dashed {
+  border: none;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 8px;
+  transition: background .15s, color .15s;
+  &:hover { background: var(--accent); color: #fff; }
+  i { font-size: 12px; }
+}
+.add-row .btn-dashed { background: transparent; font-weight: 500; padding: 6px 10px; &:hover { background: var(--accent-soft); color: var(--accent); } }
+.totals .t-label { font-size: 12px; font-weight: 600; }
+
+:host ::ng-deep .orc-row {
+  input.p-inputtext,
+  .p-inputnumber input {
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+  }
+  input.p-inputtext:hover,
+  .p-inputnumber input:hover {
+    background: transparent !important;
+    border-color: transparent !important;
+  }
+  input.p-inputtext:focus,
+  .p-inputnumber input:focus {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: inset 0 -2px 0 var(--accent) !important;
+    border-radius: 0 !important;
+  }
+}
+.btn-dashed,
+.add-row .btn-dashed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  &:hover { background: var(--accent); color: #fff; }
+  i {
+    font-size: 11px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 11px;
+    height: 11px;
+  }
+}
+`]
 })
 export class EditConstructionComponent implements OnInit {
 

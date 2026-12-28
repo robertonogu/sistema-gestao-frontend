@@ -79,7 +79,7 @@
 	</div>
 </div>
 
-<p-dialog
+<p-dialog styleClass="tx-dialog"
     [header]="externalEntity.originId ? 'Editar Entidade Externa' : 'Nova Entidade Externa'"
     [(visible)]="externalEntityDialog"
     [style]="{ width: '450px' }"
@@ -89,7 +89,7 @@
 >
     <ng-template pTemplate="content">
         <div class="field">
-            <label for="name" class="block font-bold mb-4">Nome</label>
+            <label for="name" class="tx-dlabel">Nome</label>
             <input
                 type="text"
                 pInputText
@@ -103,20 +103,20 @@
         </div>
 
         <div class="field">
-            <label for="nif" class="block font-bold mb-4">NIF</label>
+            <label for="nif" class="tx-dlabel">NIF</label>
             <p-inputNumber id="nif" [(ngModel)]="externalEntity.nif" [useGrouping]="false"></p-inputNumber>
         </div>
 
         <div class="field">
-            <label for="initialBalance" class="block font-bold mb-4">Saldo Inicial</label>
+            <label for="initialBalance" class="tx-dlabel">Saldo Inicial</label>
             <p-inputNumber id="initialBalance" [(ngModel)]="externalEntity.initialBalance" mode="decimal" [minFractionDigits]="2" [maxFractionDigits]="2"
                 suffix=" €" locale="en-US" [useGrouping]="false" placeholder="0,00 €"></p-inputNumber>
         </div>
     </ng-template>
 
     <ng-template pTemplate="footer">
-        <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text" (click)="hideDialog()"></button>
-        <button pButton pRipple label="Guardar" icon="pi pi-check" class="p-button-text" (click)="saveExternalEntity()"></button>
+        <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="hideDialog()"></button>
+        <button pButton pRipple label="Guardar" icon="pi pi-check" (click)="saveExternalEntity()"></button>
     </ng-template>
 </p-dialog>
 

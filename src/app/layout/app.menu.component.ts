@@ -2,7 +2,7 @@ import { OnDestroy, OnInit } from '@angular/core';
 import { Component } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
-import { WorkLogSubmissionService } from 'src/app/demo/service/people/workLogSubmission.service';
+import { EmployeeRequestsService } from 'src/app/demo/service/people/employeeRequests.service';
 
 @Component({
     selector: 'app-menu',
@@ -12,25 +12,28 @@ export class AppMenuComponent implements OnInit, OnDestroy {
 
     model: any[] = [];
 
-    pendingSubmissionsItem: any = {
-        label: 'Registos por aprovar',
+    requestsItem: any = {
+        label: 'Pedidos dos funcionários',
         icon: 'pi pi-fw pi-inbox',
-        routerLink: ['/people/worklog-submissions'],
+        routerLink: ['/people/requests'],
         badge: null
     };
 
     private subscriptions = new Subscription();
 
-    constructor(private router: Router, private workLogSubmissionService: WorkLogSubmissionService) { }
+    constructor(private router: Router, private employeeRequestsService: EmployeeRequestsService) { }
 
     ngOnDestroy() {
         this.subscriptions.unsubscribe();
     }
 
     private refreshPendingCount() {
-        this.workLogSubmissionService.countPending().subscribe({
-            next: (count) => this.pendingSubmissionsItem.badge = count > 0 ? count : null,
-            error: () => this.pendingSubmissionsItem.badge = null
+        this.employeeRequestsService.counts().subscribe({
+            next: (counts) => {
+                const total = counts.days + counts.vacations + counts.reports + counts.materials;
+                this.requestsItem.badge = total > 0 ? total : null;
+            },
+            error: () => this.requestsItem.badge = null
         });
     }
 
@@ -39,7 +42,7 @@ export class AppMenuComponent implements OnInit, OnDestroy {
         this.subscriptions.add(this.router.events
             .pipe(filter(event => event instanceof NavigationEnd))
             .subscribe(() => this.refreshPendingCount()));
-        this.subscriptions.add(this.workLogSubmissionService.pendingChanged.subscribe(() => this.refreshPendingCount()));
+        this.subscriptions.add(this.employeeRequestsService.changed.subscribe(() => this.refreshPendingCount()));
 
         this.model = [
             {
@@ -228,7 +231,12 @@ export class AppMenuComponent implements OnInit, OnDestroy {
                         icon: 'pi pi-fw pi-times-circle',
                         routerLink: ['/people/worklogs']
                     },
-                    this.pendingSubmissionsItem,
+                    this.requestsItem,
+                    {
+                        label: 'Tipos de trabalho',
+                        icon: 'pi pi-fw pi-sitemap',
+                        routerLink: ['/people/work-types']
+                    },
                     {
                         label: 'Mapa de horas',
                         icon: 'pi pi-fw pi-lock',

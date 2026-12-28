@@ -1,31 +1,15 @@
 <div class="grid">
 	<div class="col-12">
-		<div class="card">
+		<div class="tx-list tx-form">
+	<div class="tx-head">
+		<h1 class="tx-title">Registo de ausência</h1>
+		<div class="tx-actions-bar">
+			<p-button label="Voltar" icon="pi pi-arrow-left" [text]="true" severity="secondary" (click)="back()" />
+			<p-button label="Guardar" icon="pi pi-save" (click)="newAbsence()" />
+		</div>
+	</div>
 
-            <p-button 
-                [outlined]="true" 
-                label="Voltar" 
-                icon="pi pi-arrow-left" 
-				(click)="back()"
-			/>
-
-            <div class="flex align-items-center justify-content-between mt-3 mb-5">
-				<h4>Registo Ausência</h4>
-				<div>
-					<p-button 
-						class="mr-2"
-						label="Guardar" 
-						icon="pi pi-save"
-						(click)="newAbsence()" 
-					/>
-					<p-button 
-						severity="danger"
-						label="Apagar" 
-						icon="pi pi-trash" 
-					/>
-				</div>
-            </div>
-
+	<div class="tx-section">
 			<div class="p-fluid p-formgrid grid">
 
                 <div class="field col-12 md:col-6">
@@ -80,6 +64,7 @@
 
 			</div>
 		</div>
+</div>
 	</div>
 </div>
 

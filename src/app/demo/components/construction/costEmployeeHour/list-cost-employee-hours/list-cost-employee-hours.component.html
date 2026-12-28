@@ -80,7 +80,7 @@
 	</div>
 </div>
 
-<p-dialog
+<p-dialog styleClass="tx-dialog"
     header="Novo Custo por Hora"
     [(visible)]="costEmployeeHourDialog"
     [style]="{ width: '450px' }"
@@ -90,7 +90,7 @@
 >
     <ng-template pTemplate="content">
         <div class="field">
-            <label class="block font-bold mb-4">Obra</label>
+            <label class="tx-dlabel">Obra</label>
             <p-dropdown
                 [(ngModel)]="selectedConstruction"
                 [options]="constructionNames"
@@ -104,7 +104,7 @@
         </div>
 
         <div class="field">
-            <label class="block font-bold mb-4">Funcionário</label>
+            <label class="tx-dlabel">Funcionário</label>
             <p-dropdown
                 [(ngModel)]="selectedEmployee"
                 [options]="employeeNames"
@@ -117,7 +117,7 @@
         </div>
 
         <div class="field">
-            <label class="block font-bold mb-4">Valor</label>
+            <label class="tx-dlabel">Valor</label>
             <p-inputNumber
                 [(ngModel)]="hourCost"
                 mode="decimal"
@@ -129,8 +129,8 @@
     </ng-template>
 
     <ng-template pTemplate="footer">
-        <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text" (click)="hideDialog()"></button>
-        <button pButton pRipple label="Guardar" icon="pi pi-check" class="p-button-text" (click)="saveCostEmployeeHour()"></button>
+        <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="hideDialog()"></button>
+        <button pButton pRipple label="Guardar" icon="pi pi-check" (click)="saveCostEmployeeHour()"></button>
     </ng-template>
 </p-dialog>
 

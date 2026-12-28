@@ -79,7 +79,7 @@
 	</div>
 </div>
 
-<p-dialog
+<p-dialog styleClass="tx-dialog"
     [header]="account.accountId ? 'Editar Conta' : 'Nova Conta'"
     [(visible)]="accountDialog"
     [style]="{ width: '450px' }"
@@ -89,7 +89,7 @@
 >
     <ng-template pTemplate="content">
         <div class="field">
-            <label for="name" class="block font-bold mb-4">Nome</label>
+            <label for="name" class="tx-dlabel">Nome</label>
             <input
                 type="text"
                 pInputText
@@ -103,7 +103,7 @@
         </div>
 
         <div class="field">
-            <label for="initialBalance" class="block font-bold mb-4">Saldo Inicial</label>
+            <label for="initialBalance" class="tx-dlabel">Saldo Inicial</label>
             <p-inputNumber
                 id="initialBalance"
                 [(ngModel)]="account.initialBalance"
@@ -117,7 +117,7 @@
         </div>
 
         <div class="field">
-            <label for="initialDate" class="block font-bold mb-4">Data Inicial</label>
+            <label for="initialDate" class="tx-dlabel">Data Inicial</label>
             <input
                 *ngIf="account.accountId"
                 id="initialDate"
@@ -138,7 +138,7 @@
         </div>
 
         <div class="field">
-            <label for="accountType" class="block font-bold mb-4">Tipo de Conta</label>
+            <label for="accountType" class="tx-dlabel">Tipo de Conta</label>
             <p-dropdown
                 inputId="accountType"
                 [options]="accountTypeOptions"
@@ -152,8 +152,8 @@
     </ng-template>
 
     <ng-template pTemplate="footer">
-        <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text" (click)="hideDialog()"></button>
-        <button pButton pRipple label="Guardar" icon="pi pi-check" class="p-button-text" (click)="saveAccount()"></button>
+        <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="hideDialog()"></button>
+        <button pButton pRipple label="Guardar" icon="pi pi-check" (click)="saveAccount()"></button>
     </ng-template>
 </p-dialog>
 

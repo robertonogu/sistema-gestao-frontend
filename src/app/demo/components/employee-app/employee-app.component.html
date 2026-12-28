@@ -2,119 +2,101 @@
     <div class="w-full" style="max-width: 32rem">
 
         <div class="flex align-items-center gap-2 mb-3">
-            <i class="pi pi-clock text-2xl text-primary"></i>
+            <i class="pi pi-clock text-3xl text-primary"></i>
             <div class="flex-1 min-w-0">
-                <div class="text-900 text-xl font-semibold">Registos de trabalho</div>
-                <div class="text-600 text-sm white-space-nowrap overflow-hidden text-overflow-ellipsis">{{ authService.session?.name }}</div>
+                <div class="text-900 text-xl font-bold">Olá, {{ firstName }}</div>
+                <div class="text-600 text-sm" *ngIf="home">{{ todayLabel }}</div>
             </div>
             <button pButton type="button" icon="pi pi-sign-out" class="p-button-text p-button-secondary p-button-rounded"
                     aria-label="Sair" (click)="authService.logout()"></button>
         </div>
 
-        <ng-container [ngSwitch]="view">
+        <div *ngIf="loading" class="text-600"><i class="pi pi-spin pi-spinner mr-2"></i>A carregar...</div>
+        <div *ngIf="loadError" class="surface-card border-round-xl shadow-1 p-3">
+            <div class="text-red-600 mb-2"><i class="pi pi-exclamation-triangle mr-1"></i>{{ loadError }}</div>
+            <button pButton type="button" icon="pi pi-refresh" label="Tentar de novo" class="p-button-outlined p-button-sm" (click)="load()"></button>
+        </div>
 
-            <ng-container *ngSwitchCase="'list'">
-                <button pButton type="button" icon="pi pi-plus" label="Novo registo"
-                        class="p-button-lg w-full justify-content-center mb-3" (click)="newSubmission()"
-                        [disabled]="!constructions.length"></button>
-                <div *ngIf="!loading && !constructions.length" class="text-orange-600 text-sm mb-3">
-                    <i class="pi pi-info-circle mr-1"></i>Ainda não está associado a nenhuma obra em curso. Fale com o escritório.
-                </div>
+        <ng-container *ngIf="home && vacation">
 
-                <div class="flex align-items-center justify-content-between mb-2">
-                    <span class="text-700 font-semibold">Últimos 30 dias</span>
-                    <span *ngIf="pendingHours" class="text-600 text-sm">{{ formatHours(pendingHours) }} por aprovar</span>
-                </div>
-
-                <div *ngIf="loading" class="text-600"><i class="pi pi-spin pi-spinner mr-2"></i>A carregar…</div>
-                <div *ngIf="loadError" class="surface-card border-round-xl shadow-1 p-3">
-                    <div class="text-red-600 mb-2"><i class="pi pi-exclamation-triangle mr-1"></i>{{ loadError }}</div>
-                    <button pButton type="button" icon="pi pi-refresh" label="Tentar de novo" class="p-button-outlined p-button-sm" (click)="loadSubmissions()"></button>
-                </div>
-                <div *ngIf="!loading && !loadError && !submissions.length" class="text-600 surface-card border-round-xl shadow-1 p-3">
-                    Ainda não tem registos nos últimos 30 dias.
-                </div>
-
-                <div *ngFor="let submission of submissions" class="surface-card border-round-xl shadow-1 p-3 mb-2">
-                    <div class="flex align-items-start gap-2">
-                        <div class="flex-1 min-w-0">
-                            <div class="text-900 font-semibold">
-                                {{ parseDate(submission.date) | date: 'EEE, dd/MM' : undefined : 'pt' }} · {{ formatHours(submission.hours) }}
-                            </div>
-                            <div class="text-700 text-sm">{{ submission.constructionName }}</div>
-                            <div class="text-600 text-sm">{{ submission.budgetItemName }} · {{ submission.workOnConstruction ? 'Em obra' : 'Na empresa' }}</div>
-                            <div *ngIf="submission.description" class="text-600 text-sm mt-1 font-italic">{{ submission.description }}</div>
-                        </div>
-                        <p-tag [value]="statusLabels[submission.status].label" [severity]="statusLabels[submission.status].severity"></p-tag>
-                    </div>
-                    <div *ngIf="submission.status === 'REJECTED' && submission.rejectionReason" class="text-red-600 text-sm mt-2">
-                        <i class="pi pi-comment mr-1"></i>{{ submission.rejectionReason }}
-                    </div>
-                    <div *ngIf="submission.status === 'PENDING'" class="flex gap-2 mt-2">
-                        <button pButton type="button" icon="pi pi-pencil" label="Editar" class="p-button-outlined p-button-sm" (click)="editSubmission(submission)"></button>
-                        <button pButton type="button" icon="pi pi-trash" label="Apagar" class="p-button-outlined p-button-danger p-button-sm" (click)="deleteSubmission(submission)"></button>
+            <div *ngIf="!home.todayRegistered && !isWeekendOrHoliday" class="border-round-xl p-3 mb-3 flex flex-column gap-3"
+                 style="background: #FFFBEB; border: 1.5px solid #F59E0B">
+                <div class="flex gap-2 align-items-start">
+                    <i class="pi pi-exclamation-triangle text-xl" style="color: #B45309"></i>
+                    <div>
+                        <div class="font-semibold text-lg" style="color: #78350F">Ainda não registou as horas de hoje</div>
+                        <div class="text-sm" style="color: #92400E">Faça o registo antes de sair da obra.</div>
                     </div>
                 </div>
-            </ng-container>
+                <button pButton type="button" label="Registar horas de hoje" class="p-button-lg w-full justify-content-center"
+                        routerLink="/app/registar"></button>
+            </div>
 
-            <div *ngSwitchCase="'form'" class="surface-card border-round-xl shadow-2 p-4 p-fluid">
-                <div class="text-900 text-lg font-semibold mb-3">{{ editingId ? 'Editar registo' : 'Novo registo' }}</div>
-
-                <div class="field">
-                    <label for="date" class="font-semibold">Data</label>
-                    <p-calendar inputId="date" [(ngModel)]="date" dateFormat="dd/mm/yy" [maxDate]="today" [touchUI]="true"
-                                [readonlyInput]="true" [showIcon]="true" [iconDisplay]="'input'"
-                                [ngClass]="{ 'ng-invalid ng-dirty': submitted && !date }"></p-calendar>
+            <div class="surface-card border-round-xl shadow-1 p-3 mb-3">
+                <div class="flex justify-content-between align-items-baseline mb-2">
+                    <span class="font-semibold text-900">Últimos 7 dias</span>
+                    <span *ngIf="home.missingDays" class="text-sm font-medium" style="color: #B91C1C">
+                        {{ home.missingDays }} {{ home.missingDays === 1 ? 'dia' : 'dias' }} sem registo
+                    </span>
                 </div>
-
-                <div class="field">
-                    <label for="hours" class="font-semibold">Tempo</label>
-                    <div class="flex gap-2">
-                        <p-inputNumber inputId="hours" [(ngModel)]="hours" [min]="0" [max]="24" [showButtons]="true" buttonLayout="horizontal"
-                                       incrementButtonIcon="pi pi-plus" decrementButtonIcon="pi pi-minus" suffix=" h" class="flex-1"
-                                       [ngClass]="{ 'ng-invalid ng-dirty': submitted && !hours && !minutes }"></p-inputNumber>
-                        <p-inputNumber inputId="minutes" [(ngModel)]="minutes" [min]="0" [max]="59" [step]="5" [showButtons]="true" buttonLayout="horizontal"
-                                       incrementButtonIcon="pi pi-plus" decrementButtonIcon="pi pi-minus" suffix=" min" class="flex-1"
-                                       [ngClass]="{ 'ng-invalid ng-dirty': submitted && !hours && !minutes }"></p-inputNumber>
+                <div class="grid-nogutter" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px">
+                    <div *ngFor="let cell of strip" [title]="cell.title" (click)="openDay(cell)"
+                         class="flex flex-column align-items-center border-round-lg py-2"
+                         [ngStyle]="{ background: cell.bg, border: cell.border }" [style.cursor]="cell.clickable ? 'pointer' : 'default'">
+                        <span class="text-xs text-600">{{ cell.weekday }}</span>
+                        <span class="font-semibold text-900">{{ cell.day }}</span>
+                        <span class="font-semibold text-center" style="font-size: 0.7rem; line-height: 1.1" [style.color]="cell.fg">{{ cell.label }}</span>
                     </div>
-                </div>
-
-                <div class="field">
-                    <label for="construction" class="font-semibold">Obra</label>
-                    <p-dropdown inputId="construction" [(ngModel)]="constructionId" [options]="constructions" optionLabel="name"
-                                optionValue="constructionId" placeholder="Escolha a obra" appendTo="body"
-                                (onChange)="onConstructionChange()"
-                                [ngClass]="{ 'ng-invalid ng-dirty': submitted && !constructionId }"></p-dropdown>
-                </div>
-
-                <div class="field">
-                    <label class="font-semibold">Item da obra</label>
-                    <p-treeSelect [(ngModel)]="budgetNode" [options]="budgetTree" placeholder="Escolha o item" appendTo="body"
-                                  containerStyleClass="w-full" [disabled]="!constructionId"
-                                  [ngClass]="{ 'ng-invalid ng-dirty': submitted && !budgetNode }"></p-treeSelect>
-                </div>
-
-                <div class="field flex align-items-center gap-2">
-                    <p-checkbox inputId="workOnConstruction" [(ngModel)]="workOnConstruction" [binary]="true"></p-checkbox>
-                    <label for="workOnConstruction" class="mb-0">Trabalho feito na obra</label>
-                </div>
-
-                <div class="field">
-                    <label for="description" class="font-semibold">Descrição <span class="text-500 font-normal">(opcional)</span></label>
-                    <textarea id="description" pInputTextarea [(ngModel)]="description" rows="3" maxlength="500"
-                              placeholder="O que foi feito"></textarea>
-                </div>
-
-                <div *ngIf="formError" class="text-red-600 text-sm mb-3"><i class="pi pi-exclamation-triangle mr-1"></i>{{ formError }}</div>
-
-                <div class="flex gap-2">
-                    <button pButton type="button" label="Cancelar" class="p-button-outlined p-button-secondary" (click)="cancel()" [disabled]="saving"></button>
-                    <button pButton type="button" icon="pi pi-check" [label]="editingId ? 'Guardar' : 'Enviar registo'" (click)="save()" [loading]="saving"></button>
                 </div>
             </div>
+
+            <div class="grid mb-1">
+                <div class="col-4">
+                    <button pButton type="button" class="w-full flex-column justify-content-center gap-2" style="height: 6rem" routerLink="/app/registar">
+                        <i class="pi pi-clock text-2xl"></i><span class="text-sm font-semibold">Registar horas</span>
+                    </button>
+                </div>
+                <div class="col-4">
+                    <button pButton type="button" class="p-button-outlined w-full flex-column justify-content-center gap-2" style="height: 6rem" routerLink="/app/material">
+                        <i class="pi pi-box text-2xl"></i><span class="text-sm font-semibold">Pedir material</span>
+                    </button>
+                </div>
+                <div class="col-4">
+                    <button pButton type="button" class="p-button-outlined w-full flex-column justify-content-center gap-2" style="height: 6rem" routerLink="/app/ferias">
+                        <i class="pi pi-calendar text-2xl"></i><span class="text-sm font-semibold">Férias e faltas</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="surface-card border-round-xl shadow-1 p-3 mb-3 cursor-pointer" routerLink="/app/ferias">
+                <div class="flex justify-content-between align-items-baseline mb-2">
+                    <span class="font-semibold text-900">Férias por marcar</span>
+                    <span><b class="text-xl">{{ daysToSchedule }}</b> de {{ daysTotal }} dias</span>
+                </div>
+                <p-progressBar [value]="daysPercent" [showValue]="false" [style]="{ height: '0.5rem' }"></p-progressBar>
+                <div *ngIf="pendingVacation" class="text-sm text-600 mt-2">{{ pendingVacation }}</div>
+            </div>
+
+            <div class="flex justify-content-between align-items-baseline mb-2 mt-4">
+                <span class="font-semibold text-900 text-lg">Últimos registos</span>
+            </div>
+
+            <div *ngIf="!home.recentRecords.length" class="text-600 surface-card border-round-xl shadow-1 p-3">Ainda não tem registos.</div>
+
+            <div *ngFor="let record of home.recentRecords" class="surface-card border-round-xl shadow-1 p-3 mb-2"
+                 [class.cursor-pointer]="record.editable" (click)="openRecord(record)">
+                <div class="flex align-items-center justify-content-between gap-2">
+                    <span class="font-semibold text-900">{{ recordTitle(record) }}, {{ formatHours(record.hours) }}</span>
+                    <p-tag [value]="statusLabels[record.status].label" [severity]="statusLabels[record.status].severity"></p-tag>
+                </div>
+                <div class="text-700 text-sm mt-1">{{ record.constructionNames.join(', ') }}</div>
+                <div *ngIf="record.status === 'REJECTED' && record.rejectionReason" class="border-round-lg p-2 mt-2 text-sm"
+                     style="background: #FEF2F2; color: #991B1B">Motivo: {{ record.rejectionReason }}</div>
+                <div class="text-600 text-xs mt-2">{{ recordFooter(record) }}</div>
+            </div>
+
         </ng-container>
     </div>
 </div>
 
-<p-confirmDialog acceptLabel="Apagar" rejectLabel="Cancelar" acceptButtonStyleClass="p-button-danger" [style]="{ width: '90vw', maxWidth: '24rem' }"></p-confirmDialog>
 <p-toast position="top-center" [breakpoints]="{ '640px': { width: '92vw' } }"></p-toast>

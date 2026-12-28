@@ -1,55 +1,20 @@
 <div class="grid">
 	<div class="col-12">
-		<div class="card">
-
-			<div class="flex flex-column sm:flex-row align-items-center gap-4">
-				<div class="text-900 text-xl font-semibold">{{ editingExpenseId ? 'Editar Despesa' : 'Nova Despesa' }}</div>
-				<div class="flex gap-2 sm:ml-auto">
-					<button
-						class="p-button-rounded p-button-outlined"
-						(click)="back()"
-						icon="pi pi-arrow-left"
-						pButton
-						pTooltip="Voltar"
-						tooltipPosition="bottom"
-						type="button"
-					></button>
-					<button
-						class="p-button-rounded bg-red-500 border-red-500"
-						icon="pi pi-trash"
-						pButton
-						pTooltip="Apagar"
-						tooltipPosition="bottom"
-						type="button"
-					></button>
-					<button
-						*ngIf="!editingExpenseId"
-						class="p-button-rounded p-button-outlined"
-						(click)="openReadInvoice()"
-						icon="pi pi-camera"
-						label="Ler fatura"
-						pButton
-						pTooltip="Ler os dados de uma fatura com o telemóvel ou a partir de uma fotografia/PDF"
-						tooltipPosition="bottom"
-						type="button"
-					></button>
-					<button
-						class="p-button-rounded"
-						(click)="newExpense()"
-						icon="pi pi-save"
-						label="Guardar"
-						pButton
-						tooltipPosition="bottom"
-						type="button"
-					></button>
-				</div>
-			</div>
-
+		<div class="tx-list tx-form">
+	<div class="tx-head">
+		<h1 class="tx-title">{{ editingExpenseId ? 'Editar despesa' : 'Nova despesa' }}</h1>
+		<div class="tx-actions-bar">
+			<button (click)="back()" type="button" label="Voltar" pButton icon="pi pi-arrow-left" class="p-button-text p-button-secondary"></button>
+			<button *ngIf="!editingExpenseId" class="p-button-outlined" (click)="openReadInvoice()" icon="pi pi-camera" label="Ler fatura" pButton pTooltip="Ler os dados de uma fatura com o telemóvel ou a partir de uma fotografia/PDF" type="button" ></button>
+			<button (click)="newExpense()" icon="pi pi-save" label="Guardar" pButton type="button" ></button>
 		</div>
+	</div>
+
+</div>
 	</div>
 </div>
 
-<div class="grid" *ngIf="invoiceReading">
+<div class="grid tx-list tx-form" *ngIf="invoiceReading">
 	<div class="col-12">
 		<div class="card border-left-3 border-primary py-3">
 			<div class="flex flex-wrap align-items-center gap-3">
@@ -70,10 +35,10 @@
 	</div>
 </div>
 
-<div class="grid">
+<div class="grid tx-list tx-form">
 	<div class="col-12">
-		<div class="card">
-			<h4 class="section-title">Dados do Documento</h4>
+		<div class="card tx-section">
+			<h2 class="tx-section-title">Dados do Documento</h2>
 
 			<div class="grid p-formgrid p-fluid">
 				<div class="field col-12 md:col-4">
@@ -173,10 +138,10 @@
 	</div>
 </div>
 
-<div class="grid">
+<div class="grid tx-list tx-form">
 	<div class="col-12">
-		<div class="card">
-			<h4 class="section-title">{{ isCreditNote ? 'Reembolsos' : 'Dados de Pagamento' }}</h4>
+		<div class="card tx-section">
+			<h2 class="tx-section-title">{{ isCreditNote ? 'Reembolsos' : 'Dados de Pagamento' }}</h2>
 
 			<div class="grid p-formgrid p-fluid">
 				<div class="field col-12 md:col-4" *ngIf="!isCreditNote">
@@ -335,11 +300,11 @@
 	</div>
 </div>
 
-<div class="grid">
+<div class="grid tx-list tx-form">
 	<div class="col-12">
-		<form [formGroup]="dynamicItemForm" class="card">
+		<form [formGroup]="dynamicItemForm" class="card tx-section">
 			<div class="flex align-items-center justify-content-between">
-				<h4 class="section-title">Itens</h4>
+				<h2 class="tx-section-title">Itens</h2>
 				<button
 					pButton
 					type="button"
@@ -517,7 +482,7 @@
 	</div>
 </div>
 
-<p-dialog
+<p-dialog styleClass="tx-dialog"
 	header="Associar Item"
 	[(visible)]="linkDialogVisible"
 	[modal]="true"
@@ -658,7 +623,7 @@
 	</ng-template>
 </p-dialog>
 
-<p-dialog
+<p-dialog styleClass="tx-dialog"
 	header="Devolução ao Fornecedor"
 	[(visible)]="returnDialogVisible"
 	[modal]="true"
@@ -740,7 +705,7 @@
 	</ng-template>
 </p-dialog>
 
-<p-dialog
+<p-dialog styleClass="tx-dialog"
 	[header]="bulkAssociateTitle"
 	[(visible)]="bulkAssociateDialogVisible"
 	[modal]="true"
@@ -847,7 +812,7 @@
 	</ng-template>
 </p-dialog>
 
-<p-dialog
+<p-dialog styleClass="tx-dialog"
 	[header]="quickAddToolEquipmentTitle"
 	[(visible)]="quickAddToolEquipmentDialogVisible"
 	[style]="{ width: '350px' }"
@@ -858,7 +823,7 @@
 >
 	<ng-template pTemplate="content">
 		<div class="field">
-			<label for="quickAddToolEquipmentName" class="block font-bold mb-4">Nome</label>
+			<label for="quickAddToolEquipmentName" class="tx-dlabel">Nome</label>
 			<input
 				type="text"
 				pInputText
@@ -874,14 +839,14 @@
 	</ng-template>
 
 	<ng-template pTemplate="footer">
-		<button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text" (click)="closeQuickAddToolEquipment()"></button>
-		<button pButton pRipple label="Guardar" icon="pi pi-check" class="p-button-text" (click)="saveQuickAddToolEquipment()"></button>
+		<button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="closeQuickAddToolEquipment()"></button>
+		<button pButton pRipple label="Guardar" icon="pi pi-check" (click)="saveQuickAddToolEquipment()"></button>
 	</ng-template>
 </p-dialog>
 
 <app-supplier-form-dialog (saved)="onSupplierCreated($event)"></app-supplier-form-dialog>
 
-<p-dialog
+<p-dialog styleClass="tx-dialog"
 	header="Ler fatura"
 	[(visible)]="readDialogVisible"
 	[style]="{ width: '440px' }"
@@ -913,7 +878,7 @@
 	</div>
 </p-dialog>
 
-<p-dialog
+<p-dialog styleClass="tx-dialog"
 	[header]="quickAddOriginTitle"
 	[(visible)]="quickAddOriginDialogVisible"
 	[style]="{ width: '450px' }"
@@ -923,7 +888,7 @@
 >
 	<ng-template pTemplate="content">
 		<div class="field">
-			<label for="quickAddName" class="block font-bold mb-4">Nome</label>
+			<label for="quickAddName" class="tx-dlabel">Nome</label>
 			<input
 				type="text"
 				pInputText
@@ -938,14 +903,14 @@
 		</div>
 
 		<div class="field">
-			<label for="quickAddNif" class="block font-bold mb-4">NIF</label>
+			<label for="quickAddNif" class="tx-dlabel">NIF</label>
 			<p-inputNumber id="quickAddNif" [(ngModel)]="quickAddOriginNif" [ngModelOptions]="{ standalone: true }" [useGrouping]="false"></p-inputNumber>
 		</div>
 	</ng-template>
 
 	<ng-template pTemplate="footer">
-		<button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text" (click)="closeQuickAddOrigin()"></button>
-		<button pButton pRipple label="Guardar" icon="pi pi-check" class="p-button-text" (click)="saveQuickAddOrigin()"></button>
+		<button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="closeQuickAddOrigin()"></button>
+		<button pButton pRipple label="Guardar" icon="pi pi-check" (click)="saveQuickAddOrigin()"></button>
 	</ng-template>
 </p-dialog>
 

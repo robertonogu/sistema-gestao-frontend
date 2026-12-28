@@ -1,0 +1,140 @@
+<div class="surface-ground min-h-screen flex justify-content-center p-3">
+    <div class="w-full" style="max-width: 32rem">
+
+        <div class="flex align-items-center gap-1 mb-3">
+            <button pButton type="button" icon="pi pi-arrow-left" class="p-button-text p-button-secondary p-button-rounded"
+                    aria-label="Voltar" routerLink="/app"></button>
+            <span class="text-900 text-xl font-bold">Registar horas</span>
+        </div>
+
+        <div class="flex gap-2 mb-1">
+            <button *ngFor="let option of dateOptions" pButton type="button" [label]="option.label"
+                    class="flex-1 justify-content-center" [class.p-button-outlined]="option.value !== date"
+                    [class.p-button-secondary]="option.value !== date" (click)="date = option.value; onDateChange()"></button>
+        </div>
+        <div class="text-600 text-xs mb-3">Dias anteriores só com pedido de correção ao responsável.</div>
+
+        <div *ngIf="loading" class="text-600"><i class="pi pi-spin pi-spinner mr-2"></i>A carregar...</div>
+        <div *ngIf="loadError" class="text-red-600 mb-3"><i class="pi pi-exclamation-triangle mr-1"></i>{{ loadError }}</div>
+
+        <ng-container *ngIf="!loading && !loadError">
+
+            <div *ngIf="rejectionReason" class="border-round-xl p-3 mb-3 text-sm" style="background: #FEF2F2; color: #991B1B">
+                <b>Recusado pelo escritório.</b> Motivo: {{ rejectionReason }}<br>Corrija e volte a enviar.
+            </div>
+            <div *ngIf="!editable" class="border-round-xl p-3 mb-3 text-sm surface-100 text-700">
+                <i class="pi pi-lock mr-1"></i>Este registo já foi aprovado e não pode ser alterado.
+            </div>
+
+            <div class="surface-card border-round-xl shadow-1 p-3 mb-3">
+                <div class="text-600 text-xs font-semibold mb-2" style="letter-spacing: 0.04em">1. HORÁRIO DO DIA</div>
+                <div class="grid">
+                    <div class="col-4">
+                        <label class="text-600 text-xs block mb-1" for="start">Entrada</label>
+                        <input id="start" type="time" pInputText class="w-full text-lg font-semibold" [(ngModel)]="startTime" [disabled]="!editable">
+                    </div>
+                    <div class="col-4">
+                        <label class="text-600 text-xs block mb-1" for="end">Saída</label>
+                        <input id="end" type="time" pInputText class="w-full text-lg font-semibold" [(ngModel)]="endTime" [disabled]="!editable">
+                    </div>
+                    <div class="col-4">
+                        <label class="text-600 text-xs block mb-1">Almoço</label>
+                        <p-dropdown [options]="lunchOptions" [(ngModel)]="lunchMinutes" optionLabel="label" optionValue="value"
+                                    appendTo="body" styleClass="w-full" [disabled]="!editable"></p-dropdown>
+                    </div>
+                </div>
+                <div class="flex justify-content-between align-items-center border-round-lg p-2 mt-2" style="background: #EEF2FF">
+                    <span style="color: #3730A3">Total trabalhado</span>
+                    <span class="text-xl font-bold" style="color: #3730A3">{{ formatMinutes(total) }}</span>
+                </div>
+            </div>
+
+            <div class="surface-card border-round-xl shadow-1 p-3 mb-3">
+                <div class="text-600 text-xs font-semibold mb-2" style="letter-spacing: 0.04em">2. ONDE E EM QUÊ</div>
+                <div *ngIf="!lines.length" class="text-600 text-sm mb-2">Ainda não adicionou nenhum trabalho.</div>
+                <div class="border-1 surface-border border-round-lg overflow-hidden mb-2" *ngIf="lines.length">
+                    <div *ngFor="let line of lines; let i = index" class="flex align-items-center gap-2 p-2"
+                         [class.border-top-1]="i > 0" [class.surface-border]="i > 0">
+                        <div class="flex-1 min-w-0 cursor-pointer" (click)="editable && openLine(i)">
+                            <div class="text-900 text-sm"><b>{{ line.constructionName }}</b>, {{ line.budgetItemName }}</div>
+                            <div class="text-600 text-xs" *ngIf="line.description">{{ line.description }}</div>
+                        </div>
+                        <span class="font-bold text-900">{{ formatMinutes(line.minutes) }}</span>
+                        <button *ngIf="editable" pButton type="button" icon="pi pi-times" class="p-button-text p-button-secondary p-button-rounded p-button-sm"
+                                aria-label="Remover trabalho" (click)="removeLine(i)"></button>
+                    </div>
+                </div>
+                <button *ngIf="editable" pButton type="button" icon="pi pi-plus" label="Adicionar trabalho"
+                        class="p-button-outlined w-full justify-content-center" (click)="openLine(null)"
+                        [disabled]="!constructions.length || total <= 0"></button>
+                <div *ngIf="!constructions.length" class="text-orange-600 text-xs mt-2">
+                    Ainda não está associado a nenhuma obra em curso. Fale com o escritório.
+                </div>
+                <div class="flex justify-content-between align-items-center border-round-lg p-2 mt-2"
+                     [style.background]="remaining === 0 && lines.length ? '#F0FDF4' : '#FEF2F2'">
+                    <span class="text-sm" [style.color]="remaining === 0 && lines.length ? '#166534' : '#991B1B'">Distribuído</span>
+                    <span class="font-bold" [style.color]="remaining === 0 && lines.length ? '#166534' : '#991B1B'">
+                        {{ formatMinutes(distributed) }} de {{ formatMinutes(total) }}<ng-container *ngIf="remaining > 0">, faltam {{ remaining }} min</ng-container>
+                    </span>
+                </div>
+            </div>
+
+            <div class="surface-card border-round-xl shadow-1 p-3 mb-3">
+                <label for="note" class="text-600 text-xs font-semibold block mb-2" style="letter-spacing: 0.04em">3. NOTA CURTA (OPCIONAL)</label>
+                <textarea id="note" pInputTextarea class="w-full" rows="2" maxlength="120" [(ngModel)]="note" [disabled]="!editable"
+                          placeholder="Só para imprevistos"></textarea>
+                <div class="text-right text-500 text-xs">{{ note.length }}/120</div>
+            </div>
+
+            <div *ngIf="mismatch" role="alert" class="flex gap-2 align-items-start border-round-xl p-3 mb-3"
+                 style="background: #FEF2F2; border: 1.5px solid #FCA5A5">
+                <i class="pi pi-exclamation-triangle text-xl" style="color: #B91C1C"></i>
+                <div>
+                    <div class="font-semibold" style="color: #991B1B">As horas não batem certo</div>
+                    <div class="text-sm" style="color: #991B1B">{{ mismatchText }}</div>
+                </div>
+            </div>
+
+            <div *ngIf="formError" class="text-red-600 text-sm mb-3"><i class="pi pi-exclamation-triangle mr-1"></i>{{ formError }}</div>
+
+            <button *ngIf="editable" pButton type="button" icon="pi pi-send" [label]="workDayId ? 'Guardar e enviar de novo' : 'Enviar registo'"
+                    class="p-button-lg w-full justify-content-center" [disabled]="!canSend" [loading]="saving" (click)="send()"></button>
+        </ng-container>
+    </div>
+</div>
+
+<p-dialog header="Adicionar trabalho" [(visible)]="lineDialog" [modal]="true" [draggable]="false" [resizable]="false"
+          position="top" [style]="{ width: '32rem', maxWidth: '100vw' }">
+    <div class="p-fluid">
+        <div class="field">
+            <label class="font-semibold">Obra</label>
+            <p-dropdown [(ngModel)]="lineConstructionId" [options]="constructions" optionLabel="name" optionValue="constructionId"
+                        placeholder="Escolha a obra" appendTo="body" (onChange)="onLineConstructionChange()"
+                        [ngClass]="{ 'ng-invalid ng-dirty': lineSubmitted && !lineConstructionId }"></p-dropdown>
+        </div>
+        <div class="field">
+            <label class="font-semibold">Tempo</label>
+            <div class="flex gap-2">
+                <p-inputNumber [(ngModel)]="lineHours" [min]="0" [max]="24" [showButtons]="true" buttonLayout="horizontal"
+                               incrementButtonIcon="pi pi-plus" decrementButtonIcon="pi pi-minus" suffix=" h" class="flex-1"></p-inputNumber>
+                <p-inputNumber [(ngModel)]="lineMinutes" [min]="0" [max]="59" [step]="5" [showButtons]="true" buttonLayout="horizontal"
+                               incrementButtonIcon="pi pi-plus" decrementButtonIcon="pi pi-minus" suffix=" min" class="flex-1"></p-inputNumber>
+            </div>
+            <small class="text-600">Ainda tem {{ formatMinutes(lineRemaining > 0 ? lineRemaining : 0) }} do dia por distribuir.</small>
+        </div>
+        <div class="field">
+            <label class="font-semibold">Item da obra</label>
+            <p-treeSelect [(ngModel)]="budgetNode" [options]="budgetTree" placeholder="Escolha o item" appendTo="body"
+                          containerStyleClass="w-full" [disabled]="!lineConstructionId"
+                          [ngClass]="{ 'ng-invalid ng-dirty': lineSubmitted && !budgetNode }"></p-treeSelect>
+        </div>
+        <div class="field">
+            <label class="font-semibold">O que fez <span class="text-500 font-normal">(opcional)</span></label>
+            <textarea pInputTextarea [(ngModel)]="lineDescription" rows="2" maxlength="500"></textarea>
+        </div>
+        <div *ngIf="lineError" class="text-red-600 text-sm mb-2"><i class="pi pi-exclamation-triangle mr-1"></i>{{ lineError }}</div>
+        <button pButton type="button" icon="pi pi-check" label="Adicionar ao dia" class="w-full justify-content-center" (click)="saveLine()"></button>
+    </div>
+</p-dialog>
+
+<p-toast position="top-center" [breakpoints]="{ '640px': { width: '92vw' } }"></p-toast>

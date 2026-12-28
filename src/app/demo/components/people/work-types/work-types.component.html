@@ -1,0 +1,60 @@
+<div class="grid">
+    <div class="col-12">
+        <div class="card tx-list">
+
+            <div class="tx-head">
+                <div>
+                    <h1 class="tx-title">Tipos de trabalho</h1>
+                    <p class="tx-total-line">Catálogo de trabalhos por categoria, com os níveis que forem precisos. É o que os funcionários escolhem ao registar horas.</p>
+                </div>
+                <div class="tx-actions-bar">
+                    <button pButton type="button" icon="pi pi-angle-double-down" class="p-button-text p-button-secondary" pTooltip="Expandir tudo" tooltipPosition="bottom" (click)="expandAll()"></button>
+                    <button pButton type="button" icon="pi pi-angle-double-up" class="p-button-text p-button-secondary" pTooltip="Recolher tudo" tooltipPosition="bottom" (click)="collapseAll()"></button>
+                    <button pButton type="button" icon="pi pi-plus" label="Novo" (click)="openNew()"></button>
+                </div>
+            </div>
+
+            <p-tree [value]="tree" [loading]="loading" [filter]="true" filterMode="lenient" filterPlaceholder="Pesquisar" emptyMessage="Ainda não há tipos de trabalho. Crie o primeiro em Novo."
+                    styleClass="w-full" (onNodeExpand)="onExpand($event.node)" (onNodeCollapse)="onCollapse($event.node)">
+                <ng-template let-node pTemplate="default">
+                    <div class="flex align-items-center gap-2 w-full" style="min-width: 18rem;">
+                        <span class="flex-grow-1" [ngClass]="{ 'text-500': !node.data.active }">{{ node.label }}</span>
+                        <span *ngIf="childCount(node) > 0" class="text-500 text-xs">{{ childCount(node) }}</span>
+                        <p-tag *ngIf="!node.data.active" value="Inativo" severity="warning"></p-tag>
+                        <span class="white-space-nowrap" (click)="$event.stopPropagation()">
+                            <p-button icon="pi pi-plus" [rounded]="true" [text]="true" severity="secondary" pTooltip="Novo subitem" (click)="openNew(node.data)" />
+                            <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="secondary" pTooltip="Editar ou mover" (click)="openEdit(node.data)" />
+                            <p-button [icon]="node.data.active ? 'pi pi-eye-slash' : 'pi pi-eye'" [rounded]="true" [text]="true" severity="secondary"
+                                      [pTooltip]="node.data.active ? 'Desativar' : 'Ativar'" (click)="toggleActive(node.data)" />
+                            <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" pTooltip="Eliminar" (click)="remove(node.data)" />
+                        </span>
+                    </div>
+                </ng-template>
+            </p-tree>
+
+        </div>
+    </div>
+</div>
+
+<p-dialog [header]="dialogTitle()" [(visible)]="dialog" [modal]="true" [draggable]="false" [style]="{ width: '30rem', maxWidth: '95vw' }">
+    <div class="p-fluid">
+        <div class="field">
+            <label class="font-semibold" for="typeName">Nome</label>
+            <input id="typeName" pInputText [(ngModel)]="name" maxlength="120" autocomplete="off" placeholder="ex.: Pintura de paredes" (keyup.enter)="save()"
+                   [ngClass]="{ 'ng-invalid ng-dirty': submitted && !name.trim() }" />
+            <small class="p-error" *ngIf="submitted && !name.trim()">Indique o nome.</small>
+        </div>
+        <div class="field mb-0">
+            <label class="font-semibold">Pertence a</label>
+            <p-treeSelect [(ngModel)]="parentNode" [options]="parentOptions" containerStyleClass="w-full" appendTo="body" placeholder="Nível principal"></p-treeSelect>
+            <small class="text-600 block mt-1">Escolha o item pai para criar um subitem, ou o nível principal.</small>
+        </div>
+    </div>
+    <ng-template pTemplate="footer">
+        <button pButton type="button" label="Cancelar" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="dialog = false"></button>
+        <button pButton type="button" label="Guardar" icon="pi pi-check" [loading]="saving" (click)="save()"></button>
+    </ng-template>
+</p-dialog>
+
+<p-confirmDialog [style]="{ width: '400px' }"></p-confirmDialog>
+<p-toast></p-toast>

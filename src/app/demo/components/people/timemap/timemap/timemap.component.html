@@ -1,42 +1,35 @@
-<div class="grid">
-  <div class="col-12 md:col-6 xl:col-3">
-    <div class="card">
-      <span class="font-semibold text-lg">Dias de Férias Utilizados</span>
-      <div class="flex justify-content-between align-items-start mt-3">
-        <div class="w-6">
-          <span class="text-3xl font-bold text-900">{{ vacationSummary?.currentUsed ?? '-' }}</span>
-        </div>
+<div class="grid tx-list tx-dash">
+  <div class="col-12">
+    <div class="tx-head">
+      <div>
+        <h1 class="tx-title">Mapa de horas</h1>
+        <p class="tx-total-line">Horas trabalhadas, extra e de falta por dia e por mês.</p>
       </div>
     </div>
   </div>
+
   <div class="col-12 md:col-6 xl:col-3">
-    <div class="card">
-      <span class="font-semibold text-lg">Dias de Férias por Utilizar</span>
-      <div class="flex justify-content-between align-items-start mt-3">
-        <div class="w-6">
-          <span class="text-3xl font-bold text-900">{{ vacationSummary?.currentRemaining ?? '-' }}</span>
-        </div>
-      </div>
+    <div class="card tx-kpi">
+      <span class="tx-kpi-label">Dias de Férias Utilizados</span>
+      <div class="tx-kpi-value">{{ vacationSummary?.currentUsed ?? '-' }}</div>
     </div>
   </div>
   <div class="col-12 md:col-6 xl:col-3">
-    <div class="card">
-      <span class="font-semibold text-lg">Horas Extra</span>
-      <div class="flex justify-content-between align-items-start mt-3">
-        <div class="w-6">
-          <span class="text-3xl font-bold text-900">{{ annualTotalExtraHours }}</span>
-        </div>
-      </div>
+    <div class="card tx-kpi">
+      <span class="tx-kpi-label">Dias de Férias por Utilizar</span>
+      <div class="tx-kpi-value">{{ vacationSummary?.currentRemaining ?? '-' }}</div>
     </div>
   </div>
   <div class="col-12 md:col-6 xl:col-3">
-    <div class="card">
-      <span class="font-semibold text-lg">Horas de Falta</span>
-      <div class="flex justify-content-between align-items-start mt-3">
-        <div class="w-6">
-          <span class="text-3xl font-bold text-900">{{ annualTotalAbsenceHours }}</span>
-        </div>
-      </div>
+    <div class="card tx-kpi">
+      <span class="tx-kpi-label">Horas Extra</span>
+      <div class="tx-kpi-value">{{ annualTotalExtraHours }}</div>
+    </div>
+  </div>
+  <div class="col-12 md:col-6 xl:col-3">
+    <div class="card tx-kpi">
+      <span class="tx-kpi-label">Horas de Falta</span>
+      <div class="tx-kpi-value">{{ annualTotalAbsenceHours }}</div>
     </div>
   </div>
 
@@ -47,7 +40,7 @@
         <p-tabMenu [model]="scopeTabs" [activeItem]="activeScopeTab"
           (activeItemChange)="onScopeTabChange($event)"></p-tabMenu>
         <div class="sm:ml-auto flex gap-2">
-          <button pButton type="button" class="p-button-rounded" icon="pi pi-download" pTooltip="Exportar PDF" tooltipPosition="bottom"
+          <button pButton type="button" class="p-button-outlined" icon="pi pi-download" label="Exportar"
             [disabled]="selectedEmployee == null" (click)="exportPdf()"></button>
           <p-dropdown [options]="years" [(ngModel)]="year" (onChange)="onYearChange()" />
           <p-dropdown [options]="employeeNames" [(ngModel)]="selectedEmployee" optionLabel="name" optionValue="id"
@@ -135,7 +128,7 @@
   <div class="col-12">
     <div class="card">
       <div class="flex align-items-center justify-content-between">
-        <span class="font-semibold text-lg">Resumo de Férias</span>
+        <span class="tx-section-title mb-0">Resumo de férias</span>
         <button *ngIf="vacationSummary?.carriedOverEditable" pButton type="button" icon="pi pi-pencil" class="p-button-rounded p-button-text p-button-sm"
           pTooltip="Indicar férias transitadas do ano anterior" tooltipPosition="left" (click)="openVacationDialog()"></button>
       </div>
@@ -158,17 +151,17 @@
   </div>
 </div>
 
-<p-dialog header="Férias transitadas para {{ year }}" [(visible)]="vacationDialog" [style]="{ width: '420px' }" [modal]="true" class="p-fluid">
+<p-dialog styleClass="tx-dialog" header="Férias transitadas para {{ year }}" [(visible)]="vacationDialog" [style]="{ width: '420px' }" [modal]="true" class="p-fluid">
   <ng-template pTemplate="content">
     <div class="field">
-      <label for="carriedOverDays" class="block font-bold mb-3">Transitadas do ano anterior ({{ year - 1 }})</label>
+      <label for="carriedOverDays" class="tx-dlabel">Transitadas do ano anterior ({{ year - 1 }})</label>
       <p-inputNumber inputId="carriedOverDays" [(ngModel)]="editCarriedOverDays" [min]="0" [max]="vacationSummary?.entitledDays ?? 22"></p-inputNumber>
     </div>
     <small class="text-500">Só se indica no primeiro ano registado no sistema; nos anos seguintes é calculado automaticamente.</small>
   </ng-template>
   <ng-template pTemplate="footer">
-    <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text" (click)="vacationDialog = false"></button>
-    <button pButton pRipple label="Guardar" icon="pi pi-check" class="p-button-text" (click)="saveVacationBalance()"></button>
+    <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="vacationDialog = false"></button>
+    <button pButton pRipple label="Guardar" icon="pi pi-check" (click)="saveVacationBalance()"></button>
   </ng-template>
 </p-dialog>
 

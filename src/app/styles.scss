@@ -1,0 +1,25 @@
+
+.tx-form p-fileupload .p-fileupload-basic,
+.tx-form .p-fileupload-basic {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.tx-form .p-fileupload-basic .p-button {
+  width: 100%;
+  justify-content: center;
+  height: 2.75rem;
+  background: var(--surface-card);
+  color: var(--primary-color);
+  border: 1px dashed var(--primary-color);
+  border-radius: 8px;
+  font-weight: 600;
+  font-family: inherit;
+  transition: background .15s, color .15s;
+}
+.tx-form .p-fileupload-basic .p-button:hover {
+  background: var(--primary-color);
+  color: #fff;
+  border-style: solid;
+}
+.tx-form .p-fileupload-basic .p-button .p-button-icon { margin-right: .5rem; }

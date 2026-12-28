@@ -76,6 +76,7 @@ export class EditSaleComponent implements OnInit {
 
 
   creditNote: boolean = false;
+  creditNoteOptions = [{ label: 'Venda', value: false }, { label: 'Nota de crédito', value: true }];
   creditedSaleId: number | null = null;
   creditableSales: (SaleForRevenue & { label: string })[] = [];
 

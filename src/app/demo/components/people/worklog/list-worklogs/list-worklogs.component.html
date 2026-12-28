@@ -139,7 +139,7 @@
 	</div>
 </div>
 
-<p-dialog
+<p-dialog styleClass="tx-dialog"
     [header]="editingWorkLogId ? 'Editar Registo de Trabalho' : 'Novo Registo de Trabalho'"
     [(visible)]="workLogDialog"
     [style]="{ width: '450px' }"
@@ -149,7 +149,7 @@
 >
     <ng-template pTemplate="content">
         <div class="field">
-            <label class="block font-bold mb-4">Data</label>
+            <label class="tx-dlabel">Data</label>
             <p-calendar
                 [(ngModel)]="date"
                 dateFormat="dd/mm/yy"
@@ -161,7 +161,7 @@
         </div>
 
         <div class="field">
-            <label class="block font-bold mb-4">Horas</label>
+            <label class="tx-dlabel">Horas</label>
             <p-inputNumber
                 autocomplete="off"
                 mode="decimal"
@@ -177,7 +177,7 @@
         </div>
 
         <div class="field">
-            <label class="block font-bold mb-4">Obra</label>
+            <label class="tx-dlabel">Obra</label>
             <p-dropdown
                 (onChange)="getBudgetItemsAndEmployees()"
                 [(ngModel)]="selectedConstruction"
@@ -191,7 +191,7 @@
         </div>
 
         <div class="field">
-            <label class="block font-bold mb-4">Item</label>
+            <label class="tx-dlabel">Item</label>
             <p-treeSelect
                 [(ngModel)]="selectedBudgetNode"
                 [options]="budgetTree"
@@ -203,7 +203,7 @@
         </div>
 
         <div class="field">
-            <label class="block font-bold mb-4">Funcionário</label>
+            <label class="tx-dlabel">Funcionário</label>
             <p-dropdown
                 [(ngModel)]="selectedEmployee"
                 [options]="employeeNames"
@@ -217,8 +217,8 @@
     </ng-template>
 
     <ng-template pTemplate="footer">
-        <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text" (click)="hideDialog()"></button>
-        <button pButton pRipple label="Guardar" icon="pi pi-check" class="p-button-text" (click)="saveWorkLog()"></button>
+        <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="hideDialog()"></button>
+        <button pButton pRipple label="Guardar" icon="pi pi-check" (click)="saveWorkLog()"></button>
     </ng-template>
 </p-dialog>
 

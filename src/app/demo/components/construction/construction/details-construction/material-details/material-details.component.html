@@ -1,16 +1,14 @@
 <div class="grid">
   <div class="col-12">
-    <div class="card">
+    <div class="card tx-list">
 
-      <div class="flex align-items-center gap-3 mb-3">
-        <button
-          class="p-button-rounded p-button-outlined"
-          (click)="back()"
-          icon="pi pi-arrow-left"
-          pButton
-          type="button"
-        ></button>
-        <div class="text-900 text-xl font-semibold">{{ title }}</div>
+      <div class="tx-head">
+        <div>
+          <h1 class="tx-title">{{ title }}</h1>
+        </div>
+        <div class="tx-actions-bar">
+          <button (click)="back()" type="button" label="Voltar" pButton icon="pi pi-arrow-left" class="p-button-text p-button-secondary"></button>
+        </div>
       </div>
 
       <p-table
@@ -24,23 +22,22 @@
         [totalRecords]="totalRecords"
         [showCurrentPageReport]="true"
         currentPageReportTemplate="{first} de {last} de {totalRecords} registos"
-        styleClass="p-datatable-striped"
-      >
+        styleClass="tx-table" >
         <ng-template pTemplate="header">
           <tr>
             <th>Material</th>
-            <th>Quantidade Alocada</th>
-            <th>Valor Unitário</th>
-            <th>Preço Total</th>
+            <th class="num">Quantidade Alocada</th>
+            <th class="num">Valor Unitário</th>
+            <th class="num">Preço Total</th>
           </tr>
         </ng-template>
 
         <ng-template pTemplate="body" let-material>
           <tr>
-            <td>{{ material.name }}</td>
-            <td>{{ material.quantity }}</td>
-            <td>{{ fmtEUR(material.unitValue) }}</td>
-            <td>{{ fmtEUR(material.totalValue) }}</td>
+            <td class="tx-main">{{ material.name }}</td>
+            <td class="num" data-label="Quantidade Alocada">{{ material.quantity }}</td>
+            <td class="num" data-label="Valor Unitário">{{ fmtEUR(material.unitValue) }}</td>
+            <td class="num" data-label="Preço Total">{{ fmtEUR(material.totalValue) }}</td>
           </tr>
         </ng-template>
 

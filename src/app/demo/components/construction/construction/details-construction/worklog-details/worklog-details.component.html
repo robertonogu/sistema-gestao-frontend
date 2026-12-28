@@ -1,19 +1,15 @@
 <div class="grid">
   <div class="col-12">
-    <div class="card">
+    <div class="card tx-list">
 
-      <div class="flex align-items-center gap-3 mb-3">
-        <button
-          class="p-button-rounded p-button-outlined"
-          (click)="back()"
-          icon="pi pi-arrow-left"
-          pButton
-          type="button"
-        ></button>
-        <div class="text-900 text-xl font-semibold">{{ title }}</div>
-        <div class="ml-auto text-right">
-          <div class="text-500 text-sm">Total de horas</div>
-          <div class="text-900 text-xl font-bold">{{ totalHours | number: '1.0-2' }} h</div>
+      <div class="tx-head">
+        <div>
+          <h1 class="tx-title">{{ title }}</h1>
+			<p class="tx-total-line">Total de horas <strong>{{ totalHours | number: '1.0-2' }} h</strong></p>
+        </div>
+        <div class="tx-actions-bar">
+          <button (click)="dt.clear(); dt.clearState()" type="button" label="Limpar filtros" pButton icon="pi pi-filter-slash" class="p-button-text p-button-secondary"></button>
+          <button (click)="back()" type="button" label="Voltar" pButton icon="pi pi-arrow-left" class="p-button-text p-button-secondary"></button>
         </div>
       </div>
 
@@ -30,14 +26,7 @@
         [totalRecords]="totalRecords"
         [showCurrentPageReport]="true"
         currentPageReportTemplate="{first} de {last} de {totalRecords} registos"
-        styleClass="p-datatable-striped"
-      >
-          <ng-template pTemplate="caption">
-              <div class="flex justify-content-end">
-                  <button pButton type="button" icon="pi pi-filter-slash" label="Limpar filtros"
-                      class="p-button-outlined p-button-sm" (click)="dt.clear(); dt.clearState()"></button>
-              </div>
-          </ng-template>
+        styleClass="tx-table" >
 
         <ng-template pTemplate="header">
           <tr>
@@ -55,7 +44,7 @@
                 </p-columnFilter>
               </div>
             </th>
-            <th>Horas</th>
+            <th class="num">Horas</th>
             <th>
               <div class="flex align-items-center">
                 Sub-item
@@ -75,10 +64,10 @@
 
         <ng-template pTemplate="body" let-log>
           <tr>
-            <td>{{ log.date | date: 'dd/MM/yyyy' }}</td>
-            <td>{{ log.employeeName }}</td>
-            <td>{{ log.hours }} h</td>
-            <td>{{ log.subItemName || '-' }}</td>
+            <td data-label="Data">{{ log.date | date: 'dd/MM/yyyy' }}</td>
+            <td class="tx-main">{{ log.employeeName }}</td>
+            <td class="num" data-label="Horas">{{ log.hours }} h</td>
+            <td data-label="Sub-item">{{ log.subItemName || '-' }}</td>
           </tr>
         </ng-template>
 

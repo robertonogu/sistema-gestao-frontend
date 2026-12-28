@@ -1,78 +1,51 @@
-<div class="grid">
-	<div class="col-12">
-		<div class="card">
+<div class="tx-list tx-form">
 
-            <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-				<div class="text-900 text-xl font-semibold">{{ creditNote ? 'Editar Nota de Crédito' : 'Editar Venda' }}</div>
-				<div class="flex align-items-center gap-2">
-					<p-checkbox [(ngModel)]="creditNote" [binary]="true" inputId="creditNote" (onChange)="onCreditNoteChange()" />
-					<label for="creditNote" class="m-0 cursor-pointer">Nota de crédito</label>
+	<div class="tx-head">
+		<div>
+			<h1 class="tx-title">{{ creditNote ? 'Editar nota de crédito' : 'Editar venda' }}</h1>
+			<p class="tx-total-line">Altere os dados da venda e guarde.</p>
+		</div>
+		<div class="tx-actions-bar">
+			<button (click)="back()" type="button" label="Voltar" pButton icon="pi pi-arrow-left" class="p-button-text p-button-secondary"></button>
+			<button (click)="saveSale()" type="button" label="Guardar" pButton icon="pi pi-save"></button>
+		</div>
+	</div>
+
+	<div *ngIf="loading" class="flex justify-content-center py-6">
+		<i class="pi pi-spin pi-spinner text-3xl text-500"></i>
+	</div>
+
+	<div *ngIf="!loading" class="tx-form-body">
+
+		<section class="tx-section">
+			<h2 class="tx-section-title">Documento</h2>
+			<div class="p-fluid p-formgrid grid">
+
+				<div class="field col-12 md:col-6 lg:col-4">
+					<label>Tipo de documento</label>
+					<p-selectButton
+						[options]="creditNoteOptions"
+						[(ngModel)]="creditNote"
+						optionLabel="label"
+						optionValue="value"
+						[allowEmpty]="false"
+						(onChange)="onCreditNoteChange()"
+					/>
 				</div>
-				<div class="flex gap-2 sm:ml-auto">
-                    <button
-						class="p-button-rounded p-button-outlined"
-						(click)="back()"
-						icon="pi pi-arrow-left"
-						pButton
-						pTooltip="Voltar"
-						tooltipPosition="bottom"
-						type="button"
-					></button>
-					<button
-						class="p-button-rounded"
-						(click)="saveSale()"
-						icon="pi pi-save"
-						label="Guardar"
-						pButton
-						tooltipPosition="bottom"
-						type="button"
-					></button>
-                </div>
-            </div>
 
-            <div *ngIf="loading" class="flex justify-content-center py-6">
-                <i class="pi pi-spin pi-spinner text-3xl text-500"></i>
-            </div>
-
-            <div *ngIf="!loading" class="p-fluid p-formgrid grid">
-
-				<div class="field col-12 md:col-4">
-                    <label>Data</label>
+				<div class="field col-12 md:col-6 lg:col-4">
+					<label>Data</label>
 					<p-calendar
 						dateFormat="dd/mm/yy"
-                        [iconDisplay]="'input'"
+						[iconDisplay]="'input'"
 						inputId="icondisplay"
 						[(ngModel)]="date"
-                        [showIcon]="true"
-                    />
-				</div>
-
-				<div class="field col-12 md:col-4">
-					<label>Cliente</label>
-					<p-dropdown
-						[(ngModel)]="selectedClient"
-						(onChange)="getConstructions()"
-                        [options]="clientNames"
-                        optionLabel="name"
-						optionValue="id"
-                        placeholder="Selecione um Cliente"
+						[showIcon]="true"
 					/>
 				</div>
 
-				<div class="field col-12 md:col-4">
-					<label>Obra</label>
-					<p-dropdown
-						emptyMessage="Nenhum resultado"
-						[(ngModel)]="selectedConstruction"
-                        [options]="constructionNames"
-                        optionLabel="name"
-						optionValue="constructionId"
-                        placeholder="Selecione uma Obra"
-					/>
-				</div>
-
-                <div class="field col-12 md:col-4">
-                    <label>Número de Documento</label>
+				<div class="field col-12 md:col-6 lg:col-4">
+					<label>Número de documento</label>
 					<span class="p-input-icon-left">
 						<i class="pi pi-file"></i>
 						<input
@@ -84,38 +57,8 @@
 					</span>
 				</div>
 
-				<div class="field col-12 md:col-4">
-					<label>Valor s/ IVA</label>
-					<p-inputNumber
-						autocomplete="off"
-						[minFractionDigits]="2" [maxFractionDigits]="2" suffix=" €"
-						inputId="currency-germany"
-                        locale="en-US" [useGrouping]="false"
-						mode="decimal"
-						[(ngModel)]="netValue"
-					/>
-				</div>
-
-				<div class="field col-12 md:col-4">
-					<label>IVA</label>
-					<p-dropdown
-						[(ngModel)]="iva"
-                        [options]="validIvaRates | keyvalue"
-                        optionLabel="value"
-						optionValue="value"
-                        placeholder="Selecione uma Taxa"
-					>
-						<ng-template let-option pTemplate="item">
-							{{ option.value }}%
-						</ng-template>
-						<ng-template let-option pTemplate="selectedItem">
-							{{ option !== undefined && option !== null ? option.value + '%' : '' }}
-						</ng-template>
-					</p-dropdown>
-				</div>
-
-				<div class="field col-12 md:col-4" *ngIf="creditNote">
-					<label>Venda Creditada</label>
+				<div class="field col-12 md:col-6 lg:col-4" *ngIf="creditNote">
+					<label>Venda creditada</label>
 					<p-dropdown
 						[(ngModel)]="creditedSaleId"
 						(onChange)="onCreditedSaleChange()"
@@ -132,7 +75,89 @@
 				</div>
 
 			</div>
-		</div>
+		</section>
+
+		<section class="tx-section">
+			<h2 class="tx-section-title">Cliente e obra</h2>
+			<div class="p-fluid p-formgrid grid">
+
+				<div class="field col-12 md:col-6">
+					<label>Cliente</label>
+					<p-dropdown
+						[(ngModel)]="selectedClient"
+						(onChange)="getConstructions()"
+						[options]="clientNames"
+						optionLabel="name"
+						optionValue="id"
+						placeholder="Selecione um cliente"
+					/>
+				</div>
+
+				<div class="field col-12 md:col-6">
+					<label>Obra</label>
+					<p-dropdown
+						emptyMessage="Nenhum resultado"
+						[(ngModel)]="selectedConstruction"
+						[options]="constructionNames"
+						optionLabel="name"
+						optionValue="constructionId"
+						placeholder="Selecione uma obra"
+					/>
+				</div>
+
+			</div>
+		</section>
+
+		<section class="tx-section">
+			<h2 class="tx-section-title">Valores</h2>
+			<div class="p-fluid p-formgrid grid">
+
+				<div class="field col-12 md:col-4">
+					<label>Valor s/ IVA</label>
+					<p-inputNumber
+						autocomplete="off"
+						[minFractionDigits]="2" [maxFractionDigits]="2" suffix=" €"
+						inputId="currency-germany"
+						locale="en-US" [useGrouping]="false"
+						mode="decimal"
+						[(ngModel)]="netValue"
+					/>
+				</div>
+
+				<div class="field col-12 md:col-4">
+					<label>IVA</label>
+					<p-dropdown
+						[(ngModel)]="iva"
+						[options]="validIvaRates | keyvalue"
+						optionLabel="value"
+						optionValue="value"
+						placeholder="Selecione uma taxa"
+					>
+						<ng-template let-option pTemplate="item">
+							{{ option.value }}%
+						</ng-template>
+						<ng-template let-option pTemplate="selectedItem">
+							{{ option !== undefined && option !== null ? option.value + '%' : '' }}
+						</ng-template>
+					</p-dropdown>
+				</div>
+
+				<div class="field col-12 md:col-4">
+					<label>Valor total (c/ IVA)</label>
+					<p-inputNumber
+						class="tx-readonly"
+						[ngModel]="(netValue || 0) * (1 + (iva || 0) / 100)"
+						[ngModelOptions]="{ standalone: true }"
+						[readonly]="true"
+						[minFractionDigits]="2" [maxFractionDigits]="2" suffix=" €"
+						locale="en-US" [useGrouping]="false"
+						mode="decimal"
+					/>
+				</div>
+
+			</div>
+		</section>
+
 	</div>
 </div>
 

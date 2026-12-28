@@ -93,11 +93,6 @@ $gutter: 1rem; //for primeflex grid system
   }
 
   .tx-table {
-    .p-datatable-header { background: transparent; border: 0; padding: 0 0 8px; }
-    .p-datatable-thead > tr > th {
-      background: transparent; font-size: 0.74rem; text-transform: uppercase; letter-spacing: .05em;
-      color: var(--text-color-secondary); font-weight: 600; padding: 12px 14px; border-width: 0 0 1px 0;
-    }
     .p-datatable-tbody > tr > td { padding: 13px 14px; border-width: 0 0 1px 0; }
     .p-datatable-tbody > tr:hover { background: var(--surface-hover); }
     .p-paginator { border-width: 0; padding: 12px 0 0; }
@@ -185,4 +180,97 @@ $gutter: 1rem; //for primeflex grid system
     .tx-section { padding: 16px 14px 2px; }
     .tx-scroll { margin: 0 -14px; padding: 0 14px 14px; }
   }
+}
+
+.tx-form {
+  .tx-readonly .p-inputtext { background: var(--surface-50); font-weight: 650; }
+  .p-selectbutton { display: flex; }
+  .p-selectbutton .p-button { flex: 1; }
+  .tx-total-box {
+    display: flex; flex-direction: column; justify-content: center; gap: 2px;
+    height: 100%; min-height: 3.2rem; padding: 8px 14px; border-radius: 10px;
+    background: var(--surface-50); border: 1px solid var(--surface-border);
+  }
+  .tx-total-box-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-color-secondary); }
+  .tx-total-box-value { font-family: 'Bricolage Grotesque Variable', 'Poppins', sans-serif; font-size: 1.3rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+}
+
+
+.p-dialog.tx-dialog {
+  max-width: 95vw;
+  border-radius: 16px;
+  overflow: hidden;
+  font-family: 'Instrument Sans Variable', 'Poppins', sans-serif;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .18);
+
+  .p-dialog-header {
+    padding: 20px 24px 8px;
+    border: 0;
+    .p-dialog-title {
+      font-family: 'Bricolage Grotesque Variable', 'Poppins', sans-serif;
+      font-size: 1.25rem; font-weight: 650; letter-spacing: -0.01em;
+    }
+  }
+  .p-dialog-content { padding: 8px 24px 8px; }
+  .p-dialog-footer {
+    padding: 16px 24px 20px; border: 0; display: flex; justify-content: flex-end; gap: 8px;
+    .p-button { margin: 0; border-radius: 10px; font-weight: 600; }
+  }
+  .field { margin-bottom: 1rem; }
+  .tx-dlabel, .field > label {
+    display: block; margin-bottom: 6px; font-size: 0.82rem; font-weight: 600; color: var(--text-color-secondary);
+  }
+  .field-checkbox label, .field > .flex > label { font-size: 0.9rem; font-weight: 500; color: var(--text-color); }
+}
+
+
+.tx-dash {
+  font-family: 'Instrument Sans Variable', 'Poppins', sans-serif;
+
+  .card { border: 1px solid var(--surface-border); box-shadow: none; border-radius: 14px; }
+  .tx-hero-icon { width: 4rem; height: 4rem; border-radius: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .tx-hero-title { font-family: 'Bricolage Grotesque Variable', 'Poppins', sans-serif; font-size: 1.8rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; }
+  .tx-kpi-label, .tx-kpi.card .tx-kpi-label { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; color: var(--text-color-secondary); }
+  .tx-kpi-value { margin-top: 8px; font-family: 'Bricolage Grotesque Variable', 'Poppins', sans-serif; font-size: 1.8rem; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .tx-kpi-sub { margin-top: 6px; font-size: 0.82rem; color: var(--text-color-secondary); }
+  .tx-section-title { margin: 0 0 14px; font-family: 'Bricolage Grotesque Variable', 'Poppins', sans-serif; font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+  .tx-actions-bar .p-button { border-radius: 10px; font-weight: 600; }
+
+  @media (max-width: 575px) {
+    .tx-hero-title { font-size: 1.4rem; }
+    .tx-kpi-value { font-size: 1.5rem; }
+  }
+}
+
+.tx-form {
+  .tx-hint { font-size: 0.82rem; color: var(--text-color-secondary); }
+  .tx-hidden-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+
+.tx-form {
+  .card.tx-section { box-shadow: none; }
+  .tx-section .field { margin-bottom: 1rem; }
+}
+
+.tx-form .tx-client-row {
+  display: flex;
+  align-items: stretch;
+  gap: .5rem;
+}
+.tx-form .tx-client-row .tx-client-select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.tx-form .tx-client-row .tx-client-add.p-button {
+  flex: 0 0 auto;
+  width: 2.75rem;
+  border-radius: 8px;
+  color: var(--primary-color);
+  border-color: var(--surface-border);
+  background: var(--surface-card);
+}
+.tx-form .tx-client-row .tx-client-add.p-button:hover {
+  background: var(--primary-color);
+  color: #fff;
+  border-color: var(--primary-color);
 }

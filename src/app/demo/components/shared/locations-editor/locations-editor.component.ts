@@ -15,7 +15,7 @@ import { GooglePlaceAutocompleteDirective, PlaceSelection } from 'src/app/demo/d
     <div class="locations">
       <div *ngFor="let location of locations; let i = index; trackBy: trackByIndex" class="location-row">
         <input type="text" pInputText class="location-name" [(ngModel)]="location.name"
-          [ngModelOptions]="{ standalone: true }" placeholder="Nome (ex.: localidade)" />
+          [ngModelOptions]="{ standalone: true }" placeholder="Nome" />
         <input type="text" pInputText class="location-address" autocomplete="off" [(ngModel)]="location.address"
           [ngModelOptions]="{ standalone: true }" placeholder="Morada" appGooglePlaceAutocomplete
           (placeSelected)="onPlaceSelected(location, $event)" />

@@ -30,6 +30,11 @@ export class UsersComponent implements OnInit {
   username = '';
   password = '';
 
+  editDialog = false;
+  editUser: User | null = null;
+  editUsername = '';
+  editName = '';
+
   passwordDialog = false;
   passwordUser: User | null = null;
   newPassword = '';
@@ -99,6 +104,36 @@ export class UsersComponent implements OnInit {
           this.messageService.add({ severity: 'error', summary: 'Erro', detail: err?.error?.message ?? 'Não foi possível criar o utilizador.' });
         }
       });
+  }
+
+  openEdit(user: User): void {
+    this.editUser = user;
+    this.editUsername = user.username;
+    this.editName = user.employeeName ?? '';
+    this.submitted = false;
+    this.editDialog = true;
+  }
+
+  saveEdit(): void {
+    this.submitted = true;
+    const user = this.editUser;
+    if (!user) return;
+    const hasName = user.employeeId != null;
+    if (!this.editUsername.trim() || /\s/.test(this.editUsername.trim()) || (hasName && !this.editName.trim())) return;
+    this.saving = true;
+    this.userService.updateUser(user.userId, { username: this.editUsername.trim(), name: hasName ? this.editName.trim() : null }).subscribe({
+      next: (updated) => {
+        this.saving = false;
+        this.editDialog = false;
+        if (updated.userId === this.authService.session?.userId) this.authService.updateProfile(updated.username, updated.name);
+        this.messageService.add({ severity: 'success', summary: 'Utilizador atualizado' });
+        this.loadUsers();
+      },
+      error: (err) => {
+        this.saving = false;
+        this.messageService.add({ severity: 'error', summary: 'Erro', detail: err?.error?.message ?? 'Não foi possível guardar.' });
+      }
+    });
   }
 
   openPassword(user: User): void {

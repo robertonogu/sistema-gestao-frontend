@@ -1,0 +1,119 @@
+<div class="surface-ground min-h-screen flex justify-content-center p-3">
+    <div class="w-full" style="max-width: 32rem">
+
+        <div class="flex align-items-center gap-1 mb-3">
+            <button pButton type="button" icon="pi pi-arrow-left" class="p-button-text p-button-secondary p-button-rounded"
+                    aria-label="Voltar" routerLink="/app"></button>
+            <span class="text-900 text-xl font-bold">Pedir material</span>
+        </div>
+
+        <button pButton type="button" icon="pi pi-plus" label="Novo pedido de material" class="p-button-lg w-full justify-content-center mb-3"
+                (click)="newRequest()"></button>
+
+        <div class="font-semibold text-900 text-lg mb-2">Os meus pedidos</div>
+        <div *ngIf="loading" class="text-600"><i class="pi pi-spin pi-spinner mr-2"></i>A carregar...</div>
+        <div *ngIf="!loading && !requests.length" class="text-600 surface-card border-round-xl shadow-1 p-3">Ainda não fez nenhum pedido.</div>
+        <div *ngFor="let request of requests" class="surface-card border-round-xl shadow-1 p-3 mb-2 flex align-items-center gap-2">
+            <div class="flex-1 min-w-0">
+                <div class="font-semibold text-900 text-sm">{{ summary(request) }}</div>
+                <div class="text-600 text-xs">{{ info(request) }}</div>
+            </div>
+            <p-tag [value]="statusLabels[request.status].label" [severity]="statusLabels[request.status].severity"></p-tag>
+        </div>
+    </div>
+</div>
+
+<p-dialog header="Novo pedido de material" [(visible)]="formDialog" [modal]="true" [draggable]="false" [resizable]="false"
+          position="bottom" [style]="{ width: '32rem', maxWidth: '100vw' }">
+    <div class="p-fluid">
+
+        <div class="field">
+            <label class="font-semibold">Obra</label>
+            <p-dropdown [(ngModel)]="constructionId" [options]="constructions" optionLabel="name" optionValue="constructionId"
+                        placeholder="Escolha a obra" appendTo="body"
+                        [ngClass]="{ 'ng-invalid ng-dirty': submitted && !constructionId }"></p-dropdown>
+            <small *ngIf="!constructions.length" class="text-orange-600">Ainda não está associado a nenhuma obra em curso. Fale com o escritório.</small>
+        </div>
+
+        <div class="field">
+            <label class="font-semibold">Para quando?</label>
+            <div class="flex flex-wrap gap-2">
+                <button *ngFor="let option of whenOptions" pButton type="button" [label]="option.label"
+                        class="flex-1 justify-content-center text-sm white-space-nowrap" style="width: auto"
+                        [class.p-button-outlined]="neededBy !== option.value" [class.p-button-secondary]="neededBy !== option.value"
+                        (click)="neededBy = option.value"></button>
+            </div>
+            <p-calendar *ngIf="neededBy === 'DATE'" [(ngModel)]="neededDate" dateFormat="dd/mm/yy" [minDate]="today" [touchUI]="true"
+                        appendTo="body" [readonlyInput]="true" [showIcon]="true" [iconDisplay]="'input'" placeholder="Escolha a data"
+                        styleClass="mt-2"></p-calendar>
+        </div>
+
+        <div class="field">
+            <label class="font-semibold">Material</label>
+            <div *ngIf="!lines.length && !addingLine" class="text-600 text-sm mb-2">Ainda não adicionou material.</div>
+            <div class="border-1 surface-border border-round-lg overflow-hidden mb-2" *ngIf="lines.length">
+                <div *ngFor="let line of lines; let i = index" class="flex align-items-center gap-2 p-2"
+                     [class.border-top-1]="i > 0" [class.surface-border]="i > 0">
+                    <div class="flex-1 min-w-0">
+                        <div class="text-900 text-sm">{{ line.name }}</div>
+                        <div *ngIf="line.handwritten" class="text-xs" style="color: #9A3412">Escrito à mão, o escritório confirma</div>
+                    </div>
+                    <span class="font-bold text-sm white-space-nowrap">{{ line.quantity }} {{ unitLabel(line.unit) }}</span>
+                    <button pButton type="button" icon="pi pi-times" class="p-button-text p-button-secondary p-button-rounded p-button-sm"
+                            style="width: 2.5rem" aria-label="Remover" (click)="removeLine(i)"></button>
+                </div>
+            </div>
+
+            <div *ngIf="addingLine" class="border-1 surface-border border-round-lg p-3 mb-2 surface-50">
+                <input type="text" pInputText class="w-full" [ngModel]="lineText" (ngModelChange)="onLineTextChange($event)"
+                       placeholder="Pesquise ou escreva o nome do material" autocomplete="off" autocapitalize="sentences">
+                <div *ngIf="suggestions.length" class="border-1 surface-border border-round-lg mt-2 overflow-auto surface-card" style="max-height: 10rem">
+                    <div *ngFor="let option of suggestions; let i = index" class="flex justify-content-between gap-2 p-2 cursor-pointer hover:surface-100"
+                         [class.border-top-1]="i > 0" [class.surface-border]="i > 0" (click)="pickSuggestion(option)">
+                        <span class="text-900 text-sm">{{ option.name }}</span>
+                        <span class="text-600 text-xs white-space-nowrap">{{ unitLabel(option.unit) }}</span>
+                    </div>
+                </div>
+                <small *ngIf="lineText.trim() && !selectedOption && !suggestions.length && !searching" class="block mt-1" style="color: #9A3412">
+                    Não está na lista: fica como "Escrito à mão" para o escritório confirmar.
+                </small>
+                <small *ngIf="selectedOption" class="block mt-1 text-green-700"><i class="pi pi-check mr-1"></i>Material da lista.</small>
+
+                <p-inputNumber class="block mt-2" [(ngModel)]="lineQuantity" [min]="0" [minFractionDigits]="0" [maxFractionDigits]="2"
+                               [showButtons]="true" buttonLayout="horizontal" incrementButtonIcon="pi pi-plus" decrementButtonIcon="pi pi-minus"
+                               suffix=" un" placeholder="Quantidade"></p-inputNumber>
+                <div *ngIf="lineError" class="text-red-600 text-sm mt-2"><i class="pi pi-exclamation-triangle mr-1"></i>{{ lineError }}</div>
+                <div class="flex gap-2 mt-2">
+                    <button pButton type="button" label="Cancelar" class="p-button-text p-button-secondary" (click)="cancelLine()"></button>
+                    <button pButton type="button" icon="pi pi-check" label="Adicionar" (click)="addLine()"></button>
+                </div>
+            </div>
+
+            <div class="grid" *ngIf="!addingLine">
+                <div class="col-6">
+                    <button pButton type="button" icon="pi pi-plus" label="Material" class="p-button-outlined w-full justify-content-center" (click)="openLine()"></button>
+                </div>
+                <div class="col-6">
+                    <label class="p-button p-button-outlined w-full justify-content-center cursor-pointer">
+                        <i class="pi pi-camera mr-2"></i>{{ photo ? 'Foto anexada' : 'Fotografia' }}
+                        <input type="file" accept="image/*" capture="environment" class="hidden" (change)="onPhotoChange($event)">
+                    </label>
+                </div>
+            </div>
+            <small class="text-600">Procure na lista de materiais. Se não encontrar, escreva o nome.</small>
+        </div>
+
+        <div class="field">
+            <label for="note" class="font-semibold">Nota curta <span class="text-500 font-normal">(opcional)</span></label>
+            <textarea id="note" pInputTextarea [(ngModel)]="note" rows="2" maxlength="120"></textarea>
+            <div class="text-right text-500 text-xs">{{ note.length }}/120</div>
+        </div>
+
+        <div *ngIf="formError" class="text-red-600 text-sm mb-3"><i class="pi pi-exclamation-triangle mr-1"></i>{{ formError }}</div>
+
+        <button pButton type="button" icon="pi pi-send" label="Enviar pedido" class="w-full justify-content-center" [loading]="sending" (click)="send()"></button>
+        <div class="text-600 text-xs text-center mt-1">O responsável da obra recebe um aviso.</div>
+    </div>
+</p-dialog>
+
+<p-toast position="top-center" [breakpoints]="{ '640px': { width: '92vw' } }"></p-toast>

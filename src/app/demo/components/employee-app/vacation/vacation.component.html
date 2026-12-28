@@ -1,0 +1,131 @@
+<div class="surface-ground min-h-screen flex justify-content-center p-3">
+    <div class="w-full" style="max-width: 32rem">
+
+        <div class="flex align-items-center gap-1 mb-3">
+            <button pButton type="button" icon="pi pi-arrow-left" class="p-button-text p-button-secondary p-button-rounded"
+                    aria-label="Voltar" routerLink="/app"></button>
+            <span class="text-900 text-xl font-bold">Férias e faltas</span>
+        </div>
+
+        <div *ngIf="loading" class="text-600"><i class="pi pi-spin pi-spinner mr-2"></i>A carregar...</div>
+        <div *ngIf="loadError" class="surface-card border-round-xl shadow-1 p-3">
+            <div class="text-red-600 mb-2"><i class="pi pi-exclamation-triangle mr-1"></i>{{ loadError }}</div>
+            <button pButton type="button" icon="pi pi-refresh" label="Tentar de novo" class="p-button-outlined p-button-sm" (click)="load()"></button>
+        </div>
+
+        <ng-container *ngIf="vacation && !loading">
+            <div class="surface-card border-round-xl shadow-1 p-3 mb-3">
+                <div class="text-600 text-sm">Dias de férias por marcar</div>
+                <div class="text-5xl font-bold mb-3" style="color: #3730A3">{{ vacation.totalToSchedule }} {{ vacation.totalToSchedule === 1 ? 'dia' : 'dias' }}</div>
+
+                <div *ngIf="vacation.carriedOver" class="border-round-lg p-3 mb-2" style="background: #FFFBEB; border: 1.5px solid #F59E0B">
+                    <div class="flex justify-content-between align-items-baseline mb-2">
+                        <span class="font-semibold">Transitados de {{ vacation.carriedOver.originYear }}</span>
+                        <span><b class="text-xl">{{ vacation.carriedOver.remaining }}</b> de {{ vacation.carriedOver.total }}</span>
+                    </div>
+                    <p-progressBar [value]="bucketPercent(vacation.carriedOver)" [showValue]="false" [style]="{ height: '0.4rem' }"></p-progressBar>
+                    <div class="flex justify-content-between align-items-center mt-2 text-sm">
+                        <span style="color: #78350F">Marcar até <b>{{ formatDate(vacation.carriedOver.deadline) }}</b></span>
+                        <p-tag *ngIf="vacation.carriedOver.remaining > 0 && vacation.carriedOver.daysToDeadline > 0"
+                               [value]="'Faltam ' + vacation.carriedOver.daysToDeadline + ' dias'" severity="warning"></p-tag>
+                    </div>
+                </div>
+
+                <div class="border-1 surface-border border-round-lg p-3">
+                    <div class="flex justify-content-between align-items-baseline mb-2">
+                        <span class="font-semibold">Férias de {{ vacation.current.originYear }}</span>
+                        <span><b class="text-xl">{{ vacation.current.remaining }}</b> de {{ vacation.current.total }}</span>
+                    </div>
+                    <p-progressBar [value]="bucketPercent(vacation.current)" [showValue]="false" [style]="{ height: '0.4rem' }"></p-progressBar>
+                    <div class="text-600 text-sm mt-2">Marcar até {{ formatDate(vacation.current.deadline) }}</div>
+                </div>
+
+                <div class="flex gap-2 align-items-start mt-3 text-600 text-xs">
+                    <i class="pi pi-info-circle mt-1"></i>
+                    <span>Ao pedir férias, a app usa primeiro os dias do ano anterior, que têm prazo mais curto.</span>
+                </div>
+            </div>
+
+            <div class="grid mb-2">
+                <div class="col-6">
+                    <button pButton type="button" label="Pedir férias" class="p-button-lg w-full justify-content-center" (click)="openVacation()"></button>
+                </div>
+                <div class="col-6">
+                    <button pButton type="button" label="Comunicar falta" class="p-button-lg p-button-outlined w-full justify-content-center" (click)="openAbsence()"></button>
+                </div>
+            </div>
+
+            <div class="font-semibold text-900 text-lg mb-2 mt-3">Os meus pedidos</div>
+            <div *ngIf="!rows.length" class="text-600 surface-card border-round-xl shadow-1 p-3">Ainda não fez nenhum pedido.</div>
+            <div *ngFor="let row of rows" class="surface-card border-round-xl shadow-1 p-3 mb-2">
+                <div class="flex justify-content-between align-items-center mb-1">
+                    <span class="text-600 text-xs font-semibold" style="letter-spacing: 0.04em">{{ row.kind.toUpperCase() }}</span>
+                    <p-tag [value]="row.status" [severity]="row.severity"></p-tag>
+                </div>
+                <div class="font-semibold text-900">{{ row.when }}</div>
+                <div class="text-700 text-sm">{{ row.detail }}</div>
+                <div *ngIf="row.reason" class="border-round-lg p-2 mt-2 text-sm" style="background: #FEF2F2; color: #991B1B">Motivo: {{ row.reason }}</div>
+                <div *ngIf="row.requestId" class="flex gap-2 mt-2">
+                    <button pButton type="button" icon="pi pi-pencil" label="Editar" class="p-button-outlined p-button-sm" (click)="openVacation(row)"></button>
+                    <button pButton type="button" icon="pi pi-trash" label="Cancelar pedido" class="p-button-outlined p-button-danger p-button-sm" (click)="cancelVacation(row)"></button>
+                </div>
+            </div>
+        </ng-container>
+    </div>
+</div>
+
+<p-dialog [header]="editingRequestId ? 'Editar pedido de férias' : 'Pedir férias'" [(visible)]="vacationDialog" [modal]="true" [draggable]="false" [resizable]="false"
+          position="bottom" [style]="{ width: '32rem', maxWidth: '100vw' }">
+    <div class="p-fluid">
+        <div class="field">
+            <label class="font-semibold">Datas</label>
+            <p-calendar [(ngModel)]="vacationRange" selectionMode="range" dateFormat="dd/mm/yy" [minDate]="today" [touchUI]="true" appendTo="body"
+                        [readonlyInput]="true" [showIcon]="true" [iconDisplay]="'input'" placeholder="Escolha o primeiro e o último dia"
+                        (onSelect)="onVacationRangeChange()" (onClearClick)="onVacationRangeChange()"></p-calendar>
+        </div>
+        <div *ngIf="previewing" class="text-600 text-sm mb-2"><i class="pi pi-spin pi-spinner mr-1"></i>A calcular...</div>
+        <div *ngIf="preview" class="border-round-lg p-3 mb-3" style="background: #EEF2FF">
+            <div class="font-semibold" style="color: #3730A3">Gasta {{ preview.workingDays }} {{ preview.workingDays === 1 ? 'dia' : 'dias' }} úteis</div>
+            <div class="text-sm" style="color: #3730A3">{{ preview.description }}</div>
+        </div>
+        <div *ngIf="previewError" class="text-red-600 text-sm mb-3"><i class="pi pi-exclamation-triangle mr-1"></i>{{ previewError }}</div>
+        <button pButton type="button" icon="pi pi-send" [label]="editingRequestId ? 'Guardar alterações' : 'Enviar pedido'" class="w-full justify-content-center"
+                [disabled]="!preview" [loading]="sending" (click)="sendVacation()"></button>
+    </div>
+</p-dialog>
+
+<p-dialog header="Comunicar falta" [(visible)]="absenceDialog" [modal]="true" [draggable]="false" [resizable]="false"
+          position="bottom" [style]="{ width: '32rem', maxWidth: '100vw' }">
+    <div class="p-fluid">
+        <div class="field">
+            <label class="font-semibold">Tipo de falta</label>
+            <p-dropdown [(ngModel)]="absenceType" [options]="absenceTypes" optionLabel="label" optionValue="value"
+                        placeholder="Escolha o tipo" appendTo="body"
+                        [ngClass]="{ 'ng-invalid ng-dirty': absenceSubmitted && !absenceType }"></p-dropdown>
+        </div>
+        <div class="field">
+            <label class="font-semibold">Dia ou período</label>
+            <p-calendar [(ngModel)]="absenceRange" selectionMode="range" dateFormat="dd/mm/yy" [touchUI]="true" [readonlyInput]="true" appendTo="body"
+                        [showIcon]="true" [iconDisplay]="'input'" placeholder="Escolha o dia (ou o primeiro e o último)"
+                        [ngClass]="{ 'ng-invalid ng-dirty': absenceSubmitted && !absenceRange }"></p-calendar>
+        </div>
+        <div class="field">
+            <label class="font-semibold">Comprovativo <span class="text-500 font-normal">(opcional)</span></label>
+            <input #fileInput type="file" accept="image/*,application/pdf" class="hidden" (change)="onFileChange($event)">
+            <div class="flex align-items-center gap-2">
+                <button pButton type="button" icon="pi pi-paperclip" [label]="attachment ? 'Trocar ficheiro' : 'Anexar comprovativo'"
+                        class="p-button-outlined flex-shrink-0" style="width: auto" (click)="fileInput.click()"></button>
+                <span *ngIf="attachment" class="flex-1 min-w-0 text-sm text-700 white-space-nowrap overflow-hidden text-overflow-ellipsis"
+                      [title]="attachment.name">{{ attachment.name }}</span>
+                <button *ngIf="attachment" pButton type="button" icon="pi pi-times" class="p-button-text p-button-secondary p-button-rounded flex-shrink-0"
+                        style="width: 2.5rem" aria-label="Remover ficheiro" (click)="clearFile(fileInput)"></button>
+            </div>
+        </div>
+        <div *ngIf="absenceError" class="text-red-600 text-sm mb-3"><i class="pi pi-exclamation-triangle mr-1"></i>{{ absenceError }}</div>
+        <button pButton type="button" icon="pi pi-send" label="Comunicar falta" class="w-full justify-content-center"
+                [loading]="sending" (click)="sendAbsence()"></button>
+    </div>
+</p-dialog>
+
+<p-confirmDialog acceptLabel="Cancelar pedido" rejectLabel="Voltar" acceptButtonStyleClass="p-button-danger" [style]="{ width: '90vw', maxWidth: '24rem' }"></p-confirmDialog>
+<p-toast position="top-center" [breakpoints]="{ '640px': { width: '92vw' } }"></p-toast>

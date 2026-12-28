@@ -1,13 +1,13 @@
 <div class="grid">
     <div class="col-12">
-        <div class="card">
+        <div class="card tx-list">
 
-            <div class="flex flex-column sm:flex-row sm:align-items-center gap-3 mb-3">
-                <div class="flex flex-column gap-1">
-                    <div class="text-900 text-xl font-semibold">Categorias de Despesa</div>
-                    <div class="text-500 font-medium">{{ categories.length }} categorias · {{ totalSubCategories }} subcategorias</div>
+            <div class="tx-head">
+                <div>
+                    <h1 class="tx-title">Categorias de despesa</h1>
+                    <p class="tx-total-line">{{ categories.length }} categorias e {{ totalSubCategories }} subcategorias</p>
                 </div>
-                <span class="p-input-icon-left sm:ml-auto">
+                <span class="p-input-icon-left">
                     <i class="pi pi-search"></i>
                     <input pInputText type="text" [(ngModel)]="search" placeholder="Pesquisar categoria ou subcategoria" class="w-full sm:w-20rem" />
                 </span>

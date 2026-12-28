@@ -1,42 +1,35 @@
 <div class="grid">
   <div class="col-12">
-    <div class="card">
+    <div class="tx-list tx-form">
+	<div class="tx-head">
+		<h1 class="tx-title">Nova obra</h1>
+		<div class="tx-actions-bar">
+			<button (click)="back()" type="button" label="Voltar" pButton icon="pi pi-arrow-left" class="p-button-text p-button-secondary"></button>
+			<button (click)="newConstruction()" icon="pi pi-save" label="Guardar" pButton type="button"></button>
+		</div>
+	</div>
 
-      <div class="flex flex-column sm:flex-row align-items-center gap-4 mb-3">
-        <div class="text-900 text-xl font-semibold">Nova Obra</div>
-        <div class="flex gap-2 sm:ml-auto">
-          <button class="p-button-rounded p-button-outlined" (click)="back()" icon="pi pi-arrow-left" pButton
-            pTooltip="Voltar" tooltipPosition="bottom" type="button"></button>
-          <button class="p-button-rounded bg-red-500 border-red-500 hover:shadow-8" icon="pi pi-trash" pButton
-            pTooltip="Apagar" tooltipPosition="bottom" type="button"></button>
-          <button class="p-button-rounded" (click)="newConstruction()" icon="pi pi-save" label="Guardar" pButton
-            tooltipPosition="bottom" type="button"></button>
-        </div>
-      </div>
+	<div class="tx-form-body">
 
-      <div class="p-fluid p-formgrid grid">
-
+      <section class="tx-section">
+        <h2 class="tx-section-title">Dados da obra</h2>
+        <div class="p-fluid p-formgrid grid">
         <div class="field col-12 md:col-4">
           <label>Nome</label>
           <input type="text" pInputText [(ngModel)]="name" />
         </div>
 
-        <div class="field col-12">
-          <label>Localizações</label>
-          <app-locations-editor [(locations)]="locations"></app-locations-editor>
-        </div>
-
-        <div class="field col-12 md:col-4">
+        <div class="field col-12 md:col-5">
           <label>Cliente</label>
-          <div class="flex gap-2">
+          <div class="tx-client-row">
             <p-dropdown [(ngModel)]="selectedClient" [options]="clientNames" optionLabel="name" optionValue="id"
-              placeholder="Selecione um Cliente" styleClass="flex-1"
+              placeholder="Selecione um Cliente" styleClass="w-full" class="tx-client-select"
               [ngClass]="{ 'ng-dirty ng-invalid': !selectedClient }" />
             <button
               pButton
               type="button"
               icon="pi pi-plus"
-              class="p-button-outlined"
+              class="p-button-outlined tx-client-add"
               pTooltip="Criar novo cliente"
               tooltipPosition="bottom"
               (click)="openQuickAddClient()"
@@ -44,8 +37,19 @@
           </div>
         </div>
 
+        <div class="field col-12 md:col-3">
+          <label>Imagem</label>
+          <p-fileUpload #fileUpload mode="basic" chooseLabel="Escolher" chooseIcon="pi pi-upload" [auto]="false"
+            accept="image/*" (onSelect)="onImageSelect($event)" />
+        </div>
+        </div>
+      </section>
+
+      <section class="tx-section">
+        <h2 class="tx-section-title">Prazos</h2>
+        <div class="p-fluid p-formgrid grid">
         <div class="field col-12 md:col-4">
-          <label>Data de Ajudicação</label>
+          <label>Data de adjudicação</label>
           <p-calendar [(ngModel)]="adjudicationDate" [iconDisplay]="'input'" [showIcon]="true" inputId="icondisplay"
             dateFormat="dd/mm/yy" />
         </div>
@@ -60,16 +64,24 @@
           <label>Dias estimados</label>
           <p-inputNumber [(ngModel)]="estimatedDays" suffix=" dias" />
         </div>
-
-        <div class="field col-12 md:col-2">
-          <label>Imagem</label>
-          <p-fileUpload #fileUpload mode="basic" chooseLabel="Escolher" chooseIcon="pi pi-upload" [auto]="false"
-            accept="image/*" (onSelect)="onImageSelect($event)" />
         </div>
+      </section>
 
-      </div>
+      <section class="tx-section">
+        <h2 class="tx-section-title">Localizações</h2>
+        <div class="p-fluid p-formgrid grid">
+        <div class="field col-12">
+          <label class="tx-hidden-label">Localizações</label>
+          <app-locations-editor [(locations)]="locations"></app-locations-editor>
+        </div>
+        </div>
+      </section>
 
-
+      <section class="tx-section">
+        <div class="tx-section-head">
+          <h2 class="tx-section-title">Orçamento</h2>
+          <span class="tx-hint">Arraste para reordenar. Os totais dos itens com sub-itens somam automaticamente.</span>
+        </div>
       <form [formGroup]="dynamicForm" class="orcamento-form">
 
         <div class="orcamento">
@@ -290,12 +302,14 @@
           </div>
         </div>
       </form>
+      </section>
 
     </div>
+</div>
   </div>
 </div>
 
-<p-dialog
+<p-dialog styleClass="tx-dialog"
   header="Novo Cliente"
   [(visible)]="quickAddClientDialogVisible"
   [style]="{ width: '450px' }"
@@ -305,7 +319,7 @@
 >
   <ng-template pTemplate="content">
     <div class="field">
-      <label for="quickAddClientName" class="block font-bold mb-4">Nome</label>
+      <label for="quickAddClientName" class="tx-dlabel">Nome</label>
       <input
         type="text"
         pInputText
@@ -320,14 +334,14 @@
     </div>
 
     <div class="field">
-      <label for="quickAddClientNif" class="block font-bold mb-4">NIF</label>
+      <label for="quickAddClientNif" class="tx-dlabel">NIF</label>
       <p-inputNumber id="quickAddClientNif" [(ngModel)]="quickAddClientNif" [ngModelOptions]="{ standalone: true }" [useGrouping]="false"></p-inputNumber>
     </div>
   </ng-template>
 
   <ng-template pTemplate="footer">
-    <button pButton label="Cancelar" icon="pi pi-times" class="p-button-text" (click)="closeQuickAddClient()"></button>
-    <button pButton label="Guardar" icon="pi pi-check" class="p-button-text" (click)="saveQuickAddClient()"></button>
+    <button pButton label="Cancelar" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="closeQuickAddClient()"></button>
+    <button pButton label="Guardar" icon="pi pi-check" (click)="saveQuickAddClient()"></button>
   </ng-template>
 </p-dialog>
 
