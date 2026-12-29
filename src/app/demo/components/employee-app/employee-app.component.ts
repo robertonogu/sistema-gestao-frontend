@@ -168,7 +168,7 @@ export class EmployeeAppComponent implements OnInit {
       case 'TO_REVIEW':
         return { ...base, label: 'Rever', title: 'Recusado, precisa de correção', ...PALETTE.review };
       case 'MISSING':
-        return { ...base, label: 'Sem registo', title: 'Sem registo', ...PALETTE.missing };
+        return { ...base, label: 'Falta', title: 'Falta, dia sem registo', ...PALETTE.missing };
       case 'HOLIDAY':
         return { ...base, label: 'Feriado', title: 'Feriado', ...PALETTE.off };
       case 'WEEKEND':

@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { MessageService, PrimeNGConfig } from 'primeng/api';
+import { ConfirmationService, MessageService, PrimeNGConfig } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { CalendarModule } from 'primeng/calendar';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
 import { InputNumberModule } from 'primeng/inputnumber';
@@ -12,8 +13,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { TagModule } from 'primeng/tag';
 import { ToastModule } from 'primeng/toast';
-import { ArticleOption, MaterialNeededBy, MaterialRequest, MaterialStatus } from 'src/app/demo/api/employeeApp';
-import { Subject, Subscription, debounceTime, distinctUntilChanged, of, switchMap, tap } from 'rxjs';
+import { MaterialNeededBy, MaterialRequest, MaterialStatus } from 'src/app/demo/api/employeeApp';
 import { ConstructionNames } from 'src/app/demo/api/constructionNames';
 import { parseLocalDate } from 'src/app/demo/service/localDate.interceptor';
 import { EmployeeAppService } from 'src/app/demo/service/people/employeeApp.service';
@@ -23,7 +23,6 @@ interface DraftLine {
   name: string;
   unit: string | null;
   quantity: number;
-  handwritten: boolean;
 }
 
 const UNIT_LABELS: Record<string, string> = { KG: 'kg', OZ: 'oz', M2: 'm²', M3: 'm³', UN: 'un', LT: 'l', ML: 'ml', BALSEIRO: 'balseiro', VG: 'vg', CT: 'ct' };
@@ -31,12 +30,12 @@ const UNIT_LABELS: Record<string, string> = { KG: 'kg', OZ: 'oz', M2: 'm²', M3:
 @Component({
   selector: 'app-material-request',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ButtonModule, CalendarModule, DialogModule, DropdownModule,
+  imports: [CommonModule, FormsModule, RouterLink, ButtonModule, CalendarModule, ConfirmDialogModule, DialogModule, DropdownModule,
     InputNumberModule, InputTextModule, InputTextareaModule, TagModule, ToastModule],
-  providers: [MessageService],
+  providers: [MessageService, ConfirmationService],
   templateUrl: './material-request.component.html'
 })
-export class MaterialRequestComponent implements OnInit, OnDestroy {
+export class MaterialRequestComponent implements OnInit {
 
   readonly whenOptions: { label: string, value: MaterialNeededBy }[] = [
     { label: 'Hoje', value: 'TODAY' },
@@ -53,6 +52,8 @@ export class MaterialRequestComponent implements OnInit, OnDestroy {
   };
 
   formDialog = false;
+  editingId: number | null = null;
+  existingPhotoUrl: string | null = null;
   addingLine = false;
   constructions: ConstructionNames[] = [];
   requests: MaterialRequest[] = [];
@@ -70,17 +71,11 @@ export class MaterialRequestComponent implements OnInit, OnDestroy {
   sending = false;
 
   lineText = '';
-  selectedOption: ArticleOption | null = null;
   lineQuantity: number | null = 1;
   lineError: string | null = null;
-  suggestions: ArticleOption[] = [];
-  searching = false;
-
-  private searchTerms = new Subject<string>();
-  private searchSubscription = new Subscription();
 
   constructor(private employeeApp: EmployeeAppService, private submissionService: WorkLogSubmissionService,
-              private messageService: MessageService, private primengConfig: PrimeNGConfig) { }
+              private messageService: MessageService, private confirmationService: ConfirmationService, private primengConfig: PrimeNGConfig) { }
 
   ngOnInit(): void {
     this.primengConfig.setTranslation({
@@ -97,23 +92,7 @@ export class MaterialRequestComponent implements OnInit, OnDestroy {
       this.constructions = constructions;
       if (constructions.length === 1) this.constructionId = constructions[0].constructionId;
     });
-    this.searchSubscription = this.searchTerms.pipe(
-      debounceTime(250),
-      distinctUntilChanged(),
-      tap(() => this.searching = true),
-      switchMap(term => term ? this.employeeApp.searchArticles(term) : of([] as ArticleOption[]))
-    ).subscribe({
-      next: (options) => {
-        this.suggestions = options;
-        this.searching = false;
-      },
-      error: () => this.searching = false
-    });
     this.loadRequests();
-  }
-
-  ngOnDestroy(): void {
-    this.searchSubscription.unsubscribe();
   }
 
   loadRequests(): void {
@@ -128,53 +107,73 @@ export class MaterialRequestComponent implements OnInit, OnDestroy {
   }
 
   newRequest(): void {
+    this.editingId = null;
+    this.existingPhotoUrl = null;
+    this.constructionId = this.constructions.length === 1 ? this.constructions[0].constructionId : null;
+    this.neededBy = 'TOMORROW';
+    this.neededDate = null;
+    this.lines = [];
+    this.photo = null;
+    this.note = '';
     this.submitted = false;
     this.formError = null;
     this.addingLine = false;
     this.formDialog = true;
   }
 
+  editRequest(request: MaterialRequest): void {
+    this.newRequest();
+    this.editingId = request.materialRequestId;
+    this.existingPhotoUrl = request.photoUrl;
+    this.constructionId = request.constructionId;
+    this.neededBy = request.neededBy;
+    this.neededDate = request.neededBy === 'DATE' ? (parseLocalDate(request.neededDate) ?? null) : null;
+    this.lines = request.lines.map(line => ({ name: line.name, unit: line.unit, quantity: line.quantity }));
+    this.note = request.note ?? '';
+  }
+
+  deleteRequest(request: MaterialRequest): void {
+    this.confirmationService.confirm({
+      header: 'Eliminar pedido',
+      message: `Eliminar o pedido de material para ${request.constructionName}?`,
+      acceptLabel: 'Eliminar',
+      rejectLabel: 'Voltar',
+      acceptButtonStyleClass: 'p-button-danger',
+      accept: () => {
+        this.employeeApp.cancelMaterialRequest(request.materialRequestId).subscribe({
+          next: () => {
+            this.messageService.add({ severity: 'success', summary: 'Pedido eliminado' });
+            this.loadRequests();
+          },
+          error: (err) => this.messageService.add({ severity: 'error', summary: 'Erro', detail: err?.error?.message ?? 'Não foi possível eliminar o pedido.' })
+        });
+      }
+    });
+  }
+
   unitLabel(unit: string | null): string {
     return unit ? UNIT_LABELS[unit] ?? unit.toLowerCase() : '';
   }
 
-  onLineTextChange(text: string): void {
-    this.lineText = text;
-    this.selectedOption = null;
-    const term = text.trim();
-    if (!term) this.suggestions = [];
-    this.searchTerms.next(term);
-  }
-
-  pickSuggestion(option: ArticleOption): void {
-    this.lineText = option.name;
-    this.selectedOption = option;
-    this.suggestions = [];
-  }
-
   openLine(): void {
     this.lineText = '';
-    this.selectedOption = null;
     this.lineQuantity = 1;
     this.lineError = null;
-    this.suggestions = [];
     this.addingLine = true;
   }
 
   addLine(): void {
-    const chosen = this.selectedOption;
     const name = this.lineText.trim();
     if (!name || !this.lineQuantity || this.lineQuantity <= 0) {
       this.lineError = 'Indique o material e a quantidade.';
       return;
     }
-    this.lines = [...this.lines, { name, unit: chosen?.unit ?? null, quantity: this.lineQuantity, handwritten: !chosen }];
+    this.lines = [...this.lines, { name, unit: null, quantity: this.lineQuantity }];
     this.addingLine = false;
   }
 
   cancelLine(): void {
     this.addingLine = false;
-    this.suggestions = [];
   }
 
   removeLine(index: number): void {
@@ -201,16 +200,24 @@ export class MaterialRequestComponent implements OnInit, OnDestroy {
       return;
     }
     this.sending = true;
-    this.employeeApp.createMaterialRequest({
+    const input = {
       constructionId: this.constructionId,
       neededBy: this.neededBy,
       neededDate: this.neededBy === 'DATE' ? this.neededDate : null,
       note: this.note.trim() || null,
       lines: this.lines.map(line => ({ name: line.name, quantity: line.quantity }))
-    }, this.photo).subscribe({
+    };
+    const editing = this.editingId !== null;
+    const call = editing
+      ? this.employeeApp.updateMaterialRequest(this.editingId!, input, this.photo)
+      : this.employeeApp.createMaterialRequest(input, this.photo);
+    call.subscribe({
       next: () => {
         this.sending = false;
-        this.messageService.add({ severity: 'success', summary: 'Pedido enviado', detail: 'O responsável vai ser avisado.' });
+        this.messageService.add(editing
+          ? { severity: 'success', summary: 'Pedido atualizado' }
+          : { severity: 'success', summary: 'Pedido enviado', detail: 'O responsável vai ser avisado.' });
+        this.editingId = null;
         this.lines = [];
         this.note = '';
         this.photo = null;
@@ -221,17 +228,25 @@ export class MaterialRequestComponent implements OnInit, OnDestroy {
       error: (err) => {
         this.sending = false;
         this.formError = err?.status === 0
-          ? 'Sem ligação. O pedido não foi enviado: tente de novo quando tiver rede.'
-          : err?.error?.message ?? 'Não foi possível enviar o pedido.';
+          ? 'Sem ligação. O pedido não foi guardado: tente de novo quando tiver rede.'
+          : err?.error?.message ?? 'Não foi possível guardar o pedido.';
       }
     });
   }
 
+  private openIds = new Set<number>();
+
+  isOpen(id: number): boolean {
+    return this.openIds.has(id);
+  }
+
+  toggle(id: number): void {
+    if (!this.openIds.delete(id)) this.openIds.add(id);
+  }
+
   summary(request: MaterialRequest): string {
-    const first = request.lines[0];
-    if (!first) return '';
-    const base = `${first.name}, ${first.quantity} ${this.unitLabel(first.unit)}`.trim();
-    return request.lines.length > 1 ? `${base} e mais ${request.lines.length - 1}` : base;
+    const count = request.lines.length;
+    return `${count} ${count === 1 ? 'material' : 'materiais'}`;
   }
 
   info(request: MaterialRequest): string {
@@ -244,6 +259,6 @@ export class MaterialRequestComponent implements OnInit, OnDestroy {
     if (request.status === 'REJECTED') return `Recusado: ${request.rejectionReason ?? ''}`;
     const date = parseLocalDate(request.neededDate)!;
     const day = `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}`;
-    return `${request.constructionName}, para ${day}`;
+    return `Para ${day}`;
   }
 }

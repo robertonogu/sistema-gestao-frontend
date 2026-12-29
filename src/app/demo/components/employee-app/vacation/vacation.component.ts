@@ -1,3 +1,4 @@
+import { Observable } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -61,6 +62,7 @@ export class VacationComponent implements OnInit {
   vacation: MyVacation | null = null;
   rows: RequestRow[] = [];
   today = new Date();
+  maxDate = new Date(new Date().getFullYear() + 1, 11, 31);
 
   vacationDialog = false;
   editingRequestId: number | null = null;
@@ -118,7 +120,8 @@ export class VacationComponent implements OnInit {
 
   formatDate(value: string): string {
     const date = parseLocalDate(value)!;
-    return `${date.getDate()} de ${MONTHS[date.getMonth()]}`;
+    const year = date.getFullYear() !== new Date().getFullYear() ? ` de ${date.getFullYear()}` : '';
+    return `${date.getDate()} de ${MONTHS[date.getMonth()]}${year}`;
   }
 
   openVacation(row?: RequestRow): void {
@@ -169,7 +172,7 @@ export class VacationComponent implements OnInit {
     if (!start || !end || !this.preview) return;
     this.sending = true;
     const editing = this.editingRequestId !== null;
-    const request = editing
+    const request: Observable<unknown> = editing
       ? this.employeeApp.updateVacationRequest(this.editingRequestId!, start, end)
       : this.employeeApp.createVacationRequest(start, end);
     request.subscribe({

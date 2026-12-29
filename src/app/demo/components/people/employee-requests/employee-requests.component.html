@@ -143,15 +143,21 @@
                                     </div>
                                 </div>
                                 <div class="surface-ground border-round-lg px-3 py-2">
-                                    <div *ngFor="let line of day.lines; let last = last" class="flex justify-content-between gap-3 py-2 text-sm"
-                                         [ngClass]="{ 'border-bottom-1 surface-border': !last }">
-                                        <span>
-                                            <span class="font-semibold text-900">{{ line.constructionName }}</span>
-                                            <span class="text-600">, {{ line.budgetItemName }}</span>
-                                            <div *ngIf="line.description" class="text-600 font-italic text-xs mt-1">{{ line.description }}</div>
-                                        </span>
-                                        <span class="font-semibold white-space-nowrap">{{ formatMinutes(line.minutes) }}</span>
-                                    </div>
+                                    <ng-container *ngFor="let line of day.lines; let i = index">
+                                        <div *ngIf="isOpen('day', day.workDayId) || i < previewLines" class="flex justify-content-between gap-3 py-2 text-sm"
+                                             [ngClass]="{ 'border-top-1 surface-border': i > 0 }">
+                                            <span>
+                                                <span class="font-semibold text-900">{{ line.constructionName }}</span>
+                                                <span class="text-600">, {{ line.budgetItemName }}</span>
+                                                <div *ngIf="line.description" class="text-600 font-italic text-xs mt-1">{{ line.description }}</div>
+                                            </span>
+                                            <span class="font-semibold white-space-nowrap">{{ formatMinutes(line.minutes) }}</span>
+                                        </div>
+                                    </ng-container>
+                                    <button *ngIf="day.lines.length > previewLines" pButton type="button" class="p-button-text p-button-sm w-full justify-content-center mt-1"
+                                            [icon]="isOpen('day', day.workDayId) ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+                                            [label]="isOpen('day', day.workDayId) ? 'Mostrar menos' : 'Ver todas (' + day.lines.length + ')'"
+                                            (click)="toggle('day', day.workDayId)"></button>
                                 </div>
                                 <div *ngIf="day.note" class="text-600 text-sm mt-2"><i class="pi pi-comment mr-1"></i>{{ day.note }}</div>
                                 <div class="flex gap-2 mt-auto pt-3">
@@ -256,22 +262,39 @@
                     <div class="grid">
                         <div *ngFor="let request of materials" class="col-12 xl:col-6">
                             <div class="surface-card border-1 surface-border border-round-xl p-3 h-full flex flex-column" style="border-left: 4px solid var(--blue-400);">
-                                <div class="flex align-items-center gap-3 mb-3">
+                                <div class="flex align-items-start gap-3 mb-3">
                                     <span class="flex align-items-center justify-content-center border-circle bg-blue-400 text-white font-semibold flex-shrink-0" style="width: 2.5rem; height: 2.5rem;">{{ initials(request.employeeName) }}</span>
                                     <div class="flex-grow-1">
                                         <div class="font-semibold text-900">{{ request.employeeName }}</div>
-                                        <div class="text-600 text-sm">{{ request.constructionName }}</div>
-                                    </div>
-                                    <div class="text-right">
-                                        <p-tag [value]="request.status === 'ORDERED' ? 'Encomendado' : 'Pendente'" [severity]="request.status === 'ORDERED' ? 'info' : 'warning'"></p-tag>
-                                        <div class="text-600 text-xs mt-1">Para {{ date(request.neededDate) }}</div>
+                                        <div class="text-600 text-xs" [title]="request.createdAt | date: 'dd/MM/yyyy HH:mm'">
+                                            Pedido {{ ago(request.createdAt) }}, a {{ request.createdAt | date: 'dd/MM/yyyy' }} às {{ request.createdAt | date: 'HH:mm' }}
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="surface-ground border-round-lg px-3 py-2">
-                                    <div *ngFor="let line of request.lines; let last = last" class="flex justify-content-between gap-3 py-2 text-sm"
-                                         [ngClass]="{ 'border-bottom-1 surface-border': !last }">
-                                        <span>{{ line.name }}<span *ngIf="line.handwritten" class="ml-2 text-orange-600 text-xs">Escrito à mão</span></span>
-                                        <span class="font-semibold white-space-nowrap">{{ line.quantity }} {{ unit(line.unit) }}</span>
+
+                                <div class="flex align-items-center justify-content-between gap-2 mb-2">
+                                    <div class="font-semibold text-900">{{ request.constructionName }}</div>
+                                    <p-tag [value]="request.status === 'ORDERED' ? 'Encomendado' : 'Pendente'" [severity]="request.status === 'ORDERED' ? 'info' : 'warning'"></p-tag>
+                                </div>
+                                <div class="text-700 text-sm mb-3">Para {{ date(request.neededDate) }}</div>
+
+                                <div class="border-1 surface-border border-round-lg overflow-hidden">
+                                    <div class="flex align-items-center gap-2 px-3 py-2 bg-blue-50 text-blue-900 font-semibold">
+                                        <i class="pi pi-box"></i>
+                                        <span>{{ request.lines.length }} {{ request.lines.length === 1 ? 'material pedido' : 'materiais pedidos' }}</span>
+                                    </div>
+                                    <div class="surface-ground px-3 py-1">
+                                    <ng-container *ngFor="let line of request.lines; let i = index">
+                                        <div *ngIf="isOpen('material', request.materialRequestId) || i < previewLines" class="flex justify-content-between gap-3 py-2 text-sm"
+                                             [ngClass]="{ 'border-top-1 surface-border': i > 0 }">
+                                            <span>{{ line.name }}<span *ngIf="line.handwritten" class="ml-2 text-orange-600 text-xs">Escrito à mão</span></span>
+                                            <span class="font-semibold white-space-nowrap">{{ line.quantity }} {{ unit(line.unit) }}</span>
+                                        </div>
+                                    </ng-container>
+                                    <button *ngIf="request.lines.length > previewLines" pButton type="button" class="p-button-text p-button-sm w-full justify-content-center mt-1"
+                                            [icon]="isOpen('material', request.materialRequestId) ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+                                            [label]="isOpen('material', request.materialRequestId) ? 'Mostrar menos' : 'Ver todos (' + request.lines.length + ')'"
+                                            (click)="toggle('material', request.materialRequestId)"></button>
                                     </div>
                                 </div>
                                 <div *ngIf="request.note" class="text-600 text-sm mt-2"><i class="pi pi-comment mr-1"></i>{{ request.note }}</div>

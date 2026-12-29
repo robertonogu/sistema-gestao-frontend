@@ -46,7 +46,7 @@ const UNIT_LABELS: Record<string, string> = { KG: 'kg', OZ: 'oz', M2: 'm²', M3:
   providers: [MessageService],
   templateUrl: './employee-requests.component.html',
   styles: [`
-    :host ::ng-deep .p-selectbutton.mode-toggle { gap: 0.75rem; }
+    :host ::ng-deep .p-selectbutton.mode-toggle { display: inline-flex; gap: 0.75rem; }
     :host ::ng-deep .p-selectbutton.mode-toggle .p-button { border-radius: 6px !important; border-right: 1px solid var(--surface-border) !important; }
     :host ::ng-deep .p-selectbutton.mode-toggle .p-button.p-highlight { border-color: var(--primary-color) !important; }
   `]
@@ -155,6 +155,18 @@ export class EmployeeRequestsComponent implements OnInit {
   }
 
   formatMinutes = formatMinutes;
+
+  readonly previewLines = 3;
+  private openCards = new Set<string>();
+
+  isOpen(kind: string, id: number): boolean {
+    return this.openCards.has(`${kind}-${id}`);
+  }
+
+  toggle(kind: string, id: number): void {
+    const key = `${kind}-${id}`;
+    if (!this.openCards.delete(key)) this.openCards.add(key);
+  }
 
   setMode(mode: 'open' | 'history'): void {
     this.mode = mode;

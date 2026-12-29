@@ -6,7 +6,6 @@ import { ConfirmationService, MessageService, TreeNode } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
-import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { TagModule } from 'primeng/tag';
@@ -15,7 +14,7 @@ import { TreeSelectModule } from 'primeng/treeselect';
 import { BudgetItem } from 'src/app/demo/api/budgetItem';
 import { ConstructionNames } from 'src/app/demo/api/constructionNames';
 import { WorkDay, WorkDayLine } from 'src/app/demo/api/employeeApp';
-import { formatMinutes } from 'src/app/demo/service/hours';
+import { formatMinutes, formatMinutesLong } from 'src/app/demo/service/hours';
 import { formatLocalDate, parseLocalDate } from 'src/app/demo/service/localDate.interceptor';
 import { EmployeeAppService } from 'src/app/demo/service/people/employeeApp.service';
 import { WorkLogSubmissionService } from 'src/app/demo/service/people/workLogSubmission.service';
@@ -25,7 +24,7 @@ const WEEKDAYS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 @Component({
   selector: 'app-register-day',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ButtonModule, DialogModule, DropdownModule, InputNumberModule, InputTextModule,
+  imports: [CommonModule, FormsModule, RouterLink, ButtonModule, DialogModule, DropdownModule, InputTextModule,
     InputTextareaModule, TagModule, ToastModule, TreeSelectModule],
   providers: [MessageService, ConfirmationService],
   templateUrl: './register-day.component.html'
@@ -65,8 +64,7 @@ export class RegisterDayComponent implements OnInit {
   lineSubmitted = false;
   lineError: string | null = null;
   lineConstructionId: number | null = null;
-  lineHours: number | null = 0;
-  lineMinutes: number | null = 0;
+  lineMin = 0;
   lineDescription = '';
   budgetTree: TreeNode[] = [];
   budgetNode: TreeNode | null = null;
@@ -94,6 +92,7 @@ export class RegisterDayComponent implements OnInit {
   }
 
   formatMinutes = formatMinutes;
+  formatMinutesLong = formatMinutesLong;
 
   get total(): number {
     const start = toMinutes(this.startTime);
@@ -110,18 +109,12 @@ export class RegisterDayComponent implements OnInit {
     return this.total - this.distributed;
   }
 
-  get mismatch(): boolean {
-    return this.lines.length > 0 && this.remaining !== 0;
-  }
-
   get canSend(): boolean {
     return this.editable && this.total > 0 && this.lines.length > 0 && this.remaining === 0 && !this.saving;
   }
 
-  get mismatchText(): string {
-    const difference = Math.abs(this.remaining);
-    const tail = this.remaining > 0 ? `Faltam ${formatMinutes(difference)} para poder enviar.` : `Passou ${formatMinutes(difference)}.`;
-    return `Trabalhou ${formatMinutes(this.total)}, mas só distribuiu ${formatMinutes(this.distributed)}. ${tail}`;
+  adjustLine(delta: number): void {
+    this.lineMin = Math.min(Math.max(this.lineMin + delta, 0), 24 * 60);
   }
 
   get lineRemaining(): number {
@@ -156,16 +149,14 @@ export class RegisterDayComponent implements OnInit {
     this.budgetNode = null;
     if (index === null) {
       const rest = Math.max(this.lineRemaining, 0);
-      this.lineHours = Math.floor(rest / 60);
-      this.lineMinutes = rest % 60;
+      this.lineMin = rest;
       this.lineDescription = '';
       this.lineConstructionId = this.lines.length ? this.lines[this.lines.length - 1].constructionId
         : this.constructions.length === 1 ? this.constructions[0].constructionId : null;
       if (this.lineConstructionId) this.loadBudgetTree(this.lineConstructionId);
     } else {
       const line = this.lines[index];
-      this.lineHours = Math.floor(line.minutes / 60);
-      this.lineMinutes = line.minutes % 60;
+      this.lineMin = line.minutes;
       this.lineDescription = line.description ?? '';
       this.lineConstructionId = line.constructionId;
       this.loadBudgetTree(line.constructionId, line.budgetItemId);
@@ -182,7 +173,7 @@ export class RegisterDayComponent implements OnInit {
   saveLine(): void {
     this.lineSubmitted = true;
     this.lineError = null;
-    const minutes = (this.lineHours ?? 0) * 60 + (this.lineMinutes ?? 0);
+    const minutes = this.lineMin;
     if (!this.lineConstructionId || !this.budgetNode || minutes <= 0) {
       this.lineError = 'Escolha a obra, o item e o tempo.';
       return;

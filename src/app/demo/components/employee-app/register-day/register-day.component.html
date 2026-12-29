@@ -74,7 +74,7 @@
                      [style.background]="remaining === 0 && lines.length ? '#F0FDF4' : '#FEF2F2'">
                     <span class="text-sm" [style.color]="remaining === 0 && lines.length ? '#166534' : '#991B1B'">Distribuído</span>
                     <span class="font-bold" [style.color]="remaining === 0 && lines.length ? '#166534' : '#991B1B'">
-                        {{ formatMinutes(distributed) }} de {{ formatMinutes(total) }}<ng-container *ngIf="remaining > 0">, faltam {{ remaining }} min</ng-container>
+                        {{ formatMinutesLong(distributed) }} de {{ formatMinutesLong(total) }}<ng-container *ngIf="remaining > 0">, faltam {{ formatMinutesLong(remaining) }}</ng-container><ng-container *ngIf="remaining < 0">, passou {{ formatMinutesLong(-remaining) }}</ng-container>
                     </span>
                 </div>
             </div>
@@ -86,15 +86,6 @@
                 <div class="text-right text-500 text-xs">{{ note.length }}/120</div>
             </div>
 
-            <div *ngIf="mismatch" role="alert" class="flex gap-2 align-items-start border-round-xl p-3 mb-3"
-                 style="background: #FEF2F2; border: 1.5px solid #FCA5A5">
-                <i class="pi pi-exclamation-triangle text-xl" style="color: #B91C1C"></i>
-                <div>
-                    <div class="font-semibold" style="color: #991B1B">As horas não batem certo</div>
-                    <div class="text-sm" style="color: #991B1B">{{ mismatchText }}</div>
-                </div>
-            </div>
-
             <div *ngIf="formError" class="text-red-600 text-sm mb-3"><i class="pi pi-exclamation-triangle mr-1"></i>{{ formError }}</div>
 
             <button *ngIf="editable" pButton type="button" icon="pi pi-send" [label]="workDayId ? 'Guardar e enviar de novo' : 'Enviar registo'"
@@ -104,7 +95,7 @@
 </div>
 
 <p-dialog header="Adicionar trabalho" [(visible)]="lineDialog" [modal]="true" [draggable]="false" [resizable]="false"
-          position="top" [style]="{ width: '32rem', maxWidth: '100vw' }">
+          position="bottom" styleClass="dialog-no-divider" [style]="{ width: '32rem', maxWidth: '100vw' }">
     <div class="p-fluid">
         <div class="field">
             <label class="font-semibold">Obra</label>
@@ -114,11 +105,17 @@
         </div>
         <div class="field">
             <label class="font-semibold">Tempo</label>
-            <div class="flex gap-2">
-                <p-inputNumber [(ngModel)]="lineHours" [min]="0" [max]="24" [showButtons]="true" buttonLayout="horizontal"
-                               incrementButtonIcon="pi pi-plus" decrementButtonIcon="pi pi-minus" suffix=" h" class="flex-1"></p-inputNumber>
-                <p-inputNumber [(ngModel)]="lineMinutes" [min]="0" [max]="59" [step]="5" [showButtons]="true" buttonLayout="horizontal"
-                               incrementButtonIcon="pi pi-plus" decrementButtonIcon="pi pi-minus" suffix=" min" class="flex-1"></p-inputNumber>
+            <div class="flex align-items-center justify-content-between gap-2 mb-2">
+                <p-button icon="pi pi-minus" [rounded]="true" [outlined]="true" severity="secondary" (onClick)="adjustLine(-15)" ariaLabel="Menos 15 minutos"></p-button>
+                <div class="text-3xl font-bold text-center flex-1" aria-live="polite">{{ formatMinutesLong(lineMin) }}</div>
+                <p-button icon="pi pi-plus" [rounded]="true" [outlined]="true" severity="secondary" (onClick)="adjustLine(15)" ariaLabel="Mais 15 minutos"></p-button>
+            </div>
+            <div class="flex flex-wrap gap-2 mb-2">
+                <p-button label="30m" size="small" [outlined]="true" severity="secondary" (onClick)="lineMin = 30"></p-button>
+                <p-button label="1h" size="small" [outlined]="true" severity="secondary" (onClick)="lineMin = 60"></p-button>
+                <p-button label="2h" size="small" [outlined]="true" severity="secondary" (onClick)="lineMin = 120"></p-button>
+                <p-button label="4h" size="small" [outlined]="true" severity="secondary" (onClick)="lineMin = 240"></p-button>
+                <p-button *ngIf="lineRemaining > 0" label="O que falta" size="small" [outlined]="true" (onClick)="lineMin = lineRemaining"></p-button>
             </div>
             <small class="text-600">Ainda tem {{ formatMinutes(lineRemaining > 0 ? lineRemaining : 0) }} do dia por distribuir.</small>
         </div>

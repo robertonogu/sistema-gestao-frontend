@@ -36,7 +36,7 @@
                 <div class="flex justify-content-between align-items-baseline mb-2">
                     <span class="font-semibold text-900">Últimos 7 dias</span>
                     <span *ngIf="home.missingDays" class="text-sm font-medium" style="color: #B91C1C">
-                        {{ home.missingDays }} {{ home.missingDays === 1 ? 'dia' : 'dias' }} sem registo
+                        {{ home.missingDays }} {{ home.missingDays === 1 ? 'falta' : 'faltas' }}
                     </span>
                 </div>
                 <div class="grid-nogutter" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px">

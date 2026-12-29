@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import {
-    AbsenceKind, AbsenceReport, ArticleOption, MaterialRequest, MaterialRequestInput, MyHome, MyVacation, VacationPreview,
+    AbsenceKind, AbsenceReport, MaterialRequest, MaterialRequestInput, MyHome, MyVacation, VacationPreview,
     VacationRequest, WorkDay, WorkDayInput
 } from '../../api/employeeApp';
 import { toLocalDates } from '../localDate.interceptor';
@@ -52,8 +52,8 @@ export class EmployeeAppService {
         return this.http.delete(`${this.meUrl}/vacationRequests/${requestId}`);
     }
 
-    createVacationRequest(initialDate: Date, finalDate: Date): Observable<VacationRequest> {
-        return this.http.post<VacationRequest>(`${this.meUrl}/vacationRequests`, { initialDate, finalDate }, environment.httpOptions);
+    createVacationRequest(initialDate: Date, finalDate: Date): Observable<VacationRequest[]> {
+        return this.http.post<VacationRequest[]>(`${this.meUrl}/vacationRequests`, { initialDate, finalDate }, environment.httpOptions);
     }
 
     getAbsenceReports(): Observable<AbsenceReport[]> {
@@ -67,10 +67,6 @@ export class EmployeeAppService {
         return this.http.post<AbsenceReport>(`${this.meUrl}/absenceReports`, formData);
     }
 
-    searchArticles(query: string): Observable<ArticleOption[]> {
-        return this.http.get<ArticleOption[]>(`${this.meUrl}/materialArticles`, { params: { query } });
-    }
-
     getMaterialRequests(): Observable<MaterialRequest[]> {
         return this.http.get<MaterialRequest[]>(`${this.meUrl}/materialRequests`);
     }
@@ -80,5 +76,16 @@ export class EmployeeAppService {
         formData.append('request', new Blob([JSON.stringify(toLocalDates(input))], { type: 'application/json' }));
         if (photo) formData.append('photo', photo);
         return this.http.post<MaterialRequest>(`${this.meUrl}/materialRequests`, formData);
+    }
+
+    updateMaterialRequest(requestId: number, input: MaterialRequestInput, photo: File | null): Observable<MaterialRequest> {
+        const formData = new FormData();
+        formData.append('request', new Blob([JSON.stringify(toLocalDates(input))], { type: 'application/json' }));
+        if (photo) formData.append('photo', photo);
+        return this.http.put<MaterialRequest>(`${this.meUrl}/materialRequests/${requestId}`, formData);
+    }
+
+    cancelMaterialRequest(requestId: number): Observable<void> {
+        return this.http.delete<void>(`${this.meUrl}/materialRequests/${requestId}`);
     }
 }

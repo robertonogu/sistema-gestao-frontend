@@ -48,10 +48,10 @@
 
             <div class="grid mb-2">
                 <div class="col-6">
-                    <button pButton type="button" label="Pedir férias" class="p-button-lg w-full justify-content-center" (click)="openVacation()"></button>
+                    <button pButton type="button" label="Pedir férias" class="w-full justify-content-center white-space-nowrap px-2" (click)="openVacation()"></button>
                 </div>
                 <div class="col-6">
-                    <button pButton type="button" label="Comunicar falta" class="p-button-lg p-button-outlined w-full justify-content-center" (click)="openAbsence()"></button>
+                    <button pButton type="button" label="Comunicar falta" class="p-button-outlined w-full justify-content-center white-space-nowrap px-2" (click)="openAbsence()"></button>
                 </div>
             </div>
 
@@ -79,7 +79,7 @@
     <div class="p-fluid">
         <div class="field">
             <label class="font-semibold">Datas</label>
-            <p-calendar [(ngModel)]="vacationRange" selectionMode="range" dateFormat="dd/mm/yy" [minDate]="today" [touchUI]="true" appendTo="body"
+            <p-calendar [(ngModel)]="vacationRange" selectionMode="range" dateFormat="dd/mm/yy" [minDate]="today" [maxDate]="maxDate" [touchUI]="true" appendTo="body"
                         [readonlyInput]="true" [showIcon]="true" [iconDisplay]="'input'" placeholder="Escolha o primeiro e o último dia"
                         (onSelect)="onVacationRangeChange()" (onClearClick)="onVacationRangeChange()"></p-calendar>
         </div>

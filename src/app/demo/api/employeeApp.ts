@@ -128,11 +128,6 @@ export type MaterialStatus = 'PENDING' | 'ORDERED' | 'DELIVERED' | 'REJECTED';
 export type MaterialNeededBy = 'TODAY' | 'TOMORROW' | 'THIS_WEEK' | 'DATE';
 export type DeliveryPlace = 'CONSTRUCTION' | 'WAREHOUSE';
 
-export interface ArticleOption {
-    name: string;
-    unit: string | null;
-}
-
 export interface MaterialLine {
     name: string;
     unit: string | null;

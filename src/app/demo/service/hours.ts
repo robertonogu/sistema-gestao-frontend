@@ -24,3 +24,10 @@ export function formatMinutes(total: number): string {
     const minutes = total % 60;
     return `${hours}h${String(minutes).padStart(2, '0')}`;
 }
+
+export function formatMinutesLong(total: number): string {
+    const hours = Math.floor(total / 60);
+    const minutes = total % 60;
+    if (hours === 0) return `${minutes}m`;
+    return minutes === 0 ? `${hours}h` : `${hours}h ${minutes}m`;
+}
