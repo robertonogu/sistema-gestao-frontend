@@ -21,6 +21,7 @@ export class CreateVehicleComponent {
   registration!: string;
   registrationDate!: Date;
   inspectionDate!: Date;
+  roadTaxDate!: Date;
   insuranceDate!: Date;
   selectedInsurancePeriodicity!: InsurancePeriodicity;
   valueKilometer!: number;
@@ -44,6 +45,7 @@ export class CreateVehicleComponent {
         this.registration = vehicle.registration;
         this.registrationDate = this.toDate(vehicle.registrationDate);
         this.inspectionDate = this.toDate(vehicle.inspectionDate);
+        this.roadTaxDate = this.toDate(vehicle.roadTaxDate);
         this.insuranceDate = this.toDate(vehicle.insuranceDate);
         this.selectedInsurancePeriodicity = vehicle.insurancePeriodicity;
         this.valueKilometer = vehicle.valueKilometer;
@@ -65,7 +67,7 @@ export class CreateVehicleComponent {
       return;
     }
 
-    this.vehicle = { vehicleType: this.selectedVehicleType, registration: this.registration, registrationDate: this.registrationDate, inspectionDate: this.inspectionDate, insuranceDate: this.insuranceDate, insurancePeriodicity: this.selectedInsurancePeriodicity, valueKilometer: this.valueKilometer } as VehicleCreation;
+    this.vehicle = { vehicleType: this.selectedVehicleType, registration: this.registration, registrationDate: this.registrationDate, inspectionDate: this.inspectionDate, roadTaxDate: this.roadTaxDate, insuranceDate: this.insuranceDate, insurancePeriodicity: this.selectedInsurancePeriodicity, valueKilometer: this.valueKilometer } as VehicleCreation;
 
     if (this.editingVehicleId) {
       this.vehicleService.updateVehicle(this.editingVehicleId, this.vehicle).subscribe({
@@ -93,6 +95,7 @@ export class CreateVehicleComponent {
     this.registration = undefined as any;
     this.registrationDate = undefined as any;
     this.inspectionDate = undefined as any;
+    this.roadTaxDate = undefined as any;
     this.insuranceDate = undefined as any;
     this.selectedInsurancePeriodicity = undefined as any;
     this.valueKilometer = undefined as any;
