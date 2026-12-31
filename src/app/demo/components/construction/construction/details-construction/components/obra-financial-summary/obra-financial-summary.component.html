@@ -1,0 +1,46 @@
+<section class="kpi-grid">
+  <div *ngFor="let k of kpis" class="card mb-0 kpi-card" [style.--kpi-accent]="k.accent" [style.border-top]="'3px solid ' + k.accent">
+    <a *ngIf="k.label === 'Orçamento'"
+       class="obra-edit-lupa"
+       [routerLink]="['/constructions/edit-construction', constructionId]"
+       pTooltip="Editar obra"
+       tooltipPosition="left">
+      <i class="pi pi-search"></i>
+    </a>
+    <div class="kpi-top">
+      <span class="kpi-icon"><i [class]="k.icon"></i></span>
+      <span class="kpi-label">{{ k.label }}</span>
+    </div>
+    <div class="kpi-value">{{ k.value }}</div>
+    <div class="kpi-sub">{{ k.sub }}</div>
+  </div>
+</section>
+
+<p-card styleClass="exec-card">
+  <div class="exec-head">
+    <strong>Execução financeira</strong>
+    <span class="muted">
+      Orçamentado: <strong class="mono">{{ fmtEUR(details.initialBudget) }}</strong>
+    </span>
+  </div>
+
+  <div class="seg-bar">
+    <div *ngFor="let s of execSegments"
+         class="seg"
+         [style.width.%]="s.pct"
+         [style.background]="s.color"
+         [pTooltip]="s.label + ': ' + fmtEUR(s.value)"></div>
+  </div>
+
+  <div class="seg-legend">
+    <span *ngFor="let s of execSegments" class="legend-item">
+      <span class="dot" [style.background]="s.color"></span>
+      {{ s.label }} <strong class="mono">{{ fmtEUR(s.value) }}</strong>
+    </span>
+  </div>
+
+  <div *ngIf="execOver > 0" class="exec-note">
+    <i class="pi pi-info-circle"></i>
+    Faturado acima do orçamentado em <strong class="mono">{{ fmtEUR(execOver) }}</strong>
+  </div>
+</p-card>

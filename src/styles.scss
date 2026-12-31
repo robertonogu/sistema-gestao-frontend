@@ -18,6 +18,9 @@ $gutter: 1rem; //for primeflex grid system
 @import "assets/demo/styles/badges.scss";
 @import "assets/demo/styles/code.scss";
 
+/* Dashboard pages */
+@import "assets/styles/dashboard-page.scss";
+
 /* Google Places Autocomplete dropdown must render above PrimeNG dialogs */
 .pac-container {
   z-index: 10000 !important;

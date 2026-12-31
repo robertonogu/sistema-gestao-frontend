@@ -1,0 +1,63 @@
+<header class="obra-header">
+  <div class="obra-photo">
+    <img *ngIf="details.imageUrl; else fotoPlaceholder"
+         [src]="details.imageUrl"
+         [alt]="details.name" />
+    <ng-template #fotoPlaceholder>
+      <div class="obra-photo-placeholder">
+        <i class="pi pi-building"></i>
+      </div>
+    </ng-template>
+  </div>
+
+  <div class="obra-card">
+    <div class="obra-main">
+      <div class="obra-id">
+        <p-tag value="Em curso" severity="warning"></p-tag>
+        <span class="obra-code">Obra {{ details.constructionNumber }}</span>
+      </div>
+
+      <h1 class="obra-name">{{ details.name }}</h1>
+
+      <ul class="obra-facts">
+        <li *ngIf="details.client"><i class="pi pi-user"></i>{{ details.client }}</li>
+        <li *ngIf="details.address"><i class="pi pi-map-marker"></i>{{ details.address }}</li>
+      </ul>
+
+      <div class="obra-progress">
+        <div class="progress-head">
+          <span>Prazo: {{ details.daysElapsed }} de {{ details.totalDays }} dias</span>
+          <span class="mono" [class.danger]="timeOverrun > 0">{{ details.timeProgress | number:'1.0-0' }}%</span>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" [class.overrun]="timeOverrun > 0" [style.width.%]="progressFill"></div>
+        </div>
+
+        <div *ngIf="timeOverrun > 0" class="progress-alert">
+          <i class="pi pi-exclamation-triangle"></i>
+          Prazo excedido em {{ timeOverrun }} dias
+        </div>
+      </div>
+    </div>
+
+    <div class="obra-meta">
+      <div class="meta-row key">
+        <span class="meta-label">Margem atual</span>
+        <span class="meta-value mono" [ngClass]="details.margin < 0 ? 'danger' : 'success'">{{ details.margin | number:'1.0-0' }}%</span>
+      </div>
+      <div class="meta-row key">
+        <span class="meta-label">Lucro</span>
+        <span class="meta-value mono">{{ fmtEUR(details.profit) }}</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Adjudicação</span>
+        <span class="meta-value mono">{{ details.adjudicationDate | date:'dd/MM/yyyy' }}</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Início</span>
+        <span class="meta-value mono">{{ details.initialDate | date:'dd/MM/yyyy' }}</span>
+      </div>
+    </div>
+  </div>
+</header>

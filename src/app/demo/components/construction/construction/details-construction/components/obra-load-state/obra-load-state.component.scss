@@ -1,0 +1,55 @@
+:host { display: contents; }
+
+.loading-state {
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+.loading-hint {
+  display: flex; align-items: center; gap: 8px; color: var(--text-3); font-size: 13px;
+}
+
+.sk-header {
+  display: flex; min-height: 130px;
+}
+
+.sk-header .sk-photo {
+  flex-shrink: 0;
+}
+
+.sk-card {
+  flex: 1; display: flex; flex-direction: column; gap: 10px; justify-content: center;
+  padding: 16px 20px; border: 1px solid var(--border); border-left: none;
+  border-radius: 0 var(--radius) var(--radius) 0; background: #ffffff;
+}
+
+.sk-kpis {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+}
+
+.load-error {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+  padding: 48px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: #ffffff;
+  i { font-size: 2rem; color: var(--danger); }
+  .load-error-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+}
+
+@media (max-width: 1280px) {
+  .sk-kpis {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .sk-kpis {
+    grid-template-columns: repeat(2, 1fr); gap: 10px;
+  }
+  .sk-header {
+    flex-direction: column;
+  }
+  .sk-header .sk-photo {
+    width: 100% !important; height: 120px !important;
+  }
+  .sk-card {
+    border-left: 1px solid var(--border); border-top: none; border-radius: 0 0 var(--radius) var(--radius); padding: 14px;
+  }
+}
