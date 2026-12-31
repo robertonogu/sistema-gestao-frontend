@@ -6,6 +6,7 @@ export interface VehicleCreation {
     registration: string;
     registrationDate: Date;
     inspectionDate: Date;
+    roadTaxDate: Date;
     insuranceDate: Date;
     insurancePeriodicity: InsurancePeriodicity;
     valueKilometer: number;

@@ -58,6 +58,17 @@
 				</div>
 
                 <div class="field col-12 md:col-4">
+					<label>Data do IUC</label>
+					<p-calendar 
+                        [(ngModel)]="roadTaxDate"
+                        dateFormat="dd/mm/yy"
+                        [iconDisplay]="'input'" 
+                        [showIcon]="true" 
+                        inputId="roadTaxDate" 
+                    />
+				</div>
+
+                <div class="field col-12 md:col-4">
 					<label>Data de Seguro</label>
 					<p-calendar 
                         [(ngModel)]="insuranceDate"
