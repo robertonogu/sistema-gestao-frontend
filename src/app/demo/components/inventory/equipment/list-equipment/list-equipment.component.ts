@@ -5,6 +5,7 @@ import { Equipment } from 'src/app/demo/api/equipment';
 import { EquipmentCategory } from 'src/app/demo/data/enum/equipmentCategory';
 import { EquipmentStatus } from 'src/app/demo/data/enum/equipmentStatus';
 import { EquipmentService } from 'src/app/demo/service/inventory/equipment.service';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: './list-equipment.component.html',
@@ -40,7 +41,7 @@ export class ListEquipmentComponent {
 
     this.first = event.first;
 
-    this.equipmentService.getEquipments(this.currentPage, this.pageSize, this.tabs[this.activeTab].key).subscribe((equipments) => {
+    this.equipmentService.getEquipments(this.currentPage, this.pageSize, this.tabs[this.activeTab].key).pipe(finalize(() => this.loading = false)).subscribe((equipments) => {
       this.equipments = equipments.objectList;
       this.totalRecords = equipments.totalElements;
       this.loading = false;

@@ -11,6 +11,7 @@ import { ExpenseFilters, ExpenseService } from 'src/app/demo/service/transaction
 import { OriginService } from 'src/app/demo/service/company/originService';
 import { euros, exportStatementPdf, periodLabel } from 'src/app/demo/service/statementPdf';
 import { parseLocalDate } from 'src/app/demo/service/localDate.interceptor';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: 'list-expenses.component.html',
@@ -145,7 +146,7 @@ export class ListExpensesComponent implements OnInit {
 
     const filters = event.filters ?? this.table?.filters ?? {};
 
-    this.expenseService.getExpenses(this.currentPage, this.pageSize, this.buildFilters(filters)).subscribe((expenses) => {
+    this.expenseService.getExpenses(this.currentPage, this.pageSize, this.buildFilters(filters)).pipe(finalize(() => this.loading = false)).subscribe((expenses) => {
       this.expenses = expenses.objectList;
       this.totalRecords = expenses.totalElements;
       this.loading = false;

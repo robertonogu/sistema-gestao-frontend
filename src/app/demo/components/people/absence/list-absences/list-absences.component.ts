@@ -2,11 +2,14 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ConfirmationService, LazyLoadEvent, MessageService } from 'primeng/api';
 import { Absence } from 'src/app/demo/api/absence';
+import { VacationCompliance } from 'src/app/demo/api/employeeApp';
+import { EmployeeRequestsService } from 'src/app/demo/service/people/employeeRequests.service';
 import { ItemName } from 'src/app/demo/api/itemName';
 import { AbsenceType, absenceTypeAllowsHours } from 'src/app/demo/data/enum/absenceType';
 import { AbsenceCreation } from 'src/app/demo/data/model/absenceCreation.model';
 import { AbsenceService } from 'src/app/demo/service/people/absence.service';
 import { EmployeeService } from 'src/app/demo/service/people/employee.service';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: './list-absences.component.html',
@@ -34,8 +37,11 @@ export class ListAbsencesComponent implements OnInit {
   previousYear: boolean = false;
   editingAbsenceId: number | null = null;
 
+  compliance: VacationCompliance[] = [];
+
   constructor(
     private absenceService: AbsenceService,
+    private requestsService: EmployeeRequestsService,
     private employeeService: EmployeeService,
     private messageService: MessageService,
     private confirmationService: ConfirmationService,
@@ -43,9 +49,19 @@ export class ListAbsencesComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.requestsService.vacationCompliance().subscribe(rows => this.compliance = rows);
     this.employeeService.getEmployeeNames().subscribe((names) => {
       this.employeeNames = names;
     });
+  }
+
+  get overdueCount(): number {
+    return this.compliance.filter(row => row.markOverdue || row.lostDays > 0).length;
+  }
+
+  complianceDate(value: string): string {
+    const [year, month, day] = value.split('-');
+    return `${day}/${month}/${year}`;
   }
 
   nextPage(event: any) {
@@ -54,7 +70,7 @@ export class ListAbsencesComponent implements OnInit {
     this.currentPage = event.first / event.rows;
     this.pageSize = event.rows;
 
-    this.absenceService.getAbsences(this.currentPage, this.pageSize).subscribe((absences) => {
+    this.absenceService.getAbsences(this.currentPage, this.pageSize).pipe(finalize(() => this.loading = false)).subscribe((absences) => {
       this.absences = absences.objectList;
       this.totalRecords = absences.totalElements;
       this.loading = false;

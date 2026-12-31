@@ -5,32 +5,94 @@
             <div class="tx-head">
                 <div>
                     <h1 class="tx-title">Tipos de trabalho</h1>
-                    <p class="tx-total-line">Catálogo de trabalhos por categoria, com os níveis que forem precisos. É o que os funcionários escolhem ao registar horas.</p>
+                    <p class="tx-total-line">Cada item tem subitens, cada subitem tem tarefas e cada tarefa tem a sua unidade de medida. É o que os funcionários escolhem ao registar horas.</p>
                 </div>
                 <div class="tx-actions-bar">
-                    <button pButton type="button" icon="pi pi-angle-double-down" class="p-button-text p-button-secondary" pTooltip="Expandir tudo" tooltipPosition="bottom" (click)="expandAll()"></button>
-                    <button pButton type="button" icon="pi pi-angle-double-up" class="p-button-text p-button-secondary" pTooltip="Recolher tudo" tooltipPosition="bottom" (click)="collapseAll()"></button>
-                    <button pButton type="button" icon="pi pi-plus" label="Novo" (click)="openNew()"></button>
+                    <span class="p-input-icon-left">
+                        <i class="pi pi-search"></i>
+                        <input pInputText type="text" [(ngModel)]="search" (ngModelChange)="rebuildView()" placeholder="Pesquisar" style="width: 14rem" />
+                    </span>
+                    <button pButton type="button" icon="pi pi-angle-double-down" class="p-button-text p-button-secondary" ariaLabel="Expandir tudo" (click)="expandAll()"></button>
+                    <button pButton type="button" icon="pi pi-angle-double-up" class="p-button-text p-button-secondary" ariaLabel="Recolher tudo" (click)="collapseAll()"></button>
+                    <button pButton type="button" icon="pi pi-plus" label="Novo item" (click)="openNew()"></button>
                 </div>
             </div>
 
-            <p-tree [value]="tree" [loading]="loading" [filter]="true" filterMode="lenient" filterPlaceholder="Pesquisar" emptyMessage="Ainda não há tipos de trabalho. Crie o primeiro em Novo."
-                    styleClass="w-full" (onNodeExpand)="onExpand($event.node)" (onNodeCollapse)="onCollapse($event.node)">
-                <ng-template let-node pTemplate="default">
-                    <div class="flex align-items-center gap-2 w-full" style="min-width: 18rem;">
-                        <span class="flex-grow-1" [ngClass]="{ 'text-500': !node.data.active }">{{ node.label }}</span>
-                        <span *ngIf="childCount(node) > 0" class="text-500 text-xs">{{ childCount(node) }}</span>
-                        <p-tag *ngIf="!node.data.active" value="Inativo" severity="warning"></p-tag>
-                        <span class="white-space-nowrap" (click)="$event.stopPropagation()">
-                            <p-button icon="pi pi-plus" [rounded]="true" [text]="true" severity="secondary" pTooltip="Novo subitem" (click)="openNew(node.data)" />
-                            <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="secondary" pTooltip="Editar ou mover" (click)="openEdit(node.data)" />
-                            <p-button [icon]="node.data.active ? 'pi pi-eye-slash' : 'pi pi-eye'" [rounded]="true" [text]="true" severity="secondary"
-                                      [pTooltip]="node.data.active ? 'Desativar' : 'Ativar'" (click)="toggleActive(node.data)" />
-                            <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" pTooltip="Eliminar" (click)="remove(node.data)" />
-                        </span>
+            <div class="flex flex-wrap gap-2 mb-4">
+                <span class="inline-flex align-items-center gap-2 border-round-2xl px-3 py-2 text-sm font-semibold" style="background: #EEF2FF; color: #3730A3">
+                    <i class="pi pi-folder"></i>{{ totals.items }} {{ totals.items === 1 ? 'item' : 'itens' }}
+                </span>
+                <span class="inline-flex align-items-center gap-2 border-round-2xl px-3 py-2 text-sm font-semibold" style="background: #F0FDF4; color: #166534">
+                    <i class="pi pi-sitemap"></i>{{ totals.subitems }} {{ totals.subitems === 1 ? 'subitem' : 'subitens' }}
+                </span>
+                <span class="inline-flex align-items-center gap-2 border-round-2xl px-3 py-2 text-sm font-semibold" style="background: #FFF7ED; color: #9A3412">
+                    <i class="pi pi-wrench"></i>{{ totals.tasks }} {{ totals.tasks === 1 ? 'tarefa' : 'tarefas' }}
+                </span>
+            </div>
+
+            <div *ngIf="loading" class="text-600 py-4 text-center"><i class="pi pi-spin pi-spinner mr-2"></i>A carregar</div>
+
+            <div *ngIf="!loading && !view.length" class="flex flex-column align-items-center py-6 text-600">
+                <i class="pi pi-folder-open text-4xl mb-3"></i>
+                <span>{{ search.trim() ? 'Nada corresponde à pesquisa.' : 'Ainda não há itens. Crie o primeiro em Novo item.' }}</span>
+            </div>
+
+            <div *ngFor="let item of view" class="surface-card border-1 surface-border border-round-xl mb-3 overflow-hidden" style="border-left: 4px solid #6366F1">
+                <div class="flex align-items-center gap-3 p-3 cursor-pointer" (click)="toggle(item.type.workTypeId)">
+                    <i class="pi text-500" [ngClass]="isOpen(item.type.workTypeId) ? 'pi-chevron-down' : 'pi-chevron-right'"></i>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-semibold text-900 text-lg" [ngClass]="{ 'text-500': !item.type.active }">{{ item.type.name }}</div>
+                        <div class="text-600 text-sm">{{ item.children.length }} {{ item.children.length === 1 ? 'subitem' : 'subitens' }}, {{ count(item, 3) }} {{ count(item, 3) === 1 ? 'tarefa' : 'tarefas' }}</div>
                     </div>
-                </ng-template>
-            </p-tree>
+                    <p-tag *ngIf="!item.type.active" value="Inativo" severity="warning"></p-tag>
+                    <span class="white-space-nowrap" (click)="$event.stopPropagation()">
+                        <p-button icon="pi pi-plus" label="Subitem" [text]="true" size="small" (click)="openNew(item.type)" />
+                        <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="secondary" ariaLabel="Editar ou mover" (click)="openEdit(item.type)" />
+                        <p-button [icon]="item.type.active ? 'pi pi-eye-slash' : 'pi pi-eye'" [rounded]="true" [text]="true" severity="secondary"
+                                  [ariaLabel]="item.type.active ? 'Desativar' : 'Ativar'" (click)="toggleActive(item.type)" />
+                        <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" ariaLabel="Eliminar" (click)="remove(item.type)" />
+                    </span>
+                </div>
+
+                <div *ngIf="isOpen(item.type.workTypeId)" class="surface-ground px-3 py-2 border-top-1 surface-border">
+                    <div *ngIf="!item.children.length" class="text-600 text-sm py-2">Ainda sem subitens. Use "Subitem" para criar o primeiro.</div>
+
+                    <div *ngFor="let sub of item.children" class="surface-card border-1 surface-border border-round-lg my-2 overflow-hidden" style="border-left: 3px solid #22C55E">
+                        <div class="flex align-items-center gap-3 px-3 py-2 cursor-pointer" (click)="toggle(sub.type.workTypeId)">
+                            <i class="pi text-500 text-sm" [ngClass]="isOpen(sub.type.workTypeId) ? 'pi-chevron-down' : 'pi-chevron-right'"></i>
+                            <div class="flex-1 min-w-0">
+                                <span class="font-semibold text-900" [ngClass]="{ 'text-500': !sub.type.active }">{{ sub.type.name }}</span>
+                                <span class="text-600 text-xs ml-2">{{ sub.children.length }} {{ sub.children.length === 1 ? 'tarefa' : 'tarefas' }}</span>
+                            </div>
+                            <p-tag *ngIf="!sub.type.active" value="Inativo" severity="warning"></p-tag>
+                            <span class="white-space-nowrap" (click)="$event.stopPropagation()">
+                                <p-button icon="pi pi-plus" label="Tarefa" [text]="true" size="small" (click)="openNew(sub.type)" />
+                                <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="secondary" ariaLabel="Editar ou mover" (click)="openEdit(sub.type)" />
+                                <p-button [icon]="sub.type.active ? 'pi pi-eye-slash' : 'pi pi-eye'" [rounded]="true" [text]="true" severity="secondary"
+                                          [ariaLabel]="sub.type.active ? 'Desativar' : 'Ativar'" (click)="toggleActive(sub.type)" />
+                                <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" ariaLabel="Eliminar" (click)="remove(sub.type)" />
+                            </span>
+                        </div>
+
+                        <div *ngIf="isOpen(sub.type.workTypeId)" class="border-top-1 surface-border">
+                            <div *ngIf="!sub.children.length" class="text-600 text-sm px-4 py-3">Ainda sem tarefas. Use "Tarefa" para criar a primeira.</div>
+                            <div *ngFor="let task of sub.children; let i = index" class="flex align-items-center gap-3 px-4 py-2"
+                                 [ngClass]="{ 'border-top-1 surface-border': i > 0 }">
+                                <i class="pi pi-wrench text-orange-500 text-sm"></i>
+                                <span class="flex-1 min-w-0" [ngClass]="{ 'text-500': !task.type.active }">{{ task.type.name }}</span>
+                                <span class="border-round-2xl px-3 py-1 text-xs font-semibold white-space-nowrap" style="background: #FFF7ED; color: #9A3412">{{ task.type.unit }}</span>
+                                <p-tag *ngIf="!task.type.active" value="Inativo" severity="warning"></p-tag>
+                                <span class="white-space-nowrap">
+                                    <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="secondary" ariaLabel="Editar ou mover" (click)="openEdit(task.type)" />
+                                    <p-button [icon]="task.type.active ? 'pi pi-eye-slash' : 'pi pi-eye'" [rounded]="true" [text]="true" severity="secondary"
+                                              [ariaLabel]="task.type.active ? 'Desativar' : 'Ativar'" (click)="toggleActive(task.type)" />
+                                    <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" ariaLabel="Eliminar" (click)="remove(task.type)" />
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
         </div>
     </div>
@@ -40,14 +102,20 @@
     <div class="p-fluid">
         <div class="field">
             <label class="font-semibold" for="typeName">Nome</label>
-            <input id="typeName" pInputText [(ngModel)]="name" maxlength="120" autocomplete="off" placeholder="ex.: Pintura de paredes" (keyup.enter)="save()"
+            <input id="typeName" pInputText [(ngModel)]="name" maxlength="120" autocomplete="off" (keyup.enter)="save()"
                    [ngClass]="{ 'ng-invalid ng-dirty': submitted && !name.trim() }" />
             <small class="p-error" *ngIf="submitted && !name.trim()">Indique o nome.</small>
         </div>
+        <div class="field" *ngIf="resultingLevel === 3">
+            <label class="font-semibold" for="typeUnit">Unidade de medida</label>
+            <input id="typeUnit" pInputText [(ngModel)]="unit" maxlength="30" autocomplete="off" list="unitSuggestions"
+                   [ngClass]="{ 'ng-invalid ng-dirty': submitted && !unit.trim() }" />
+            <datalist id="unitSuggestions"><option *ngFor="let suggestion of unitSuggestions" [value]="suggestion"></option></datalist>
+            <small class="p-error" *ngIf="submitted && !unit.trim()">Indique a unidade em que esta tarefa é medida.</small>
+        </div>
         <div class="field mb-0">
             <label class="font-semibold">Pertence a</label>
-            <p-treeSelect [(ngModel)]="parentNode" [options]="parentOptions" containerStyleClass="w-full" appendTo="body" placeholder="Nível principal"></p-treeSelect>
-            <small class="text-600 block mt-1">Escolha o item pai para criar um subitem, ou o nível principal.</small>
+            <p-treeSelect [(ngModel)]="parentNode" [options]="parentOptions" containerStyleClass="w-full" appendTo="body"></p-treeSelect>
         </div>
     </div>
     <ng-template pTemplate="footer">

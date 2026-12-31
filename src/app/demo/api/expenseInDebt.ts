@@ -1,5 +1,13 @@
 import { OriginType } from "./originType";
 
+export interface OriginDebt {
+    originId: number;
+    origin: string;
+    originType?: OriginType | null;
+    documents: number;
+    totalDebt: number;
+}
+
 export interface ExpenseInDebt {
     id: number;
     date?: Date;

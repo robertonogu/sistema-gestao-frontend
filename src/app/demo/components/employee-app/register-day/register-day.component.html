@@ -7,12 +7,11 @@
             <span class="text-900 text-xl font-bold">Registar horas</span>
         </div>
 
-        <div class="flex gap-2 mb-1">
-            <button *ngFor="let option of dateOptions" pButton type="button" [label]="option.label"
-                    class="flex-1 justify-content-center" [class.p-button-outlined]="option.value !== date"
-                    [class.p-button-secondary]="option.value !== date" (click)="date = option.value; onDateChange()"></button>
+        <div class="mb-3">
+            <p-calendar [(ngModel)]="pickedDate" dateFormat="DD, dd/mm/yy" [maxDate]="today" [touchUI]="true" appendTo="body" [readonlyInput]="true"
+                        [showIcon]="true" [iconDisplay]="'input'" styleClass="w-full" inputStyleClass="font-semibold"
+                        (onSelect)="onPickDate()"></p-calendar>
         </div>
-        <div class="text-600 text-xs mb-3">Dias anteriores só com pedido de correção ao responsável.</div>
 
         <div *ngIf="loading" class="text-600"><i class="pi pi-spin pi-spinner mr-2"></i>A carregar...</div>
         <div *ngIf="loadError" class="text-red-600 mb-3"><i class="pi pi-exclamation-triangle mr-1"></i>{{ loadError }}</div>
@@ -56,7 +55,8 @@
                     <div *ngFor="let line of lines; let i = index" class="flex align-items-center gap-2 p-2"
                          [class.border-top-1]="i > 0" [class.surface-border]="i > 0">
                         <div class="flex-1 min-w-0 cursor-pointer" (click)="editable && openLine(i)">
-                            <div class="text-900 text-sm"><b>{{ line.constructionName }}</b>, {{ line.budgetItemName }}</div>
+                            <div class="text-900 text-sm"><b>{{ line.constructionName }}</b>, {{ line.workTypePath }}</div>
+                            <div class="text-600 text-xs" *ngIf="line.quantity">{{ line.quantity }} {{ line.unit }}</div>
                             <div class="text-600 text-xs" *ngIf="line.description">{{ line.description }}</div>
                         </div>
                         <span class="font-bold text-900">{{ formatMinutes(line.minutes) }}</span>
@@ -81,8 +81,7 @@
 
             <div class="surface-card border-round-xl shadow-1 p-3 mb-3">
                 <label for="note" class="text-600 text-xs font-semibold block mb-2" style="letter-spacing: 0.04em">3. NOTA CURTA (OPCIONAL)</label>
-                <textarea id="note" pInputTextarea class="w-full" rows="2" maxlength="120" [(ngModel)]="note" [disabled]="!editable"
-                          placeholder="Só para imprevistos"></textarea>
+                <textarea id="note" pInputTextarea class="w-full" rows="2" maxlength="120" [(ngModel)]="note" [disabled]="!editable"></textarea>
                 <div class="text-right text-500 text-xs">{{ note.length }}/120</div>
             </div>
 
@@ -99,8 +98,7 @@
     <div class="p-fluid">
         <div class="field">
             <label class="font-semibold">Obra</label>
-            <p-dropdown [(ngModel)]="lineConstructionId" [options]="constructions" optionLabel="name" optionValue="constructionId"
-                        placeholder="Escolha a obra" appendTo="body" (onChange)="onLineConstructionChange()"
+            <p-dropdown [(ngModel)]="lineConstructionId" [options]="constructions" optionLabel="name" optionValue="constructionId" appendTo="body"
                         [ngClass]="{ 'ng-invalid ng-dirty': lineSubmitted && !lineConstructionId }"></p-dropdown>
         </div>
         <div class="field">
@@ -117,13 +115,27 @@
                 <p-button label="4h" size="small" [outlined]="true" severity="secondary" (onClick)="lineMin = 240"></p-button>
                 <p-button *ngIf="lineRemaining > 0" label="O que falta" size="small" [outlined]="true" (onClick)="lineMin = lineRemaining"></p-button>
             </div>
-            <small class="text-600">Ainda tem {{ formatMinutes(lineRemaining > 0 ? lineRemaining : 0) }} do dia por distribuir.</small>
         </div>
         <div class="field">
-            <label class="font-semibold">Item da obra</label>
-            <p-treeSelect [(ngModel)]="budgetNode" [options]="budgetTree" placeholder="Escolha o item" appendTo="body"
-                          containerStyleClass="w-full" [disabled]="!lineConstructionId"
-                          [ngClass]="{ 'ng-invalid ng-dirty': lineSubmitted && !budgetNode }"></p-treeSelect>
+            <label class="font-semibold">Item</label>
+            <p-dropdown [(ngModel)]="lineItemId" [options]="items" optionLabel="name" optionValue="workTypeId"
+                        appendTo="body" (onChange)="onItemChange()" [ngClass]="{ 'ng-invalid ng-dirty': lineSubmitted && !lineItemId }"></p-dropdown>
+        </div>
+        <div class="field">
+            <label class="font-semibold">Subitem</label>
+            <p-dropdown [(ngModel)]="lineSubitemId" [options]="subitems" optionLabel="name" optionValue="workTypeId"
+                        appendTo="body" [filter]="true" filterPlaceholder="Pesquisar" (onChange)="onSubitemChange()" [disabled]="!lineItemId"
+                        [ngClass]="{ 'ng-invalid ng-dirty': lineSubmitted && !lineSubitemId }"></p-dropdown>
+        </div>
+        <div class="field">
+            <label class="font-semibold">Tarefa</label>
+            <p-dropdown [(ngModel)]="lineTaskId" [options]="tasks" optionLabel="name" optionValue="workTypeId"
+                        appendTo="body" [disabled]="!lineSubitemId" [ngClass]="{ 'ng-invalid ng-dirty': lineSubmitted && !lineTaskId }"></p-dropdown>
+            <small *ngIf="lineSubitemId && !tasks.length" class="text-orange-600">Este subitem ainda não tem tarefas. Fale com o escritório.</small>
+        </div>
+        <div class="field" *ngIf="selectedTask">
+            <label class="font-semibold">Trabalho feito <span class="text-500 font-normal">(opcional, em {{ selectedTask.unit }})</span></label>
+            <p-inputNumber [(ngModel)]="lineQuantity" [min]="0" [minFractionDigits]="0" [maxFractionDigits]="2" [suffix]="' ' + selectedTask.unit" inputStyleClass="w-full"></p-inputNumber>
         </div>
         <div class="field">
             <label class="font-semibold">O que fez <span class="text-500 font-normal">(opcional)</span></label>

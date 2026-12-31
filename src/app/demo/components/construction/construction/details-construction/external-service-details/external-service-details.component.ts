@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MaterialAllocationDetail } from 'src/app/demo/data/model/materialAllocationDetail.model';
 import { ConstructionService } from 'src/app/demo/service/construction/constructionService';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: './external-service-details.component.html'
@@ -40,7 +41,7 @@ export class ExternalServiceDetailsComponent implements OnInit {
       ? this.constructionService.getExternalServiceDetails(this.budgetItemId, pageNo, this.pageSize)
       : this.constructionService.getConstructionExternalServiceDetails(this.constructionId, pageNo, this.pageSize);
 
-    req.subscribe((res) => {
+    req.pipe(finalize(() => this.loading = false)).subscribe((res) => {
       this.services = res.objectList;
       this.totalRecords = res.totalElements;
       this.loading = false;

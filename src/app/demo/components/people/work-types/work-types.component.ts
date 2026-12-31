@@ -8,18 +8,23 @@ import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { TagModule } from 'primeng/tag';
 import { ToastModule } from 'primeng/toast';
-import { TooltipModule } from 'primeng/tooltip';
-import { TreeModule } from 'primeng/tree';
 import { TreeSelectModule } from 'primeng/treeselect';
 import { WorkType } from 'src/app/demo/api/workType';
 import { WorkTypeService } from 'src/app/demo/service/people/workType.service';
 
 const ROOT_KEY = 'root';
 
+interface ViewNode {
+  type: WorkType;
+  children: ViewNode[];
+}
+const LEVEL_NAMES = ['Item', 'Subitem', 'Tarefa'];
+const COMMON_UNITS = ['m²', 'm³', 'm', 'un', 'kg', 'h'];
+
 @Component({
   selector: 'app-work-types',
   standalone: true,
-  imports: [CommonModule, FormsModule, ButtonModule, ConfirmDialogModule, DialogModule, InputTextModule, TagModule, ToastModule, TooltipModule, TreeModule, TreeSelectModule],
+  imports: [CommonModule, FormsModule, ButtonModule, ConfirmDialogModule, DialogModule, InputTextModule, TagModule, ToastModule, TreeSelectModule],
   providers: [ConfirmationService, MessageService],
   templateUrl: './work-types.component.html'
 })
@@ -28,7 +33,8 @@ export class WorkTypesComponent implements OnInit {
   loading = true;
   saving = false;
   types: WorkType[] = [];
-  tree: TreeNode[] = [];
+  view: ViewNode[] = [];
+  search = '';
   private expandedKeys = new Set<number>();
 
   dialog = false;
@@ -37,6 +43,8 @@ export class WorkTypesComponent implements OnInit {
   name = '';
   parentOptions: TreeNode[] = [];
   parentNode: TreeNode | null = null;
+  unit = '';
+  unitSuggestions: string[] = COMMON_UNITS;
 
   constructor(private service: WorkTypeService, private confirmationService: ConfirmationService, private messageService: MessageService) { }
 
@@ -49,7 +57,8 @@ export class WorkTypesComponent implements OnInit {
     this.service.getAll().subscribe({
       next: (types) => {
         this.types = types;
-        this.tree = this.buildTree(types, null, null);
+        this.unitSuggestions = [...new Set([...COMMON_UNITS, ...types.map(type => type.unit).filter((unit): unit is string => !!unit)])];
+        this.rebuildView();
         this.loading = false;
       },
       error: () => {
@@ -59,40 +68,88 @@ export class WorkTypesComponent implements OnInit {
     });
   }
 
-  private buildTree(types: WorkType[], excluded: Set<number> | null, parentId: number | null): TreeNode[] {
+  levelName(level: number): string {
+    return LEVEL_NAMES[Math.min(level, 3) - 1];
+  }
+
+  childLabel(level: number): string {
+    return level === 1 ? 'Novo subitem' : 'Nova tarefa';
+  }
+
+  private height(id: number): number {
+    const children = this.types.filter(type => type.parentId === id);
+    return 1 + (children.length ? Math.max(...children.map(child => this.height(child.workTypeId))) : 0);
+  }
+
+  get resultingLevel(): number {
+    const level = this.parentNode?.key && this.parentNode.key !== ROOT_KEY ? (this.parentNode.data as WorkType).level : 0;
+    return level + 1;
+  }
+
+  private buildTree(types: WorkType[], excluded: Set<number> | null, parentId: number | null, forParent = false, movingHeight = 1): TreeNode[] {
     const compare = (a: WorkType, b: WorkType) => a.name.localeCompare(b.name, 'pt', { numeric: true, sensitivity: 'base' });
     return types
-      .filter(type => type.parentId === parentId && !excluded?.has(type.workTypeId))
+      .filter(type => type.parentId === parentId && !excluded?.has(type.workTypeId) && !(forParent && type.level >= 3))
       .sort(compare)
       .map(type => ({
         key: String(type.workTypeId),
         label: type.name,
         data: type,
-        expanded: this.expandedKeys.has(type.workTypeId),
-        children: this.buildTree(types, excluded, type.workTypeId)
+        expanded: forParent || this.expandedKeys.has(type.workTypeId),
+        selectable: !forParent || type.level + movingHeight <= 3,
+        children: this.buildTree(types, excluded, type.workTypeId, forParent, movingHeight)
       }));
   }
 
-  childCount(node: TreeNode): number {
-    return node.children?.length ?? 0;
+  private compare = (a: WorkType, b: WorkType) => a.name.localeCompare(b.name, 'pt', { numeric: true, sensitivity: 'base' });
+
+  rebuildView(): void {
+    const term = this.search.trim().toLowerCase();
+    const build = (parentId: number | null, ancestorMatches: boolean): ViewNode[] => this.types
+      .filter(type => type.parentId === parentId)
+      .sort(this.compare)
+      .map(type => {
+        const matches = !term || type.name.toLowerCase().includes(term) || (type.unit ?? '').toLowerCase().includes(term);
+        const children = build(type.workTypeId, ancestorMatches || matches);
+        return { node: { type, children } as ViewNode, keep: ancestorMatches || matches || children.length > 0 };
+      })
+      .filter(entry => entry.keep)
+      .map(entry => entry.node);
+    this.view = build(null, false);
   }
 
-  onExpand(node: TreeNode): void {
-    this.expandedKeys.add((node.data as WorkType).workTypeId);
+  isOpen(id: number): boolean {
+    return !!this.search.trim() || this.expandedKeys.has(id);
   }
 
-  onCollapse(node: TreeNode): void {
-    this.expandedKeys.delete((node.data as WorkType).workTypeId);
+  toggle(id: number): void {
+    if (!this.expandedKeys.delete(id)) this.expandedKeys.add(id);
+  }
+
+  count(node: ViewNode, level: number): number {
+    let total = 0;
+    const walk = (current: ViewNode) => current.children.forEach(child => {
+      if (child.type.level === level) total++;
+      walk(child);
+    });
+    walk(node);
+    return total;
+  }
+
+  get totals(): { items: number, subitems: number, tasks: number } {
+    return {
+      items: this.types.filter(type => type.level === 1).length,
+      subitems: this.types.filter(type => type.level === 2).length,
+      tasks: this.types.filter(type => type.level === 3).length
+    };
   }
 
   expandAll(): void {
     this.types.forEach(type => this.expandedKeys.add(type.workTypeId));
-    this.tree = this.buildTree(this.types, null, null);
   }
 
   collapseAll(): void {
     this.expandedKeys.clear();
-    this.tree = this.buildTree(this.types, null, null);
   }
 
   private descendantsOf(id: number): Set<number> {
@@ -113,10 +170,11 @@ export class WorkTypesComponent implements OnInit {
   private openDialog(editing: WorkType | null, parentId: number | null): void {
     this.editing = editing;
     this.name = editing?.name ?? '';
+    this.unit = editing?.unit ?? '';
     this.submitted = false;
     const excluded = editing ? this.descendantsOf(editing.workTypeId) : null;
-    const options = this.buildTree(this.types, excluded, null);
-    this.parentOptions = [{ key: ROOT_KEY, label: 'Nível principal (sem item pai)', data: null, selectable: true }, ...options];
+    const options = this.buildTree(this.types, excluded, null, true, editing ? this.height(editing.workTypeId) : 1);
+    this.parentOptions = [{ key: ROOT_KEY, label: 'Nenhum, é um item', data: null, selectable: true }, ...options];
     this.parentNode = parentId == null ? this.parentOptions[0] : this.findNode(this.parentOptions, String(parentId)) ?? this.parentOptions[0];
     this.dialog = true;
   }
@@ -140,17 +198,19 @@ export class WorkTypesComponent implements OnInit {
   }
 
   dialogTitle(): string {
-    if (this.editing) return 'Editar tipo de trabalho';
-    return this.parentNode?.key && this.parentNode.key !== ROOT_KEY ? 'Novo subitem' : 'Novo tipo de trabalho';
+    const level = this.resultingLevel;
+    if (this.editing) return `Editar ${this.levelName(level).toLowerCase()}`;
+    return level === 1 ? 'Novo item' : level === 2 ? 'Novo subitem' : 'Nova tarefa';
   }
 
   save(): void {
     this.submitted = true;
     if (!this.name.trim()) return;
+    if (this.resultingLevel === 3 && !this.unit.trim()) return;
     const parentId = this.parentNode?.key && this.parentNode.key !== ROOT_KEY ? Number(this.parentNode.key) : null;
     const call = this.editing
-      ? this.service.update(this.editing.workTypeId, { name: this.name, parentId, active: this.editing.active })
-      : this.service.create({ name: this.name, parentId });
+      ? this.service.update(this.editing.workTypeId, { name: this.name, parentId, unit: this.unit, active: this.editing.active })
+      : this.service.create({ name: this.name, parentId, unit: this.unit });
     this.saving = true;
     call.subscribe({
       next: (saved) => {
@@ -168,7 +228,7 @@ export class WorkTypesComponent implements OnInit {
   }
 
   toggleActive(type: WorkType): void {
-    this.service.update(type.workTypeId, { name: type.name, parentId: type.parentId, active: !type.active }).subscribe({
+    this.service.update(type.workTypeId, { name: type.name, parentId: type.parentId, unit: type.unit, active: !type.active }).subscribe({
       next: () => this.load(),
       error: (err) => this.messageService.add({ severity: 'error', summary: 'Erro', detail: err?.error?.message ?? 'Não foi possível alterar.' })
     });
@@ -176,7 +236,7 @@ export class WorkTypesComponent implements OnInit {
 
   remove(type: WorkType): void {
     this.confirmationService.confirm({
-      header: 'Eliminar tipo de trabalho',
+      header: `Eliminar ${this.levelName(type.level).toLowerCase()}`,
       message: `Eliminar "${type.name}"? Se quiser apenas deixar de o oferecer, desative-o.`,
       acceptLabel: 'Eliminar',
       rejectLabel: 'Cancelar',

@@ -6,6 +6,7 @@ import { OriginName } from 'src/app/demo/api/originType';
 import { PaymentMethod } from 'src/app/demo/data/enum/paymentMethod';
 import { PaymentFilters, PaymentService } from 'src/app/demo/service/transactions/paymentService';
 import { OriginService } from 'src/app/demo/service/company/originService';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: './list-payments.component.html',
@@ -65,7 +66,7 @@ export class ListPaymentsComponent {
 
     const filters = event.filters ?? {};
 
-    this.paymentService.getPayments(this.currentPage, this.pageSize, this.buildFilters(filters)).subscribe((payments) => {
+    this.paymentService.getPayments(this.currentPage, this.pageSize, this.buildFilters(filters)).pipe(finalize(() => this.loading = false)).subscribe((payments) => {
       this.payments = payments.objectList;
       this.totalRecords = payments.totalElements;
       this.loading = false;

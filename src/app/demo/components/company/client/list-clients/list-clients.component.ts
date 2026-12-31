@@ -3,6 +3,7 @@ import { ConfirmationService, LazyLoadEvent, MessageService } from 'primeng/api'
 import { Client } from 'src/app/demo/api/client';
 import { ClientCreation } from 'src/app/demo/data/model/clientCreation.model';
 import { ClientService } from 'src/app/demo/service/company/clientService';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: './list-clients.component.html',
@@ -37,7 +38,7 @@ export class ListClientsComponent {
     this.sortField = event.sortField ?? this.sortField;
     this.sortDirection = event.sortOrder == 1 ? 'DESC' : 'ASC';
 
-    this.clientService.getClients(this.currentPage, this.pageSize, this.sortField, this.sortDirection).subscribe((clients) => {
+    this.clientService.getClients(this.currentPage, this.pageSize, this.sortField, this.sortDirection).pipe(finalize(() => this.loading = false)).subscribe((clients) => {
       this.clients = clients.objectList;
       this.totalRecords = clients.totalElements;
       this.loading = false;

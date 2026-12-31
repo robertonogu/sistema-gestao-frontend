@@ -7,6 +7,7 @@ import { CurrentAccountLogFilters, CurrentAccountLogService } from 'src/app/demo
 import { OriginService } from 'src/app/demo/service/company/originService';
 import { euros, exportStatementPdf, periodLabel } from 'src/app/demo/service/statementPdf';
 import { parseLocalDate } from 'src/app/demo/service/localDate.interceptor';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: './list-current-accounts.component.html'
@@ -84,7 +85,7 @@ export class ListCurrentAccountsComponent implements OnInit {
     if (this.selectedOrigin == null) return;
 
     this.loading = true;
-    this.currentAccountLogService.getCurrentAccountLogs(this.currentPage, this.pageSize, this.selectedOrigin, this.filters).subscribe((currentAccountLogs) => {
+    this.currentAccountLogService.getCurrentAccountLogs(this.currentPage, this.pageSize, this.selectedOrigin, this.filters).pipe(finalize(() => this.loading = false)).subscribe((currentAccountLogs) => {
       this.currentAccountLogs = currentAccountLogs.objectList;
       this.totalRecords = currentAccountLogs.totalElements;
       this.totalCredit = currentAccountLogs.totalCredit;
@@ -124,7 +125,7 @@ export class ListCurrentAccountsComponent implements OnInit {
     if (this.selectedOrigin == null) return;
     this.exporting = true;
 
-    this.currentAccountLogService.exportCurrentAccountLogs(this.selectedOrigin, this.filters).subscribe({
+    this.currentAccountLogService.exportCurrentAccountLogs(this.selectedOrigin, this.filters).pipe(finalize(() => this.exporting = false)).subscribe({
       next: async (result) => {
         let logs = result.objectList;
         let openingBalance = 0;
@@ -164,8 +165,7 @@ export class ListCurrentAccountsComponent implements OnInit {
           fileName: ('extrato-conta-corrente-' + this.selectedOriginName).replace(/\s+/g, '-').toLowerCase()
         });
         this.exporting = false;
-      },
-      error: () => this.exporting = false
+      }
     });
   }
 

@@ -4,13 +4,13 @@
         <div class="flex align-items-center gap-1 mb-3">
             <button pButton type="button" icon="pi pi-arrow-left" class="p-button-text p-button-secondary p-button-rounded"
                     aria-label="Voltar" routerLink="/app"></button>
-            <span class="text-900 text-xl font-bold">Pedir material</span>
+            <span class="text-900 text-xl font-bold">Material</span>
         </div>
 
         <button pButton type="button" icon="pi pi-plus" label="Novo pedido de material" class="p-button-lg w-full justify-content-center mb-3"
                 (click)="newRequest()"></button>
 
-        <div class="font-semibold text-900 text-lg mb-2">Os meus pedidos</div>
+        <div class="font-semibold text-900 text-lg mb-2">Os meus pedidos de material</div>
         <div *ngIf="loading" class="text-600"><i class="pi pi-spin pi-spinner mr-2"></i>A carregar...</div>
         <div *ngIf="!loading && !requests.length" class="text-600 surface-card border-round-xl shadow-1 p-3">Ainda não fez nenhum pedido.</div>
         <div *ngFor="let request of requests" class="surface-card border-round-xl shadow-1 mb-2 overflow-hidden">
@@ -27,14 +27,18 @@
             <div *ngIf="isOpen(request.materialRequestId)" class="surface-ground px-3 py-2 border-top-1 surface-border">
                 <div *ngFor="let line of request.lines; let i = index" class="flex justify-content-between gap-3 py-2 text-sm"
                      [ngClass]="{ 'border-top-1 surface-border': i > 0 }">
-                    <span class="min-w-0">{{ line.name }}</span>
+                    <div class="min-w-0">
+                        <div>{{ line.name }}</div>
+                        <div *ngIf="line.status !== 'PENDING'" class="text-xs mt-1"
+                             [ngClass]="{ 'text-blue-600': line.status === 'ORDERED', 'text-green-700': line.status === 'DELIVERED', 'text-red-600': line.status === 'REJECTED' }">{{ lineInfo(line) }}</div>
+                    </div>
                     <span class="font-semibold white-space-nowrap">{{ line.quantity }} {{ unitLabel(line.unit) }}</span>
                 </div>
                 <div *ngIf="request.note" class="text-600 text-sm pt-2 border-top-1 surface-border"><i class="pi pi-comment mr-1"></i>{{ request.note }}</div>
                 <a *ngIf="request.photoUrl" [href]="request.photoUrl" target="_blank" rel="noopener" class="text-sm block pt-2">
                     <i class="pi pi-image mr-1"></i>Ver fotografia
                 </a>
-                <div *ngIf="request.status === 'PENDING'" class="flex gap-2 pt-3 mt-2 border-top-1 surface-border">
+                <div *ngIf="canChange(request)" class="flex gap-2 pt-3 mt-2 border-top-1 surface-border">
                     <button pButton type="button" icon="pi pi-pencil" label="Editar" class="p-button-outlined p-button-sm flex-1 justify-content-center"
                             (click)="editRequest(request)"></button>
                     <button pButton type="button" icon="pi pi-trash" label="Eliminar" class="p-button-outlined p-button-danger p-button-sm flex-1 justify-content-center"
@@ -51,8 +55,7 @@
 
         <div class="field">
             <label class="font-semibold">Obra</label>
-            <p-dropdown [(ngModel)]="constructionId" [options]="constructions" optionLabel="name" optionValue="constructionId"
-                        placeholder="Escolha a obra" appendTo="body"
+            <p-dropdown [(ngModel)]="constructionId" [options]="constructions" optionLabel="name" optionValue="constructionId" appendTo="body"
                         [ngClass]="{ 'ng-invalid ng-dirty': submitted && !constructionId }"></p-dropdown>
             <small *ngIf="!constructions.length" class="text-orange-600">Ainda não está associado a nenhuma obra em curso. Fale com o escritório.</small>
         </div>
@@ -67,7 +70,7 @@
                 </div>
             </div>
             <p-calendar *ngIf="neededBy === 'DATE'" [(ngModel)]="neededDate" dateFormat="dd/mm/yy" [minDate]="today" [touchUI]="true"
-                        appendTo="body" [readonlyInput]="true" [showIcon]="true" [iconDisplay]="'input'" placeholder="Escolha a data"
+                        appendTo="body" [readonlyInput]="true" [showIcon]="true" [iconDisplay]="'input'"
                         styleClass="mt-2"></p-calendar>
         </div>
 
@@ -87,11 +90,10 @@
             </div>
 
             <div *ngIf="addingLine" class="border-1 surface-border border-round-lg p-3 mb-2 surface-50">
-                <input type="text" pInputText class="w-full" [(ngModel)]="lineText" maxlength="120"
-                       placeholder="Escreva o material, por exemplo cimento cola" autocomplete="off" autocapitalize="sentences">
+                <input type="text" pInputText class="w-full" [(ngModel)]="lineText" maxlength="120" autocomplete="off" autocapitalize="sentences">
                 <p-inputNumber class="block mt-2" [(ngModel)]="lineQuantity" [min]="0" [minFractionDigits]="0" [maxFractionDigits]="2"
                                [showButtons]="true" buttonLayout="horizontal" incrementButtonIcon="pi pi-plus" decrementButtonIcon="pi pi-minus"
-                               suffix=" un" placeholder="Quantidade"></p-inputNumber>
+                               suffix=" un"></p-inputNumber>
                 <div *ngIf="lineError" class="text-red-600 text-sm mt-2"><i class="pi pi-exclamation-triangle mr-1"></i>{{ lineError }}</div>
                 <div class="flex gap-2 mt-2">
                     <button pButton type="button" label="Cancelar" class="p-button-text p-button-secondary" (click)="cancelLine()"></button>
@@ -110,7 +112,6 @@
                     </label>
                 </div>
             </div>
-            <small class="text-600">Escreva o nome do material e a quantidade.</small>
         </div>
 
         <div class="field">

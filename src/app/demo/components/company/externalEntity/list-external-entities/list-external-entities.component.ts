@@ -3,6 +3,7 @@ import { ConfirmationService, LazyLoadEvent, MessageService } from 'primeng/api'
 import { ExternalEntity } from 'src/app/demo/api/externalEntity';
 import { ExternalEntityCreation } from 'src/app/demo/data/model/externalEntityCreation.model';
 import { ExternalEntityService } from 'src/app/demo/service/company/externalEntityService';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: './list-external-entities.component.html',
@@ -33,7 +34,7 @@ export class ListExternalEntitiesComponent {
     this.currentPage = event.first / event.rows;
     this.pageSize = event.rows;
 
-    this.externalEntityService.getExternalEntities(this.currentPage, this.pageSize).subscribe((externalEntities) => {
+    this.externalEntityService.getExternalEntities(this.currentPage, this.pageSize).pipe(finalize(() => this.loading = false)).subscribe((externalEntities) => {
       this.externalEntities = externalEntities.objectList;
       this.totalRecords = externalEntities.totalElements;
       this.loading = false;

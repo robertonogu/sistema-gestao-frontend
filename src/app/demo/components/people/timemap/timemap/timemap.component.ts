@@ -118,9 +118,6 @@ export class TimeMapComponent implements OnInit {
     this.holidayService.getHolidays(this.year).subscribe(
       data => {
         this.holidays = data;
-      },
-      error => {
-        console.error('There was an error!', error);
       }
     );
   }

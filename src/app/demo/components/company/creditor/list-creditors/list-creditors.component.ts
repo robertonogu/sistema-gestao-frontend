@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { Creditor, CreditorCreation } from 'src/app/demo/api/creditor';
 import { CreditorService } from 'src/app/demo/service/company/creditorService';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: './list-creditors.component.html',
@@ -29,7 +30,7 @@ export class ListCreditorsComponent implements OnInit {
 
   load() {
     this.loading = true;
-    this.creditorService.getCreditors().subscribe((creditors) => {
+    this.creditorService.getCreditors().pipe(finalize(() => this.loading = false)).subscribe((creditors) => {
       this.creditors = creditors;
       this.loading = false;
     });

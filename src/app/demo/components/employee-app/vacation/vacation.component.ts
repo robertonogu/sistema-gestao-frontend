@@ -118,6 +118,13 @@ export class VacationComponent implements OnInit {
     return bucket.total ? Math.round((bucket.remaining / bucket.total) * 100) : 0;
   }
 
+  daysUntil(value: string): number {
+    const target = parseLocalDate(value)!;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return Math.max(0, Math.round((target.getTime() - today.getTime()) / 86400000));
+  }
+
   formatDate(value: string): string {
     const date = parseLocalDate(value)!;
     const year = date.getFullYear() !== new Date().getFullYear() ? ` de ${date.getFullYear()}` : '';

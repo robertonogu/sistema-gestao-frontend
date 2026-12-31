@@ -3,6 +3,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { Employee } from 'src/app/demo/api/employee';
 import { EmployeeStatus } from 'src/app/demo/data/enum/employeeStatus';
 import { EmployeeService } from 'src/app/demo/service/people/employee.service';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: './list-employees.component.html',
@@ -39,7 +40,7 @@ export class ListEmployeesComponent {
     this.currentPage = event.first / event.rows;
     this.pageSize = event.rows;
 
-    this.employeeService.getEmployees(this.currentPage, this.pageSize).subscribe((employees) => {
+    this.employeeService.getEmployees(this.currentPage, this.pageSize).pipe(finalize(() => this.loading = false)).subscribe((employees) => {
       this.employees = employees.objectList;
       this.totalRecords = employees.totalElements;
       this.loading = false;

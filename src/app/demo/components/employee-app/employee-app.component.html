@@ -1,14 +1,41 @@
 <div class="surface-ground min-h-screen flex justify-content-center p-3">
     <div class="w-full" style="max-width: 32rem">
 
-        <div class="flex align-items-center gap-2 mb-3">
-            <i class="pi pi-clock text-3xl text-primary"></i>
-            <div class="flex-1 min-w-0">
-                <div class="text-900 text-xl font-bold">Olá, {{ firstName }}</div>
-                <div class="text-600 text-sm" *ngIf="home">{{ todayLabel }}</div>
+        <div class="border-round-2xl p-4 mb-3 text-white shadow-2"
+             style="background: linear-gradient(135deg, var(--primary-color) 0%, #3730A3 100%)">
+            <div class="flex align-items-center gap-3">
+                <span class="flex align-items-center justify-content-center border-circle font-bold flex-shrink-0"
+                      style="width: 3rem; height: 3rem; background: rgba(255,255,255,0.2)">{{ initials }}</span>
+                <div class="flex-1 min-w-0">
+                    <div class="text-xl font-bold white-space-nowrap overflow-hidden text-overflow-ellipsis">Olá, {{ firstName }}</div>
+                    <div class="text-sm" style="opacity: 0.85" *ngIf="home">{{ todayLabel }}</div>
+                </div>
+                <button pButton type="button" icon="pi pi-sign-out" class="p-button-text p-button-rounded" style="color: #fff"
+                        aria-label="Sair" (click)="authService.logout()"></button>
             </div>
-            <button pButton type="button" icon="pi pi-sign-out" class="p-button-text p-button-secondary p-button-rounded"
-                    aria-label="Sair" (click)="authService.logout()"></button>
+
+            <ng-container *ngIf="home">
+                <div *ngIf="!home.todayRegistered && !isWeekendOrHoliday" class="mt-4">
+                    <div class="flex align-items-center gap-2 mb-3">
+                        <i class="pi pi-exclamation-circle text-xl"></i>
+                        <div>
+                            <div class="font-semibold">Ainda não registou as horas de hoje</div>
+                            <div class="text-sm" style="opacity: 0.85">Faça o registo antes de sair da obra.</div>
+                        </div>
+                    </div>
+                    <button pButton type="button" icon="pi pi-clock" label="Registar horas de hoje"
+                            class="w-full justify-content-center p-button-lg border-none font-semibold"
+                            style="background: #fff; color: #3730A3" routerLink="/app/registar"></button>
+                </div>
+                <div *ngIf="home.todayRegistered" class="flex align-items-center gap-2 mt-4 border-round-xl p-3" style="background: rgba(255,255,255,0.15)">
+                    <i class="pi pi-check-circle text-xl"></i>
+                    <span class="font-semibold">Horas de hoje registadas</span>
+                </div>
+                <div *ngIf="!home.todayRegistered && isWeekendOrHoliday" class="flex align-items-center gap-2 mt-4 border-round-xl p-3" style="background: rgba(255,255,255,0.15)">
+                    <i class="pi pi-sun text-xl"></i>
+                    <span class="font-semibold">Hoje não há horas para registar</span>
+                </div>
+            </ng-container>
         </div>
 
         <div *ngIf="loading" class="text-600"><i class="pi pi-spin pi-spinner mr-2"></i>A carregar...</div>
@@ -18,19 +45,6 @@
         </div>
 
         <ng-container *ngIf="home && vacation">
-
-            <div *ngIf="!home.todayRegistered && !isWeekendOrHoliday" class="border-round-xl p-3 mb-3 flex flex-column gap-3"
-                 style="background: #FFFBEB; border: 1.5px solid #F59E0B">
-                <div class="flex gap-2 align-items-start">
-                    <i class="pi pi-exclamation-triangle text-xl" style="color: #B45309"></i>
-                    <div>
-                        <div class="font-semibold text-lg" style="color: #78350F">Ainda não registou as horas de hoje</div>
-                        <div class="text-sm" style="color: #92400E">Faça o registo antes de sair da obra.</div>
-                    </div>
-                </div>
-                <button pButton type="button" label="Registar horas de hoje" class="p-button-lg w-full justify-content-center"
-                        routerLink="/app/registar"></button>
-            </div>
 
             <div class="surface-card border-round-xl shadow-1 p-3 mb-3">
                 <div class="flex justify-content-between align-items-baseline mb-2">
@@ -58,7 +72,7 @@
                 </div>
                 <div class="col-4">
                     <button pButton type="button" class="p-button-outlined w-full flex-column justify-content-center gap-2" style="height: 6rem" routerLink="/app/material">
-                        <i class="pi pi-box text-2xl"></i><span class="text-sm font-semibold">Pedir material</span>
+                        <i class="pi pi-box text-2xl"></i><span class="text-sm font-semibold">Material</span>
                     </button>
                 </div>
                 <div class="col-4">

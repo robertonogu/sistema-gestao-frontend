@@ -276,3 +276,10 @@ $gutter: 1rem; //for primeflex grid system
   color: #fff;
   border-color: var(--primary-color);
 }
+
+
+@media (hover: none) and (pointer: coarse) {
+  input, select, textarea, .p-inputtext, .p-inputnumber-input {
+    font-size: 16px;
+  }
+}

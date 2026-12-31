@@ -5,7 +5,7 @@
 
 <div *ngIf="!loading && notFound" class="card flex flex-column align-items-center p-6">
 	<i class="pi pi-car text-500" style="font-size: 3rem"></i>
-	<span class="text-xl font-semibold mt-3">Viatura não encontrada</span>
+	<span class="text-xl font-semibold mt-3">{{ loadFailed ? 'Não foi possível carregar a viatura' : 'Viatura não encontrada' }}</span>
 	<button pButton type="button" icon="pi pi-arrow-left" label="Voltar" class="p-button-outlined mt-4" (click)="back()"></button>
 </div>
 

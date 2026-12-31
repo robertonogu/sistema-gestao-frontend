@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ErrorHandler } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription, debounceTime, forkJoin } from 'rxjs';
 import { EquipmentCategory } from 'src/app/demo/data/enum/equipmentCategory';
@@ -53,6 +53,7 @@ export class EquipmentDashboardComponent implements OnInit, OnDestroy {
 
   loading = true;
   notFound = false;
+  loadFailed = false;
 
   equipment: any;
   statusLabel = '';
@@ -86,7 +87,8 @@ export class EquipmentDashboardComponent implements OnInit, OnDestroy {
     private router: Router,
     private equipmentService: EquipmentService,
     private equipmentExpenseService: EquipmentExpenseService,
-    private layoutService: LayoutService
+    private layoutService: LayoutService,
+    private errorHandler: ErrorHandler
   ) {
     this.subscription = this.layoutService.configUpdate$
       .pipe(debounceTime(25))
@@ -119,9 +121,11 @@ export class EquipmentDashboardComponent implements OnInit, OnDestroy {
         this.initCharts();
         this.loading = false;
       },
-      error: () => {
+      error: (error) => {
         this.notFound = true;
+        this.loadFailed = error.status !== 404;
         this.loading = false;
+        if (this.loadFailed) this.errorHandler.handleError(error);
       }
     });
   }

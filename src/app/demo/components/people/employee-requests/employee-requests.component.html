@@ -131,27 +131,38 @@
                     <div class="grid">
                         <div *ngFor="let day of days" class="col-12 xl:col-6">
                             <div class="surface-card border-1 surface-border border-round-xl p-3 h-full flex flex-column" style="border-left: 4px solid var(--primary-color);">
-                                <div class="flex align-items-center gap-3 mb-3">
+                                <div class="flex align-items-start gap-3 mb-3">
                                     <span class="flex align-items-center justify-content-center border-circle bg-primary text-white font-semibold flex-shrink-0" style="width: 2.5rem; height: 2.5rem;">{{ initials(day.employeeName) }}</span>
                                     <div class="flex-grow-1">
                                         <div class="font-semibold text-900">{{ day.employeeName }}</div>
-                                        <div class="text-600 text-sm">{{ weekday(day.date) }}, {{ date(day.date) }}</div>
-                                    </div>
-                                    <div class="text-right">
-                                        <div class="text-xl font-bold text-900">{{ formatMinutes(day.totalMinutes) }}</div>
-                                        <div class="text-600 text-xs">{{ day.startTime.substring(0, 5) }} às {{ day.endTime.substring(0, 5) }}, almoço {{ day.lunchMinutes }} min</div>
+                                        <div class="text-600 text-xs" [title]="day.createdAt | date: 'dd/MM/yyyy HH:mm'">
+                                            Registo {{ ago(day.createdAt) }}, a {{ day.createdAt | date: 'dd/MM/yyyy' }} às {{ day.createdAt | date: 'HH:mm' }}
+                                        </div>
                                     </div>
                                 </div>
+
+                                <div class="flex align-items-center justify-content-between gap-2">
+                                    <div class="font-semibold text-900">{{ weekday(day.date) }}, {{ date(day.date) }}</div>
+                                    <p-tag [value]="formatMinutes(day.totalMinutes)" severity="info"></p-tag>
+                                </div>
+                                <div class="text-700 text-sm mb-3">{{ day.startTime.substring(0, 5) }} às {{ day.endTime.substring(0, 5) }}, almoço {{ day.lunchMinutes }} min</div>
                                 <div class="surface-ground border-round-lg px-3 py-2">
                                     <ng-container *ngFor="let line of day.lines; let i = index">
-                                        <div *ngIf="isOpen('day', day.workDayId) || i < previewLines" class="flex justify-content-between gap-3 py-2 text-sm"
+                                        <div *ngIf="isOpen('day', day.workDayId) || i < previewLines" class="py-2 text-sm"
                                              [ngClass]="{ 'border-top-1 surface-border': i > 0 }">
-                                            <span>
-                                                <span class="font-semibold text-900">{{ line.constructionName }}</span>
-                                                <span class="text-600">, {{ line.budgetItemName }}</span>
-                                                <div *ngIf="line.description" class="text-600 font-italic text-xs mt-1">{{ line.description }}</div>
-                                            </span>
-                                            <span class="font-semibold white-space-nowrap">{{ formatMinutes(line.minutes) }}</span>
+                                            <div class="flex justify-content-between gap-3">
+                                                <span>
+                                                    <span class="font-semibold text-900">{{ line.constructionName }}</span>
+                                                    <span class="text-600">, {{ line.workTypePath || line.budgetItemName }}</span>
+                                                    <span *ngIf="line.quantity" class="text-600">, {{ line.quantity }} {{ line.unit }}</span>
+                                                    <div *ngIf="line.description" class="text-600 font-italic text-xs mt-1">{{ line.description }}</div>
+                                                </span>
+                                                <span class="font-semibold white-space-nowrap">{{ formatMinutes(line.minutes) }}</span>
+                                            </div>
+                                            <div class="mt-2">
+                                                <p-treeSelect [(ngModel)]="assignments[line.workLogSubmissionId!]" [options]="budgetTrees[line.constructionId] || []" appendTo="body" [filter]="true" containerStyleClass="w-full"
+                                                              [ngClass]="{ 'ng-invalid ng-dirty': !assignments[line.workLogSubmissionId!] }"></p-treeSelect>
+                                            </div>
                                         </div>
                                     </ng-container>
                                     <button *ngIf="day.lines.length > previewLines" pButton type="button" class="p-button-text p-button-sm w-full justify-content-center mt-1"
@@ -160,8 +171,9 @@
                                             (click)="toggle('day', day.workDayId)"></button>
                                 </div>
                                 <div *ngIf="day.note" class="text-600 text-sm mt-2"><i class="pi pi-comment mr-1"></i>{{ day.note }}</div>
+                                <div *ngIf="unassigned(day) > 0" class="text-orange-600 text-sm mt-2"><i class="pi pi-info-circle mr-1"></i>Associe {{ unassigned(day) === 1 ? 'o trabalho que falta' : 'os ' + unassigned(day) + ' trabalhos que faltam' }} a um item da obra para poder aprovar.</div>
                                 <div class="flex gap-2 mt-auto pt-3">
-                                    <button pButton type="button" icon="pi pi-check" label="Aprovar" class="p-button-success p-button-sm" [disabled]="working" (click)="approveDay(day)"></button>
+                                    <button pButton type="button" icon="pi pi-check" label="Aprovar" class="p-button-success p-button-sm" [disabled]="working || unassigned(day) > 0" (click)="approveDay(day)"></button>
                                     <button pButton type="button" icon="pi pi-times" label="Recusar" class="p-button-outlined p-button-danger p-button-sm" [disabled]="working"
                                             (click)="openReject({ kind: 'day', id: day.workDayId, title: day.employeeName, subtitle: weekday(day.date) + ', ' + date(day.date) + ', ' + formatMinutes(day.totalMinutes) })"></button>
                                 </div>
@@ -285,10 +297,25 @@
                                     </div>
                                     <div class="surface-ground px-3 py-1">
                                     <ng-container *ngFor="let line of request.lines; let i = index">
-                                        <div *ngIf="isOpen('material', request.materialRequestId) || i < previewLines" class="flex justify-content-between gap-3 py-2 text-sm"
+                                        <div *ngIf="isOpen('material', request.materialRequestId) || i < previewLines" class="py-2 text-sm"
                                              [ngClass]="{ 'border-top-1 surface-border': i > 0 }">
-                                            <span>{{ line.name }}<span *ngIf="line.handwritten" class="ml-2 text-orange-600 text-xs">Escrito à mão</span></span>
-                                            <span class="font-semibold white-space-nowrap">{{ line.quantity }} {{ unit(line.unit) }}</span>
+                                            <div class="flex justify-content-between gap-3">
+                                                <span>{{ line.name }}</span>
+                                                <span class="font-semibold white-space-nowrap">{{ line.quantity }} {{ unit(line.unit) }}</span>
+                                            </div>
+                                            <div *ngIf="line.status === 'DELIVERED' || line.status === 'REJECTED'" class="text-xs mt-1"
+                                                 [ngClass]="line.status === 'DELIVERED' ? 'text-green-700' : 'text-red-600'">
+                                                <i class="pi mr-1" [ngClass]="line.status === 'DELIVERED' ? 'pi-check' : 'pi-times'"></i>{{ lineInfo(line) }}
+                                            </div>
+                                            <div *ngIf="line.status === 'PENDING' || line.status === 'ORDERED'" class="flex flex-wrap align-items-center gap-1 mt-2">
+                                                <p-tag *ngIf="line.status === 'ORDERED'" value="Encomendado" severity="info" styleClass="mr-1"></p-tag>
+                                                <button *ngIf="line.status === 'PENDING'" pButton type="button" icon="pi pi-shopping-cart" label="Encomendar" class="p-button-info p-button-outlined p-button-sm"
+                                                        [disabled]="working" (click)="orderMaterial(request, line)"></button>
+                                                <button pButton type="button" icon="pi pi-check" label="Entregue" class="p-button-success p-button-outlined p-button-sm" [disabled]="working"
+                                                        (click)="openDeliver(request, line)"></button>
+                                                <button pButton type="button" icon="pi pi-times" label="Recusar" class="p-button-danger p-button-outlined p-button-sm" [disabled]="working"
+                                                        (click)="openReject({ kind: 'material', id: request.materialRequestId, lineId: line.materialRequestLineId, title: request.employeeName, subtitle: line.name + ', ' + request.constructionName })"></button>
+                                            </div>
                                         </div>
                                     </ng-container>
                                     <button *ngIf="request.lines.length > previewLines" pButton type="button" class="p-button-text p-button-sm w-full justify-content-center mt-1"
@@ -301,13 +328,6 @@
                                 <a *ngIf="request.photoUrl" [href]="request.photoUrl" target="_blank" rel="noopener" class="text-sm block mt-2">
                                     <i class="pi pi-image mr-1"></i>Ver fotografia
                                 </a>
-                                <div class="flex flex-wrap gap-2 mt-auto pt-3">
-                                    <button *ngIf="request.status === 'PENDING'" pButton type="button" icon="pi pi-shopping-cart" label="Encomendado" class="p-button-info p-button-sm"
-                                            [disabled]="working" (click)="orderMaterial(request)"></button>
-                                    <button pButton type="button" icon="pi pi-check" label="Entregue" class="p-button-success p-button-sm" [disabled]="working" (click)="openDeliver(request)"></button>
-                                    <button pButton type="button" icon="pi pi-times" label="Recusar" class="p-button-outlined p-button-danger p-button-sm" [disabled]="working"
-                                            (click)="openReject({ kind: 'material', id: request.materialRequestId, title: request.employeeName, subtitle: request.constructionName + ', para ' + date(request.neededDate) })"></button>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -332,22 +352,21 @@
 
     <div class="mb-2 font-semibold">Motivo</div>
     <div class="p-fluid">
-        <textarea id="reason" pInputTextarea [(ngModel)]="rejectionReason" rows="4" maxlength="500" placeholder="Explique ao funcionário porque recusa"
+        <textarea id="reason" pInputTextarea [(ngModel)]="rejectionReason" rows="4" maxlength="500"
                   [ngClass]="{ 'ng-invalid ng-dirty': rejectSubmitted && !rejectionReason.trim() }"></textarea>
     </div>
     <div class="flex justify-content-between mt-1">
         <small *ngIf="rejectSubmitted && !rejectionReason.trim()" class="p-error">Indique o motivo para o funcionário perceber.</small>
-        <small *ngIf="!(rejectSubmitted && !rejectionReason.trim())" class="text-600"><i class="pi pi-eye mr-1"></i>O funcionário vê este texto na app.</small>
         <small class="text-500">{{ rejectionReason.length }}/500</small>
     </div>
 
     <ng-template pTemplate="footer">
         <button pButton type="button" label="Cancelar" class="p-button-text p-button-secondary" (click)="rejectDialog = false"></button>
-        <button pButton type="button" icon="pi pi-times-circle" [label]="'Recusar ' + (rejecting?.kind === 'vacation' ? 'férias' : 'pedido')" class="p-button-danger" [loading]="working" (click)="confirmReject()"></button>
+        <button pButton type="button" icon="pi pi-times-circle" [label]="'Recusar ' + (rejecting?.kind === 'vacation' ? 'férias' : rejecting?.kind === 'material' ? 'material' : 'pedido')" class="p-button-danger" [loading]="working" (click)="confirmReject()"></button>
     </ng-template>
 </p-dialog>
 
-<p-dialog header="Entrega de material" [(visible)]="deliverDialog" [modal]="true" [style]="{ width: '26rem', maxWidth: '95vw' }">
+<p-dialog [header]="'Entrega de ' + (delivering?.line?.name ?? 'material')" [(visible)]="deliverDialog" [modal]="true" [style]="{ width: '26rem', maxWidth: '95vw' }">
     <div class="p-fluid">
         <div class="field">
             <label class="font-semibold">Onde ficou</label>

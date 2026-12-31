@@ -8,6 +8,7 @@ import { MovementType } from 'src/app/demo/data/enum/movementType';
 import { MovementCreation } from 'src/app/demo/data/model/movement.model';
 import { AccountService } from 'src/app/demo/service/company/accountService';
 import { MovementService } from 'src/app/demo/service/transactions/movementService';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: './list-movements.component.html',
@@ -74,7 +75,7 @@ export class ListMovementsComponent implements OnInit {
       dateTo = dateRange[1] ?? dateRange[0];
     }
 
-    this.movementService.getMovements(this.currentPage, this.pageSize, dateFrom, dateTo).subscribe((movements) => {
+    this.movementService.getMovements(this.currentPage, this.pageSize, dateFrom, dateTo).pipe(finalize(() => this.loading = false)).subscribe((movements) => {
       this.movements = movements.objectList;
       this.totalRecords = movements.totalElements;
       this.loading = false;

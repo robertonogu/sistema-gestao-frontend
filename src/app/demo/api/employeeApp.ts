@@ -29,10 +29,16 @@ export interface MyHome {
 }
 
 export interface WorkDayLine {
+    workLogSubmissionId?: number;
     constructionId: number;
     constructionName: string;
-    budgetItemId: number;
-    budgetItemName: string;
+    workTypeId: number | null;
+    workTypePath: string | null;
+    unit: string | null;
+    quantity: number | null;
+    budgetItemId: number | null;
+    budgetItemName: string | null;
+    suggestedBudgetItemId: number | null;
     minutes: number;
     description: string | null;
 }
@@ -51,6 +57,7 @@ export interface WorkDay {
     status: WorkLogSubmissionStatus;
     rejectionReason: string | null;
     editable: boolean;
+    createdAt: string;
     lines: WorkDayLine[];
 }
 
@@ -60,7 +67,7 @@ export interface WorkDayInput {
     endTime: string;
     lunchMinutes: number;
     note: string | null;
-    lines: { constructionId: number; budgetItemId: number; minutes: number; description: string | null }[];
+    lines: { constructionId: number; workTypeId: number; minutes: number; quantity: number | null; description: string | null }[];
 }
 
 export type RequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
@@ -73,6 +80,22 @@ export interface VacationBucket {
     remaining: number;
     deadline: string;
     daysToDeadline: number;
+    markDeadline: string | null;
+    markOverdue: boolean;
+    lostDays: number;
+}
+
+export interface VacationCompliance {
+    employeeId: number;
+    employeeName: string;
+    year: number;
+    unmarkedDays: number;
+    markDeadline: string;
+    markOverdue: boolean;
+    carriedOverFromYear: number;
+    carriedOverRemaining: number;
+    carriedOverDeadline: string;
+    lostDays: number;
 }
 
 export interface VacationRequest {
@@ -129,10 +152,14 @@ export type MaterialNeededBy = 'TODAY' | 'TOMORROW' | 'THIS_WEEK' | 'DATE';
 export type DeliveryPlace = 'CONSTRUCTION' | 'WAREHOUSE';
 
 export interface MaterialLine {
+    materialRequestLineId: number;
     name: string;
     unit: string | null;
     quantity: number;
-    handwritten: boolean;
+    status: MaterialStatus;
+    rejectionReason: string | null;
+    deliveryPlace: DeliveryPlace | null;
+    deliveredDate: string | null;
 }
 
 export interface MaterialRequest {
@@ -146,9 +173,6 @@ export interface MaterialRequest {
     note: string | null;
     photoUrl: string | null;
     status: MaterialStatus;
-    rejectionReason: string | null;
-    deliveryPlace: DeliveryPlace | null;
-    deliveredDate: string | null;
     createdAt: string;
     lines: MaterialLine[];
 }
