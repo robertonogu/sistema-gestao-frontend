@@ -1,0 +1,119 @@
+.dash-page {
+  --bg: #ffffff;
+  --surface-2: #fafbfc;
+  --border: #e6e8ec;
+  --text: #1a1d23;
+  --text-2: #555a63;
+  --text-3: #8a8f99;
+  --accent: oklch(0.62 0.13 250);
+  --accent-soft: oklch(0.96 0.025 250);
+  --success: oklch(0.55 0.13 155);
+  --danger:  oklch(0.62 0.18 25);
+  --radius: 10px;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  display: block;
+}
+
+.dash-page .muted {
+  color: var(--text-3);
+}
+
+.dash-page .mono {
+  font-family: var(--font-mono);
+}
+
+.dash-page {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --surface-2: #fafbfc;
+  --border: #e6e8ec;
+  --text: #1a1d23;
+  --text-2: #555a63;
+  --text-3: #8a8f99;
+  --danger: oklch(0.62 0.18 25);
+  --success: oklch(0.55 0.13 155);
+  --radius: 10px;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.dash-page .muted {
+  color: var(--text-3);
+}
+
+.dash-page .mono {
+  font-family: var(--font-mono);
+}
+
+.dash-page .section-head {
+  margin-top: 12px; display: flex; flex-direction: column; gap: 2px;
+}
+
+.dash-page .section-title {
+  margin: 0; font-family: var(--dash-display); font-size: 1.25rem; font-weight: 600;
+  letter-spacing: -0.015em; color: var(--text);
+}
+
+.dash-page .section-sub {
+  margin: 0; font-size: 13px; color: var(--text-3);
+}
+
+.dash-page .p-card {
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 1px 2px rgba(15,20,30,0.04) !important;
+  border-radius: var(--radius) !important;
+}
+
+.dash-page .p-card .p-card-body {
+  padding: 14px 16px;
+}
+
+.dash-page {
+  --dash-font: 'Instrument Sans Variable', 'Poppins', sans-serif;
+  --dash-display: 'Bricolage Grotesque Variable', 'Poppins', sans-serif;
+  --font-family: var(--dash-font);
+  --font-mono: var(--dash-font);
+  font-family: var(--dash-font);
+}
+
+.dash-page .mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-page .mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-page .empty-state {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 32px 0; color: var(--text-3);
+  i { font-size: 1.8rem; opacity: 0.6; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dash-page .section-head,
+  .dash-page .p-card {
+    animation: dash-in 0.4s ease both;
+  }
+}
+
+@media (max-width: 768px) {
+  .dash-page {
+    padding: 12px; gap: 12px;
+  }
+  .dash-page .section-title {
+    margin-top: 4px;
+  }
+  .dash-page .p-card .p-card-body {
+    padding: 12px;
+  }
+}
+
+@keyframes dash-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

@@ -16,6 +16,12 @@ import { DetailsConstructionComponent } from './details-construction.component';
 import { MaterialDetailsComponent } from './material-details/material-details.component';
 import { WorkLogDetailsComponent } from './worklog-details/worklog-details.component';
 import { ExternalServiceDetailsComponent } from './external-service-details/external-service-details.component';
+import { ObraHeaderComponent } from './components/obra-header/obra-header.component';
+import { ObraFinancialSummaryComponent } from './components/obra-financial-summary/obra-financial-summary.component';
+import { ObraCostChartComponent } from './components/obra-cost-chart/obra-cost-chart.component';
+import { ObraCostTableComponent } from './components/obra-cost-table/obra-cost-table.component';
+import { ObraSourceCostsComponent } from './components/obra-source-costs/obra-source-costs.component';
+import { ObraLoadStateComponent } from './components/obra-load-state/obra-load-state.component';
 import { DetailsConstructionRoutingModule } from './details-construction-routing.module';
 import { TimelineModule } from 'primeng/timeline';
 import { TooltipModule } from 'primeng/tooltip';
@@ -49,6 +55,6 @@ import { SkeletonModule } from 'primeng/skeleton';
     TreeSelectModule,
     SkeletonModule
 ],
-	declarations: [DetailsConstructionComponent, MaterialDetailsComponent, WorkLogDetailsComponent, ExternalServiceDetailsComponent]
+	declarations: [DetailsConstructionComponent, MaterialDetailsComponent, WorkLogDetailsComponent, ExternalServiceDetailsComponent, ObraHeaderComponent, ObraFinancialSummaryComponent, ObraCostChartComponent, ObraCostTableComponent, ObraSourceCostsComponent, ObraLoadStateComponent]
 })
 export class DetailsConstructionModule { }

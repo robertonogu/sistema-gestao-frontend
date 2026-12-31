@@ -1,0 +1,93 @@
+<section class="source-grid">
+  <p-card *ngFor="let col of sourceCols; trackBy: trackBySource" styleClass="source-card">
+    <ng-template pTemplate="header">
+      <div class="source-card-head">
+        <div class="source-head">
+          <div class="source-title">
+            <span class="source-icon" [style.background]="col.soft" [style.color]="col.color"><i [class]="col.icon"></i></span>
+            <div class="source-title-text">
+              <span class="source-name">{{ col.title }}</span>
+              <span class="source-count">{{ sourceRows[col.key].length }} {{ sourceRows[col.key].length === 1 ? 'item com custo' : 'itens com custo' }}</span>
+            </div>
+          </div>
+          <div class="source-actions">
+            <a class="export-materials-btn"
+               [routerLink]="[col.route]"
+               pTooltip="Ver todos os registos da obra"
+               tooltipPosition="top">
+              <i class="pi pi-search"></i>
+            </a>
+            <button *ngIf="col.key === 'materials'"
+                    type="button"
+                    class="export-materials-btn"
+                    (click)="exportRequested.emit()"
+                    [disabled]="exporting"
+                    pTooltip="Exportar materiais para Excel"
+                    tooltipPosition="top">
+              <i class="pi" [ngClass]="exporting ? 'pi-spin pi-spinner' : 'pi-download'"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="source-summary">
+          <div class="source-real" [class.over]="totalActual(col.key) > totalBudgeted(col.key)">{{ fmtEUR(totalActual(col.key)) }}</div>
+          <div class="source-of">de {{ fmtEUR(totalBudgeted(col.key)) }} orçamentados</div>
+          <div class="source-meter">
+            <div class="source-meter-fill"
+                 [style.width.%]="meterPct(col.key)"
+                 [style.background]="totalActual(col.key) > totalBudgeted(col.key) ? 'oklch(0.62 0.18 25)' : col.color"></div>
+          </div>
+          <div class="source-meter-foot">
+            <span>{{ pctOf(totalActual(col.key), totalBudgeted(col.key)) }}% do orçamento</span>
+            <span *ngIf="totalActual(col.key) > totalBudgeted(col.key)" class="over-pill">
+              <i class="pi pi-exclamation-triangle"></i> Acima do orçamento
+            </span>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+
+    <div class="bars">
+      <div *ngFor="let it of visibleRows[col.key]; trackBy: trackByItem" class="item-row">
+        <div class="item-row-head">
+          <span class="item-name-wrap">
+            <span class="item-label" [title]="it.name">{{ it.name }}</span>
+            <a class="item-lupa"
+               [routerLink]="[col.route, it.budgetItemId]"
+               [queryParams]="{ name: it.name }"
+               pTooltip="Ver detalhes"
+               tooltipPosition="top">
+              <i class="pi pi-search"></i>
+            </a>
+          </span>
+          <span class="item-pct" [ngClass]="statusOf(it[col.key].actual, it[col.key].budgeted)">
+            {{ pctLabel(it[col.key].actual, it[col.key].budgeted) }}
+          </span>
+        </div>
+
+        <div class="item-bar">
+          <div class="item-bar-fill"
+               [style.width.%]="realWidthPct(it, col.key)"
+               [style.background]="barColor(it[col.key].actual, it[col.key].budgeted, col.color)"></div>
+        </div>
+
+        <div class="item-amounts">
+          <span><strong [class.over]="isOverrun(it[col.key].actual, it[col.key].budgeted)">{{ fmtEUR(it[col.key].actual) }}</strong> gastos</span>
+          <span>de {{ fmtEUR(it[col.key].budgeted) }}</span>
+        </div>
+      </div>
+
+      <div *ngIf="!sourceRows[col.key].length" class="empty-state small">
+        <i [class]="col.icon"></i>
+        <span>Sem custos nesta origem.</span>
+      </div>
+
+      <button *ngIf="sourceRows[col.key].length > sourceLimit"
+              type="button"
+              class="more-btn"
+              (click)="toggleSource(col.key)">
+        {{ expandedSources.has(col.key) ? 'Mostrar menos' : 'Mostrar todos (' + sourceRows[col.key].length + ')' }}
+      </button>
+    </div>
+  </p-card>
+</section>

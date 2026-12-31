@@ -1,0 +1,50 @@
+<p-card>
+  <p-table [value]="rows" styleClass="cost-table" [tableStyle]="{ 'min-width': '42rem' }">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Item do orçamento</th>
+        <th class="num">Materiais</th>
+        <th class="num">Mão-de-obra</th>
+        <th class="num">Serviços externos</th>
+        <th class="num">Indiretos</th>
+        <th class="num total-col">Total</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-row>
+      <tr [class.row-root]="row.level === 0">
+        <td class="item-cell" [style.padding-left.rem]="0.9 + row.level * 1.4">
+          <span class="item-num">{{ row.number }}</span>
+          <span class="item-name">{{ row.description }}</span>
+        </td>
+        <td class="num" [class.zero]="!row.materials">{{ cell(row.materials) }}</td>
+        <td class="num" [class.zero]="!row.labor">{{ cell(row.labor) }}</td>
+        <td class="num" [class.zero]="!row.externalServices">{{ cell(row.externalServices) }}</td>
+        <td class="num" [class.zero]="!row.indirect">{{ cell(row.indirect) }}</td>
+        <td class="num total-col">
+          <span class="total-val">{{ cell(row.subtotal) }}</span>
+          <span *ngIf="row.level === 0 && totals.subtotal > 0" class="share-bar">
+            <i [style.width.%]="sharePct(row)"></i>
+          </span>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+      <tr *ngIf="rows.length" class="row-total">
+        <td>Total da obra</td>
+        <td class="num">{{ cell(totals.materials) }}</td>
+        <td class="num">{{ cell(totals.labor) }}</td>
+        <td class="num">{{ cell(totals.externalServices) }}</td>
+        <td class="num">{{ cell(totals.indirect) }}</td>
+        <td class="num total-col">{{ cell(totals.subtotal) }}</td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td class="empty-cell" colspan="6">Sem custos lançados.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</p-card>

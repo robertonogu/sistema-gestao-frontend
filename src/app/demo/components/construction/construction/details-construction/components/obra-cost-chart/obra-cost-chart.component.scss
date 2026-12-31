@@ -1,0 +1,19 @@
+:host { display: contents; }
+
+.cost-pie-host {
+  position: relative; width: 100%; max-width: 560px; height: 380px; margin: 0 auto; overflow: hidden;
+}
+
+:host ::ng-deep .cost-pie-host p-chart {
+  display: block; width: 100%; height: 100%;
+}
+
+:host ::ng-deep .cost-pie-host p-chart > div {
+  width: 100%; height: 100%;
+}
+
+@media (max-width: 768px) {
+  .cost-pie-host {
+    height: 320px;
+  }
+}

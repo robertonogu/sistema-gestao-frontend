@@ -6,6 +6,8 @@ export const environment = {
   apiUrl: `http://${window.location.hostname}:8090`,
   googleMapsApiKey: secrets.googleMapsApiKey,
 
+  sentryDsn: '',
+
   httpOptions: {
     headers: new HttpHeaders({
       'Content-Type': 'application/json',
