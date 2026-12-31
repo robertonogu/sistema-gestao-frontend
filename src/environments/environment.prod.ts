@@ -10,6 +10,8 @@ export const environment = {
   apiUrl: 'https://sistema-gestao-api-production.up.railway.app',
   googleMapsApiKey: secrets.googleMapsApiKey,
 
+  sentryDsn: secrets.sentryDsn,
+
   httpOptions: {
     headers: new HttpHeaders({
       'Content-Type': 'application/json',

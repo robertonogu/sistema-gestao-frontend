@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ErrorHandler, Injectable, NgZone } from '@angular/core';
+import * as Sentry from '@sentry/angular';
 import { MessageService } from 'primeng/api';
 
 @Injectable()
@@ -11,7 +12,11 @@ export class UnhandledErrorHandler implements ErrorHandler {
     console.error(error);
 
     const cause = error?.rejection ?? error;
-    if (!(cause instanceof HttpErrorResponse) || cause.status === 401) return;
+    if (!(cause instanceof HttpErrorResponse)) {
+      Sentry.captureException(cause);
+      return;
+    }
+    if (cause.status === 401) return;
 
     const detail = cause.status === 0
       ? 'Sem ligação ao servidor.'
