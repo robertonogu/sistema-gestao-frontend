@@ -4,6 +4,7 @@ import { RowInput } from 'jspdf-autotable';
 import { euros, exportStatementPdf } from 'src/app/demo/service/statementPdf';
 import { OriginType, originGroupLabel } from 'src/app/demo/api/originType';
 import { CurrentAccountLogService, OriginBalance } from 'src/app/demo/service/queries/currentAccountLogService';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: './list-balances.component.html'
@@ -16,12 +17,11 @@ export class ListBalancesComponent implements OnInit {
   constructor(private currentAccountLogService: CurrentAccountLogService, private router: Router) { }
 
   ngOnInit(): void {
-    this.currentAccountLogService.getBalances().subscribe({
+    this.currentAccountLogService.getBalances().pipe(finalize(() => this.loading = false)).subscribe({
       next: (balances) => {
         this.balances = balances;
         this.loading = false;
-      },
-      error: () => this.loading = false
+      }
     });
   }
 

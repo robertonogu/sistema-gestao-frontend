@@ -4,6 +4,7 @@ import { ConfirmationService, LazyLoadEvent, MessageService } from 'primeng/api'
 import { Vehicle } from 'src/app/demo/api/vehicle';
 import { VehicleCost } from 'src/app/demo/api/vehicleCost';
 import { VehicleService } from 'src/app/demo/service/inventory/vehicle.service';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: './list-vehicles.component.html',
@@ -31,7 +32,7 @@ export class ListVehiclesComponent {
     this.currentPage = event.first / event.rows;
     this.pageSize = event.rows;
     
-    this.vehicleService.getVehicles(this.currentPage, this.pageSize).subscribe((vehicles) => {
+    this.vehicleService.getVehicles(this.currentPage, this.pageSize).pipe(finalize(() => this.loading = false)).subscribe((vehicles) => {
       this.vehicles = vehicles.objectList;
       this.totalRecords = vehicles.totalElements;
       console.log(this.vehicles)

@@ -25,6 +25,26 @@
                 </div>
             </div>
 
+			    <div *ngIf="compliance.length" class="surface-card border-1 surface-border border-round-xl mb-4 overflow-hidden">
+			        <div class="flex align-items-center gap-2 px-3 py-2 font-semibold" [ngClass]="overdueCount ? 'bg-red-50 text-red-900' : 'bg-yellow-50 text-yellow-900'">
+			            <i class="pi pi-calendar-times"></i>
+			            <span>Férias por marcar</span>
+			            <p-tag *ngIf="overdueCount" [value]="overdueCount + ' fora de prazo'" severity="danger" styleClass="ml-auto"></p-tag>
+			        </div>
+			        <div *ngFor="let row of compliance; let i = index" class="flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2 text-sm"
+			             [ngClass]="{ 'border-top-1 surface-border': i > 0 }">
+			            <span class="font-semibold">{{ row.employeeName }}</span>
+			            <span class="flex flex-wrap gap-2">
+			                <p-tag *ngIf="row.unmarkedDays > 0" [severity]="row.markOverdue ? 'danger' : 'warning'"
+			                       [value]="row.unmarkedDays + (row.unmarkedDays === 1 ? ' dia' : ' dias') + ' de ' + row.year + ' por marcar' + (row.markOverdue ? ', prazo terminou a ' : ', até ') + complianceDate(row.markDeadline)"></p-tag>
+			                <p-tag *ngIf="row.carriedOverRemaining > 0" severity="warning"
+			                       [value]="row.carriedOverRemaining + (row.carriedOverRemaining === 1 ? ' dia' : ' dias') + ' de ' + row.carriedOverFromYear + ' até ' + complianceDate(row.carriedOverDeadline)"></p-tag>
+			                <p-tag *ngIf="row.lostDays > 0" severity="danger"
+			                       [value]="'Perdeu ' + row.lostDays + (row.lostDays === 1 ? ' dia' : ' dias') + ' de ' + row.carriedOverFromYear"></p-tag>
+			            </span>
+			        </div>
+			    </div>
+
 			<p-table 
                 currentPageReportTemplate="{first} de {last} de {totalRecords} ausências"
                 [lazy]="true"

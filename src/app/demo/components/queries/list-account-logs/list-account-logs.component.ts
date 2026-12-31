@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { forkJoin } from 'rxjs';
+import { forkJoin, finalize } from 'rxjs';
 import { MessageService } from 'primeng/api';
 import { AccountLog } from 'src/app/demo/api/accountLogs';
 import { ObjectName } from 'src/app/demo/api/objectName';
@@ -81,7 +81,7 @@ export class ListAccountLogsComponent {
   private loadAccountLogs() {
     this.loading = true;
 
-    this.accountLogService.getAccountLogs(this.selectedAccount, this.currentPage, this.pageSize, this.filters).subscribe((accountLogs) => {
+    this.accountLogService.getAccountLogs(this.selectedAccount, this.currentPage, this.pageSize, this.filters).pipe(finalize(() => this.loading = false)).subscribe((accountLogs) => {
       this.accountLogs = accountLogs.objectList;
       this.totalRecords = accountLogs.totalElements;
 

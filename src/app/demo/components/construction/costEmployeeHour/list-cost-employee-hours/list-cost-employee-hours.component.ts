@@ -7,6 +7,7 @@ import { CostEmployeeHourCreation } from 'src/app/demo/data/model/costEmployeeHo
 import { ConstructionService } from 'src/app/demo/service/construction/constructionService';
 import { CostEmployeeHourService } from 'src/app/demo/service/construction/costEmployeeHourService';
 import { EmployeeService } from 'src/app/demo/service/people/employee.service';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: './list-cost-employee-hours.component.html',
@@ -44,7 +45,7 @@ export class ListCostEmployeeHoursComponent {
     this.currentPage = event.first / event.rows;
     this.pageSize = event.rows;
 
-    this.costEmployeeHourService.getCostEmployeeHours(this.currentPage, this.pageSize).subscribe((costEmployeeHours) => {
+    this.costEmployeeHourService.getCostEmployeeHours(this.currentPage, this.pageSize).pipe(finalize(() => this.loading = false)).subscribe((costEmployeeHours) => {
       this.costEmployeeHours = costEmployeeHours.objectList;
       this.totalRecords = costEmployeeHours.totalElements;
       this.loading = false;

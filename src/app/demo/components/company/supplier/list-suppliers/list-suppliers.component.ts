@@ -1,5 +1,5 @@
 import { Component, OnDestroy, ViewChild } from '@angular/core';
-import { Subject, Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
+import { Subject, Subscription, debounceTime, distinctUntilChanged, finalize } from 'rxjs';
 import { Table } from 'primeng/table';
 import { ConfirmationService, LazyLoadEvent, MessageService } from 'primeng/api';
 import { Supplier } from 'src/app/demo/api/supplier';
@@ -54,7 +54,7 @@ export class ListSuppliersComponent implements OnDestroy {
     this.currentPage = event.first / event.rows;
     this.pageSize = event.rows;
 
-    this.supplierService.getSuppliers(this.currentPage, this.pageSize, this.searchName).subscribe((suppliers) => {
+    this.supplierService.getSuppliers(this.currentPage, this.pageSize, this.searchName).pipe(finalize(() => this.loading = false)).subscribe((suppliers) => {
       this.suppliers = suppliers.objectList;
       this.totalRecords = suppliers.totalElements;
       this.loading = false;

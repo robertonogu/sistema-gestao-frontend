@@ -4,6 +4,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { Tool } from 'src/app/demo/api/tool';
 import { ToolStatus } from 'src/app/demo/data/enum/toolStatus';
 import { ToolService } from 'src/app/demo/service/inventory/tool.service';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: './list-tools.component.html',
@@ -33,7 +34,7 @@ export class ListToolsComponent {
     this.currentPage = event.first / event.rows;
     this.pageSize = event.rows;
 
-    this.toolService.getTools(this.currentPage, this.pageSize).subscribe((tools) => {
+    this.toolService.getTools(this.currentPage, this.pageSize).pipe(finalize(() => this.loading = false)).subscribe((tools) => {
       this.tools = tools.objectList;
       this.totalRecords = tools.totalElements;
       this.loading = false;

@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { WorkType } from '../../api/workType';
 import { environment } from 'src/environments/environment';
 import {
     AbsenceKind, AbsenceReport, MaterialRequest, MaterialRequestInput, MyHome, MyVacation, VacationPreview,
@@ -65,6 +66,10 @@ export class EmployeeAppService {
         formData.append('report', new Blob([JSON.stringify(toLocalDates({ absenceType, initialDate, finalDate }))], { type: 'application/json' }));
         if (attachment) formData.append('attachment', attachment);
         return this.http.post<AbsenceReport>(`${this.meUrl}/absenceReports`, formData);
+    }
+
+    getWorkTypes(): Observable<WorkType[]> {
+        return this.http.get<WorkType[]>(`${this.meUrl}/workTypes`);
     }
 
     getMaterialRequests(): Observable<MaterialRequest[]> {

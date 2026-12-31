@@ -3,6 +3,7 @@ import { ConfirmationService, LazyLoadEvent, MessageService } from 'primeng/api'
 import { CostEmployeeHour } from 'src/app/demo/api/costEmployeeHour';
 import { ExternalService } from 'src/app/demo/api/externalService';
 import { ExternalServiceService } from 'src/app/demo/service/construction/externalServiceService';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: './list-external-services.component.html',
@@ -27,7 +28,7 @@ export class ListExternalServicesComponent {
     this.currentPage = event.first / event.rows;
     this.pageSize = event.rows;
     
-    this.externalServiceService.getExternalServices(this.currentPage, this.pageSize).subscribe((externalServices) => {
+    this.externalServiceService.getExternalServices(this.currentPage, this.pageSize).pipe(finalize(() => this.loading = false)).subscribe((externalServices) => {
       this.externalServices = externalServices.objectList;
       this.totalRecords = externalServices.totalElements;
       this.loading = false;

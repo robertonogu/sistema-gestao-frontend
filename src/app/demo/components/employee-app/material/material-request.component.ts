@@ -13,11 +13,12 @@ import { InputTextModule } from 'primeng/inputtext';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { TagModule } from 'primeng/tag';
 import { ToastModule } from 'primeng/toast';
-import { MaterialNeededBy, MaterialRequest, MaterialStatus } from 'src/app/demo/api/employeeApp';
+import { MaterialLine, MaterialNeededBy, MaterialRequest, MaterialStatus } from 'src/app/demo/api/employeeApp';
 import { ConstructionNames } from 'src/app/demo/api/constructionNames';
 import { parseLocalDate } from 'src/app/demo/service/localDate.interceptor';
 import { EmployeeAppService } from 'src/app/demo/service/people/employeeApp.service';
 import { WorkLogSubmissionService } from 'src/app/demo/service/people/workLogSubmission.service';
+import { finalize } from 'rxjs';
 
 interface DraftLine {
   name: string;
@@ -97,12 +98,11 @@ export class MaterialRequestComponent implements OnInit {
 
   loadRequests(): void {
     this.loading = true;
-    this.employeeApp.getMaterialRequests().subscribe({
+    this.employeeApp.getMaterialRequests().pipe(finalize(() => this.loading = false)).subscribe({
       next: (requests) => {
         this.requests = requests;
         this.loading = false;
-      },
-      error: () => this.loading = false
+      }
     });
   }
 
@@ -250,15 +250,31 @@ export class MaterialRequestComponent implements OnInit {
   }
 
   info(request: MaterialRequest): string {
-    if (request.status === 'DELIVERED') {
-      const date = request.deliveredDate ? parseLocalDate(request.deliveredDate) : null;
-      const day = date ? `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}` : '';
-      const place = request.deliveryPlace === 'WAREHOUSE' ? 'no armazém' : 'na obra';
-      return `Entregue ${place}, ${day}`;
-    }
-    if (request.status === 'REJECTED') return `Recusado: ${request.rejectionReason ?? ''}`;
     const date = parseLocalDate(request.neededDate)!;
     const day = `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}`;
-    return `Para ${day}`;
+    const parts: string[] = [];
+    const ordered = request.lines.filter(line => line.status === 'ORDERED').length;
+    const delivered = request.lines.filter(line => line.status === 'DELIVERED').length;
+    const rejected = request.lines.filter(line => line.status === 'REJECTED').length;
+    if (ordered) parts.push(`${ordered} ${ordered === 1 ? 'encomendado' : 'encomendados'}`);
+    if (delivered) parts.push(`${delivered} ${delivered === 1 ? 'entregue' : 'entregues'}`);
+    if (rejected) parts.push(`${rejected} ${rejected === 1 ? 'recusado' : 'recusados'}`);
+    return parts.length ? `Para ${day}, ${parts.join(', ')}` : `Para ${day}`;
+  }
+
+  lineInfo(line: MaterialLine): string {
+    if (line.status === 'DELIVERED') {
+      const date = line.deliveredDate ? parseLocalDate(line.deliveredDate) : null;
+      const day = date ? `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}` : '';
+      const place = line.deliveryPlace === 'WAREHOUSE' ? 'no armazém' : 'na obra';
+      return `Entregue ${place}${day ? ', ' + day : ''}`;
+    }
+    if (line.status === 'REJECTED') return `Recusado: ${line.rejectionReason ?? ''}`;
+    if (line.status === 'ORDERED') return 'Encomendado';
+    return '';
+  }
+
+  canChange(request: MaterialRequest): boolean {
+    return request.lines.every(line => line.status === 'PENDING');
   }
 }

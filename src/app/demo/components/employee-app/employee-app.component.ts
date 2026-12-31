@@ -100,6 +100,11 @@ export class EmployeeAppComponent implements OnInit {
     return (this.authService.session?.name ?? '').split(' ')[0];
   }
 
+  get initials(): string {
+    const parts = (this.authService.session?.name ?? '').trim().split(/\s+/).filter(Boolean);
+    return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+  }
+
   get todayLabel(): string {
     const date = parseLocalDate(this.home?.today) ?? new Date();
     return `${WEEKDAYS_LONG[date.getDay()]}, ${date.getDate()} de ${MONTHS[date.getMonth()]}`;

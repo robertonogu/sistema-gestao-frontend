@@ -6,6 +6,7 @@ import { BudgetItem } from 'src/app/demo/api/budgetItem';
 import { ItemName } from 'src/app/demo/api/itemName';
 import { WorkLogDetail } from 'src/app/demo/data/model/workLogDetail.model';
 import { ConstructionService } from 'src/app/demo/service/construction/constructionService';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: './worklog-details.component.html'
@@ -88,7 +89,7 @@ export class WorkLogDetailsComponent implements OnInit {
       ? this.constructionService.getWorkLogDetails(this.budgetItemId, pageNo, this.pageSize, employeeId, subItemId)
       : this.constructionService.getConstructionWorkLogDetails(this.constructionId, pageNo, this.pageSize, employeeId, subItemId);
 
-    req.subscribe((res) => {
+    req.pipe(finalize(() => this.loading = false)).subscribe((res) => {
       this.workLogs = res.objectList;
       this.totalRecords = res.totalElements;
       this.totalHours = res.totalHours;

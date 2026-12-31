@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MessageService, PrimeNGConfig } from 'primeng/api';
+import { MessageService, PrimeNGConfig, TreeNode } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { CalendarModule } from 'primeng/calendar';
 import { DialogModule } from 'primeng/dialog';
@@ -12,10 +12,13 @@ import { Table, TableModule } from 'primeng/table';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
+import { TreeSelectModule } from 'primeng/treeselect';
 import { ToastModule } from 'primeng/toast';
-import { forkJoin } from 'rxjs';
-import { AbsenceKind, AbsenceReport, DeliveryPlace, MaterialRequest, RequestCounts, RequestHistoryItem, VacationRequest, WorkDay } from 'src/app/demo/api/employeeApp';
+import { forkJoin, finalize } from 'rxjs';
+import { AbsenceKind, AbsenceReport, DeliveryPlace, MaterialLine, MaterialRequest, RequestCounts, RequestHistoryItem, VacationRequest, WorkDay, WorkDayLine } from 'src/app/demo/api/employeeApp';
+import { BudgetItem } from 'src/app/demo/api/budgetItem';
 import { ItemName } from 'src/app/demo/api/itemName';
+import { ConstructionService } from 'src/app/demo/service/construction/constructionService';
 import { EmployeeService } from 'src/app/demo/service/people/employee.service';
 import { formatMinutes } from 'src/app/demo/service/hours';
 import { parseLocalDate } from 'src/app/demo/service/localDate.interceptor';
@@ -23,7 +26,7 @@ import { EmployeeRequestsService } from 'src/app/demo/service/people/employeeReq
 
 type RequestSection = 'days' | 'vacations' | 'reports' | 'materials';
 
-type RejectTarget = { kind: 'day' | 'vacation' | 'material', id: number, title: string, subtitle: string };
+type RejectTarget = { kind: 'day' | 'vacation' | 'material', id: number, lineId?: number, title: string, subtitle: string };
 
 const ABSENCE_LABELS: Record<AbsenceKind, string> = {
   VACATION: 'Férias',
@@ -42,7 +45,7 @@ const UNIT_LABELS: Record<string, string> = { KG: 'kg', OZ: 'oz', M2: 'm²', M3:
 @Component({
   selector: 'app-employee-requests',
   standalone: true,
-  imports: [CommonModule, FormsModule, ButtonModule, CalendarModule, DialogModule, DropdownModule, InputTextareaModule, InputTextModule, SelectButtonModule, TableModule, TagModule, ToastModule, TooltipModule],
+  imports: [CommonModule, FormsModule, ButtonModule, CalendarModule, DialogModule, DropdownModule, InputTextareaModule, InputTextModule, SelectButtonModule, TableModule, TagModule, ToastModule, TooltipModule, TreeSelectModule],
   providers: [MessageService],
   templateUrl: './employee-requests.component.html',
   styles: [`
@@ -58,6 +61,9 @@ export class EmployeeRequestsComponent implements OnInit {
   vacations: VacationRequest[] = [];
   reports: AbsenceReport[] = [];
   materials: MaterialRequest[] = [];
+  budgetTrees: Record<number, TreeNode[]> = {};
+  assignments: Record<number, TreeNode | null> = {};
+  private loadingTrees = new Set<number>();
   working = false;
   counts: RequestCounts = { days: 0, vacations: 0, reports: 0, materials: 0 };
   active: RequestSection = 'days';
@@ -98,12 +104,12 @@ export class EmployeeRequestsComponent implements OnInit {
   rejectSubmitted = false;
 
   deliverDialog = false;
-  delivering: MaterialRequest | null = null;
+  delivering: { request: MaterialRequest, line: MaterialLine } | null = null;
   deliveryPlace: DeliveryPlace = 'WAREHOUSE';
   deliveryDate: Date = new Date();
   readonly placeOptions = [{ label: 'No armazém', value: 'WAREHOUSE' }, { label: 'Na obra', value: 'CONSTRUCTION' }];
 
-  constructor(private requests: EmployeeRequestsService, private employeeService: EmployeeService, private messageService: MessageService, private primengConfig: PrimeNGConfig) { }
+  constructor(private requests: EmployeeRequestsService, private employeeService: EmployeeService, private constructionService: ConstructionService, private messageService: MessageService, private primengConfig: PrimeNGConfig) { }
 
   ngOnInit(): void {
     this.primengConfig.setTranslation({
@@ -142,6 +148,7 @@ export class EmployeeRequestsComponent implements OnInit {
       next: (result) => {
         ({ days: this.days, vacations: this.vacations, reports: this.reports, materials: this.materials, counts: this.counts } = result);
         this.loading = false;
+        this.prepareAssignments();
         if (this.firstLoad) {
           this.firstLoad = false;
           this.active = this.sections.find(section => this.count(section.key) > 0)?.key ?? 'days';
@@ -289,8 +296,58 @@ export class EmployeeRequestsComponent implements OnInit {
     return unit ? UNIT_LABELS[unit] ?? unit.toLowerCase() : '';
   }
 
+  private prepareAssignments(): void {
+    const ids = new Set<number>();
+    this.days.forEach(day => day.lines.forEach(line => ids.add(line.constructionId)));
+    ids.forEach(constructionId => {
+      if (this.budgetTrees[constructionId]) this.fillAssignments(constructionId);
+      else if (!this.loadingTrees.has(constructionId)) {
+        this.loadingTrees.add(constructionId);
+        this.constructionService.getBudgetItemsForConstruction(constructionId).pipe(finalize(() => this.loadingTrees.delete(constructionId))).subscribe({
+          next: (items) => {
+            this.budgetTrees[constructionId] = this.toNodes(items);
+            this.loadingTrees.delete(constructionId);
+            this.fillAssignments(constructionId);
+          }
+        });
+      }
+    });
+  }
+
+  private fillAssignments(constructionId: number): void {
+    this.days.forEach(day => day.lines.forEach(line => {
+      const id = line.workLogSubmissionId!;
+      if (line.constructionId !== constructionId || this.assignments[id]) return;
+      const wanted = line.budgetItemId ?? line.suggestedBudgetItemId;
+      this.assignments[id] = wanted ? this.findNode(this.budgetTrees[constructionId], wanted) ?? null : null;
+    }));
+  }
+
+  private toNodes(items: BudgetItem[]): TreeNode[] {
+    return items.map(item => ({ key: String(item.id), label: item.name, data: item.id, children: item.children?.length ? this.toNodes(item.children) : undefined }));
+  }
+
+  private findNode(nodes: TreeNode[], id: number): TreeNode | undefined {
+    for (const node of nodes) {
+      if (node.data === id) return node;
+      const found = node.children ? this.findNode(node.children, id) : undefined;
+      if (found) return found;
+    }
+    return undefined;
+  }
+
+  unassigned(day: WorkDay): number {
+    return day.lines.filter(line => !this.assignments[line.workLogSubmissionId!]).length;
+  }
+
+  isSuggested(line: WorkDayLine): boolean {
+    return !line.budgetItemId && !!line.suggestedBudgetItemId && this.assignments[line.workLogSubmissionId!]?.data === line.suggestedBudgetItemId;
+  }
+
   approveDay(day: WorkDay): void {
-    this.run(this.requests.approveDay(day.workDayId), 'Dia aprovado', 'As horas passaram para o Mapa de Tempos.');
+    if (this.unassigned(day)) return;
+    const assignments = day.lines.map(line => ({ lineId: line.workLogSubmissionId!, budgetItemId: this.assignments[line.workLogSubmissionId!]!.data as number }));
+    this.run(this.requests.approveDay(day.workDayId, assignments), 'Dia aprovado', 'As horas passaram para o Mapa de Tempos.');
   }
 
   approveVacation(request: VacationRequest): void {
@@ -301,8 +358,17 @@ export class EmployeeRequestsComponent implements OnInit {
     this.run(this.requests.reviewReport(report.absenceReportId, justified), justified ? 'Falta justificada' : 'Falta injustificada', 'A ausência ficou registada.');
   }
 
-  orderMaterial(request: MaterialRequest): void {
-    this.run(this.requests.orderMaterial(request.materialRequestId), 'Pedido encomendado', 'O funcionário vê o novo estado.');
+  lineInfo(line: MaterialLine): string {
+    if (line.status === 'DELIVERED') {
+      const place = line.deliveryPlace === 'WAREHOUSE' ? 'no armazém' : 'na obra';
+      return `Entregue ${place}${line.deliveredDate ? ', ' + this.date(line.deliveredDate) : ''}`;
+    }
+    if (line.status === 'REJECTED') return `Recusado: ${line.rejectionReason ?? ''}`;
+    return '';
+  }
+
+  orderMaterial(request: MaterialRequest, line: MaterialLine): void {
+    this.run(this.requests.orderMaterial(request.materialRequestId, line.materialRequestLineId), 'Material encomendado', 'O funcionário vê o novo estado.');
   }
 
   openReject(target: RejectTarget): void {
@@ -315,16 +381,16 @@ export class EmployeeRequestsComponent implements OnInit {
   confirmReject(): void {
     this.rejectSubmitted = true;
     if (!this.rejecting || !this.rejectionReason.trim()) return;
-    const { kind, id } = this.rejecting;
+    const { kind, id, lineId } = this.rejecting;
     const reason = this.rejectionReason.trim();
     const call = kind === 'day' ? this.requests.rejectDay(id, reason)
       : kind === 'vacation' ? this.requests.rejectVacation(id, reason)
-      : this.requests.rejectMaterial(id, reason);
+      : this.requests.rejectMaterial(id, lineId!, reason);
     this.run(call, 'Recusado', 'O funcionário vê o motivo na app.', () => this.rejectDialog = false);
   }
 
-  openDeliver(request: MaterialRequest): void {
-    this.delivering = request;
+  openDeliver(request: MaterialRequest, line: MaterialLine): void {
+    this.delivering = { request, line };
     this.deliveryPlace = 'WAREHOUSE';
     this.deliveryDate = new Date();
     this.deliverDialog = true;
@@ -332,7 +398,7 @@ export class EmployeeRequestsComponent implements OnInit {
 
   confirmDeliver(): void {
     if (!this.delivering) return;
-    this.run(this.requests.deliverMaterial(this.delivering.materialRequestId, this.deliveryPlace, this.deliveryDate),
+    this.run(this.requests.deliverMaterial(this.delivering.request.materialRequestId, this.delivering.line.materialRequestLineId, this.deliveryPlace, this.deliveryDate),
       'Marcado como entregue', 'O funcionário vê onde ficou o material.', () => this.deliverDialog = false);
   }
 

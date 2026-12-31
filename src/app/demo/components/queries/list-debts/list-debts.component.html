@@ -78,7 +78,7 @@
                             ></button>
                         </td>
                         <td class="font-semibold">{{ group.origin }}</td>
-                        <td>{{ group.expenses.length }}</td>
+                        <td>{{ group.documents }}</td>
                         <td class="text-red-600 font-semibold">{{ group.totalDebt | number: '1.2-2' }} €</td>
                     </tr>
                 </ng-template>
@@ -87,7 +87,9 @@
                     <tr>
                         <td colspan="4" class="p-0">
                             <div class="px-3 py-2 surface-ground">
-                                <p-table [value]="group.expenses" styleClass="p-datatable-striped p-datatable-sm">
+                                <p-table [value]="group.expenses" styleClass="p-datatable-striped p-datatable-sm"
+                                    [lazy]="true" (onLazyLoad)="loadDocuments(group, $event)" [totalRecords]="group.documents"
+                                    [paginator]="group.documents > documentsPerPage" [rows]="documentsPerPage">
                                     <ng-template pTemplate="header">
                                         <tr>
                                             <th>Data Limite</th>

@@ -25,9 +25,12 @@
                     </div>
                     <p-progressBar [value]="bucketPercent(vacation.carriedOver)" [showValue]="false" [style]="{ height: '0.4rem' }"></p-progressBar>
                     <div class="flex justify-content-between align-items-center mt-2 text-sm">
-                        <span style="color: #78350F">Marcar até <b>{{ formatDate(vacation.carriedOver.deadline) }}</b></span>
+                        <span style="color: #78350F">Gozar até <b>{{ formatDate(vacation.carriedOver.deadline) }}</b></span>
                         <p-tag *ngIf="vacation.carriedOver.remaining > 0 && vacation.carriedOver.daysToDeadline > 0"
                                [value]="'Faltam ' + vacation.carriedOver.daysToDeadline + ' dias'" severity="warning"></p-tag>
+                    </div>
+                    <div *ngIf="vacation.carriedOver.lostDays > 0" class="text-sm mt-2 font-semibold text-red-700">
+                        <i class="pi pi-exclamation-triangle mr-1"></i>O prazo terminou: perdeu {{ vacation.carriedOver.lostDays }} {{ vacation.carriedOver.lostDays === 1 ? 'dia' : 'dias' }}.
                     </div>
                 </div>
 
@@ -37,12 +40,20 @@
                         <span><b class="text-xl">{{ vacation.current.remaining }}</b> de {{ vacation.current.total }}</span>
                     </div>
                     <p-progressBar [value]="bucketPercent(vacation.current)" [showValue]="false" [style]="{ height: '0.4rem' }"></p-progressBar>
-                    <div class="text-600 text-sm mt-2">Marcar até {{ formatDate(vacation.current.deadline) }}</div>
+                    <div *ngIf="vacation.current.markDeadline" class="flex justify-content-between align-items-center mt-2 text-sm">
+                        <span class="text-600">Marcar até <b>{{ formatDate(vacation.current.markDeadline) }}</b></span>
+                        <p-tag *ngIf="vacation.current.remaining > 0 && vacation.current.markOverdue" value="Prazo ultrapassado" severity="danger"></p-tag>
+                        <p-tag *ngIf="vacation.current.remaining > 0 && !vacation.current.markOverdue" [value]="'Faltam ' + daysUntil(vacation.current.markDeadline) + ' dias'" severity="warning"></p-tag>
+                    </div>
+                    <div class="text-600 text-sm mt-1">Gozar até <b>{{ formatDate(vacation.current.deadline) }}</b></div>
+                    <div *ngIf="vacation.current.markOverdue" class="text-sm mt-2 font-semibold text-red-700">
+                        <i class="pi pi-exclamation-triangle mr-1"></i>Já devia ter marcado estes {{ vacation.current.remaining }} {{ vacation.current.remaining === 1 ? 'dia' : 'dias' }}. Marque-os já.
+                    </div>
                 </div>
 
                 <div class="flex gap-2 align-items-start mt-3 text-600 text-xs">
                     <i class="pi pi-info-circle mt-1"></i>
-                    <span>Ao pedir férias, a app usa primeiro os dias do ano anterior, que têm prazo mais curto.</span>
+                    <span>Ao pedir férias, a app usa primeiro os dias do ano anterior, que têm prazo mais curto. É obrigatório marcar as férias de cada ano até 30 de abril desse ano, e gozar as do ano anterior até 30 de abril.</span>
                 </div>
             </div>
 
@@ -80,7 +91,7 @@
         <div class="field">
             <label class="font-semibold">Datas</label>
             <p-calendar [(ngModel)]="vacationRange" selectionMode="range" dateFormat="dd/mm/yy" [minDate]="today" [maxDate]="maxDate" [touchUI]="true" appendTo="body"
-                        [readonlyInput]="true" [showIcon]="true" [iconDisplay]="'input'" placeholder="Escolha o primeiro e o último dia"
+                        [readonlyInput]="true" [showIcon]="true" [iconDisplay]="'input'"
                         (onSelect)="onVacationRangeChange()" (onClearClick)="onVacationRangeChange()"></p-calendar>
         </div>
         <div *ngIf="previewing" class="text-600 text-sm mb-2"><i class="pi pi-spin pi-spinner mr-1"></i>A calcular...</div>
@@ -99,14 +110,13 @@
     <div class="p-fluid">
         <div class="field">
             <label class="font-semibold">Tipo de falta</label>
-            <p-dropdown [(ngModel)]="absenceType" [options]="absenceTypes" optionLabel="label" optionValue="value"
-                        placeholder="Escolha o tipo" appendTo="body"
+            <p-dropdown [(ngModel)]="absenceType" [options]="absenceTypes" optionLabel="label" optionValue="value" appendTo="body"
                         [ngClass]="{ 'ng-invalid ng-dirty': absenceSubmitted && !absenceType }"></p-dropdown>
         </div>
         <div class="field">
             <label class="font-semibold">Dia ou período</label>
             <p-calendar [(ngModel)]="absenceRange" selectionMode="range" dateFormat="dd/mm/yy" [touchUI]="true" [readonlyInput]="true" appendTo="body"
-                        [showIcon]="true" [iconDisplay]="'input'" placeholder="Escolha o dia (ou o primeiro e o último)"
+                        [showIcon]="true" [iconDisplay]="'input'"
                         [ngClass]="{ 'ng-invalid ng-dirty': absenceSubmitted && !absenceRange }"></p-calendar>
         </div>
         <div class="field">

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { forkJoin } from 'rxjs';
+import { forkJoin, finalize } from 'rxjs';
 import { MessageService } from 'primeng/api';
 import { AccountLog } from 'src/app/demo/api/accountLogs';
 import { MovementType } from 'src/app/demo/data/enum/movementType';
@@ -54,7 +54,7 @@ export class ListCashLogsComponent {
     this.pageSize = event.rows;
     this.filters = this.buildFilters(event.filters);
 
-    this.accountLogService.getCashAccountLogs(this.currentPage, this.pageSize, this.filters).subscribe((accountLogs) => {
+    this.accountLogService.getCashAccountLogs(this.currentPage, this.pageSize, this.filters).pipe(finalize(() => this.loading = false)).subscribe((accountLogs) => {
       this.accountLogs = accountLogs.objectList;
       this.totalRecords = accountLogs.totalElements;
       if (this.currentPage === 0) {

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ExpenseInDebt } from '../../api/expenseInDebt';
+import { ExpenseInDebt, OriginDebt } from '../../api/expenseInDebt';
 import { environment } from 'src/environments/environment';
 import { ObjectList } from '../../api/objectList';
 import { ExpenseCreation } from '../../data/model/expenseCreation.model';
@@ -79,9 +79,12 @@ export class ExpenseService {
         return this.http.get<ExpenseItemName[]>(this.usedItemNamesUrl);
     }
 
-    getExpensesInDebt(currentPage: number, pageSize: number) : Observable<ExpenseInDebt[]> {
-        let url = this.expensesInDebtUrl + "?pageNo=" + currentPage + "&pageSize=" + pageSize + "&sortBy=paymentDeadline&sortDirection=DESC";
-        return this.http.get<ExpenseInDebt[]>(url);
+    getDebtsByOrigin() : Observable<OriginDebt[]> {
+        return this.http.get<OriginDebt[]>(`${this.expensesInDebtUrl}/summary`);
+    }
+
+    getExpensesInDebtPage(originId: number, pageNo: number, pageSize: number) : Observable<{ objectList: ExpenseInDebt[]; totalElements: number }> {
+        return this.http.get<{ objectList: ExpenseInDebt[]; totalElements: number }>(`${this.expensesInDebtUrl}/${originId}/page?pageNo=${pageNo}&pageSize=${pageSize}`);
     }
 
     getExpensesFromOrigin(originId: number) : Observable<ExpenseInDebt[]> {

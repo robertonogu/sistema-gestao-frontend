@@ -5,6 +5,7 @@ import { Sale } from 'src/app/demo/api/sale';
 import { SaleService } from 'src/app/demo/service/transactions/saleService';
 import { ClientService } from 'src/app/demo/service/company/clientService';
 import { ItemName } from 'src/app/demo/api/itemName';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: './list-sales.component.html',
@@ -58,7 +59,7 @@ export class ListSalesComponent implements OnInit {
     const { dateFrom, dateTo } = this.dateRange(event.filters);
     const clientId = this.filterValue(event.filters, 'client');
 
-    this.saleService.getSales(this.currentPage, this.pageSize, dateFrom, dateTo, clientId).subscribe((sales) => {
+    this.saleService.getSales(this.currentPage, this.pageSize, dateFrom, dateTo, clientId).pipe(finalize(() => this.loading = false)).subscribe((sales) => {
       this.sales = sales.objectList;
       this.totalRecords = sales.totalElements;
       this.netValue = sales.netValue;

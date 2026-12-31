@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable, Subject, tap } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { ObjectList } from '../../api/objectList';
-import { AbsenceReport, DeliveryPlace, MaterialRequest, RequestCounts, VacationRequest, WorkDay } from '../../api/employeeApp';
+import { AbsenceReport, DeliveryPlace, MaterialRequest, RequestCounts, VacationCompliance, VacationRequest, WorkDay } from '../../api/employeeApp';
 
 @Injectable({
     providedIn: 'root'
@@ -38,12 +38,16 @@ export class EmployeeRequestsService {
         return this.http.get<WorkDay[]>(`${this.url}/workDays/pending`);
     }
 
-    approveDay(id: number): Observable<WorkDay> {
-        return this.http.post<WorkDay>(`${this.url}/workDays/${id}/approve`, null).pipe(tap(() => this.changed.next()));
+    approveDay(id: number, assignments: { lineId: number; budgetItemId: number }[]): Observable<WorkDay> {
+        return this.http.post<WorkDay>(`${this.url}/workDays/${id}/approve`, { assignments }, environment.httpOptions).pipe(tap(() => this.changed.next()));
     }
 
     rejectDay(id: number, reason: string): Observable<WorkDay> {
         return this.http.post<WorkDay>(`${this.url}/workDays/${id}/reject`, { reason }, environment.httpOptions).pipe(tap(() => this.changed.next()));
+    }
+
+    vacationCompliance(): Observable<VacationCompliance[]> {
+        return this.http.get<VacationCompliance[]>(`${this.url}/vacationRequests/compliance`);
     }
 
     pendingVacations(): Observable<VacationRequest[]> {
@@ -70,15 +74,15 @@ export class EmployeeRequestsService {
         return this.http.get<MaterialRequest[]>(`${this.url}/materialRequests/open`);
     }
 
-    orderMaterial(id: number): Observable<MaterialRequest> {
-        return this.http.post<MaterialRequest>(`${this.url}/materialRequests/${id}/order`, null).pipe(tap(() => this.changed.next()));
+    orderMaterial(id: number, lineId: number): Observable<MaterialRequest> {
+        return this.http.post<MaterialRequest>(`${this.url}/materialRequests/${id}/lines/${lineId}/order`, null).pipe(tap(() => this.changed.next()));
     }
 
-    deliverMaterial(id: number, place: DeliveryPlace, date: Date): Observable<MaterialRequest> {
-        return this.http.post<MaterialRequest>(`${this.url}/materialRequests/${id}/deliver`, { place, date }, environment.httpOptions).pipe(tap(() => this.changed.next()));
+    deliverMaterial(id: number, lineId: number, place: DeliveryPlace, date: Date): Observable<MaterialRequest> {
+        return this.http.post<MaterialRequest>(`${this.url}/materialRequests/${id}/lines/${lineId}/deliver`, { place, date }, environment.httpOptions).pipe(tap(() => this.changed.next()));
     }
 
-    rejectMaterial(id: number, reason: string): Observable<MaterialRequest> {
-        return this.http.post<MaterialRequest>(`${this.url}/materialRequests/${id}/reject`, { reason }, environment.httpOptions).pipe(tap(() => this.changed.next()));
+    rejectMaterial(id: number, lineId: number, reason: string): Observable<MaterialRequest> {
+        return this.http.post<MaterialRequest>(`${this.url}/materialRequests/${id}/lines/${lineId}/reject`, { reason }, environment.httpOptions).pipe(tap(() => this.changed.next()));
     }
 }

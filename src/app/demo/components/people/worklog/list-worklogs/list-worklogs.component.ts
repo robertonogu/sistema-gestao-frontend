@@ -10,6 +10,7 @@ import { WorkLogCreation } from 'src/app/demo/data/model/worklogCreation.model';
 import { ConstructionService } from 'src/app/demo/service/construction/constructionService';
 import { EmployeeService } from 'src/app/demo/service/people/employee.service';
 import { WorkLogService } from 'src/app/demo/service/people/workLogService';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: './list-worklogs.component.html',
@@ -93,7 +94,7 @@ export class ListWorkLogsComponent implements OnInit {
     }
     this.filterEmployee = employeeId;
 
-    this.workLogService.getWorkLogs(this.currentPage, this.pageSize, { constructionId, budgetItemId, employeeId }).subscribe((workLogs) => {
+    this.workLogService.getWorkLogs(this.currentPage, this.pageSize, { constructionId, budgetItemId, employeeId }).pipe(finalize(() => this.loading = false)).subscribe((workLogs) => {
       this.workLogs = workLogs.objectList;
       this.totalRecords = workLogs.totalElements;
       this.loading = false;

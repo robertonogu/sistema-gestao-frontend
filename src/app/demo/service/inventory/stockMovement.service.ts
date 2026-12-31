@@ -42,8 +42,9 @@ export class StockMovementService {
         return this.http.post<any>(this.stockMovementsUrl + "/out", stockExit);
     }
 
-    getStockAsOfDate(date: string, currentPage: number, pageSize: number, filters?: StockMovementFilters) : Observable<ObjectList> {
+    getStockAsOfDate(date: string, currentPage: number, pageSize: number, filters?: StockMovementFilters, search?: string) : Observable<ObjectList> {
         let url = this.stockMovementsUrl + "/stock/date?date=" + date + "&pageNo=" + currentPage + "&pageSize=" + pageSize + this.filtersQuery(filters);
+        if (search?.trim()) url += "&search=" + encodeURIComponent(search.trim());
         return this.http.get<ObjectList>(url);
     }
 

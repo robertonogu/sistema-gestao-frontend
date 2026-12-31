@@ -60,24 +60,32 @@ export class CreateVehicleComponent {
   }
 
   newVehicle() {
+    if (!this.registration?.trim()) {
+      this.messageService.add({ severity: 'error', summary: 'Erro', detail: 'Indique a matrícula.' });
+      return;
+    }
+
     this.vehicle = { vehicleType: this.selectedVehicleType, registration: this.registration, registrationDate: this.registrationDate, inspectionDate: this.inspectionDate, insuranceDate: this.insuranceDate, insurancePeriodicity: this.selectedInsurancePeriodicity, valueKilometer: this.valueKilometer } as VehicleCreation;
 
     if (this.editingVehicleId) {
-      this.vehicleService.updateVehicle(this.editingVehicleId, this.vehicle).subscribe(() => {
-        this.messageService.add({ severity: 'success', summary: 'Sucesso', detail: 'Viatura atualizada com sucesso.' });
+      this.vehicleService.updateVehicle(this.editingVehicleId, this.vehicle).subscribe({
+        next: () => this.messageService.add({ severity: 'success', summary: 'Sucesso', detail: 'Viatura atualizada com sucesso.' }),
+        error: (err) => this.showError(err, 'Não foi possível atualizar a viatura.')
       });
       return;
     }
 
-    if (this.vehicle != null) {
-      this.vehicleService.createVehicle(this.vehicle).subscribe(newVehicleCost => {
-        this.messageService.add({ severity: 'success', summary: 'Sucesso', detail: 'Veículo adicionado com sucesso.' });
+    this.vehicleService.createVehicle(this.vehicle).subscribe({
+      next: () => {
+        this.messageService.add({ severity: 'success', summary: 'Sucesso', detail: 'Viatura adicionada com sucesso.' });
         this.resetForm();
-      })
-    }
-    else {
-      this.messageService.add({ severity: 'error', summary: 'Erro', detail: 'Existem campos por preencher.' });
-    }
+      },
+      error: (err) => this.showError(err, 'Não foi possível adicionar a viatura.')
+    });
+  }
+
+  private showError(err: any, fallback: string): void {
+    this.messageService.add({ severity: 'error', summary: 'Erro', detail: err?.error?.message ?? fallback });
   }
 
   private resetForm(): void {

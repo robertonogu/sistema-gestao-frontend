@@ -4,6 +4,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { Account } from 'src/app/demo/api/account';
 import { AccountCreation } from 'src/app/demo/data/model/accountCreation.model';
 import { AccountService } from 'src/app/demo/service/company/accountService';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: './list-accounts.component.html',
@@ -39,7 +40,7 @@ export class ListAccountsComponent {
     this.currentPage = event.first / event.rows;
     this.pageSize = event.rows;
 
-    this.accountService.getAccounts(this.currentPage, this.pageSize).subscribe((accounts) => {
+    this.accountService.getAccounts(this.currentPage, this.pageSize).pipe(finalize(() => this.loading = false)).subscribe((accounts) => {
       this.accounts = accounts.objectList;
       this.totalRecords = accounts.totalElements;
       this.loading = false;

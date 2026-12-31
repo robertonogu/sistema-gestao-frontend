@@ -5,6 +5,7 @@ import { Revenue } from 'src/app/demo/api/revenue';
 import { PaymentMethod } from 'src/app/demo/data/enum/paymentMethod';
 import { RevenueType } from 'src/app/demo/data/enum/revenueType';
 import { RevenueService } from 'src/app/demo/service/transactions/revenueService';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: './list-revenues.component.html',
@@ -52,7 +53,7 @@ export class ListRevenuesComponent {
     
     const { dateFrom, dateTo } = this.dateRange(event.filters);
 
-    this.revenueService.getRevenues(this.currentPage, this.pageSize, dateFrom, dateTo).subscribe((revenues) => {
+    this.revenueService.getRevenues(this.currentPage, this.pageSize, dateFrom, dateTo).pipe(finalize(() => this.loading = false)).subscribe((revenues) => {
       this.revenues = revenues.revenueList;
       this.totalRecords = revenues.totalElements;
       this.totalValue = revenues.totalValue;

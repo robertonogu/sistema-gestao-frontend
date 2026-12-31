@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ErrorHandler } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription, debounceTime, forkJoin } from 'rxjs';
 import { SubCategoryType } from 'src/app/demo/data/enum/subCategoryType';
@@ -43,6 +43,7 @@ export class VehicleDashboardComponent implements OnInit, OnDestroy {
 
   loading = true;
   notFound = false;
+  loadFailed = false;
 
   vehicle: any;
   vehicleTypeLabel = '';
@@ -73,7 +74,8 @@ export class VehicleDashboardComponent implements OnInit, OnDestroy {
     private router: Router,
     private vehicleService: VehicleService,
     private vehicleExpenseService: VehicleExpenseService,
-    private layoutService: LayoutService
+    private layoutService: LayoutService,
+    private errorHandler: ErrorHandler
   ) {
     this.subscription = this.layoutService.configUpdate$
       .pipe(debounceTime(25))
@@ -101,9 +103,11 @@ export class VehicleDashboardComponent implements OnInit, OnDestroy {
         this.initCharts();
         this.loading = false;
       },
-      error: () => {
+      error: (error) => {
         this.notFound = true;
+        this.loadFailed = error.status !== 404;
         this.loading = false;
+        if (this.loadFailed) this.errorHandler.handleError(error);
       }
     });
   }

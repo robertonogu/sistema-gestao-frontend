@@ -1,7 +1,7 @@
 ﻿import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ConfirmationService, LazyLoadEvent, MessageService } from 'primeng/api';
-import { Subscription, debounceTime } from 'rxjs';
+import { Subscription, debounceTime, finalize } from 'rxjs';
 import { Sale } from 'src/app/demo/api/sale';
 import { SaleService } from 'src/app/demo/service/transactions/saleService';
 import { LayoutService } from 'src/app/layout/service/app.layout.service';
@@ -50,7 +50,7 @@ export class BankingDashboardComponent implements OnInit, OnDestroy {
         this.currentPage = event.first / event.rows;
         this.pageSize = event.rows;
         
-        this.saleService.getSales(this.currentPage, this.pageSize).subscribe((sales) => {
+        this.saleService.getSales(this.currentPage, this.pageSize).pipe(finalize(() => this.loading = false)).subscribe((sales) => {
           this.sales = sales.objectList;
           this.totalRecords = sales.totalElements;
           this.loading = false;

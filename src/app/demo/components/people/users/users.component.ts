@@ -5,6 +5,7 @@ import { ItemName } from 'src/app/demo/api/itemName';
 import { AuthService } from 'src/app/demo/service/auth/auth.service';
 import { UserService } from 'src/app/demo/service/auth/user.service';
 import { EmployeeService } from 'src/app/demo/service/people/employee.service';
+import { finalize } from 'rxjs';
 
 @Component({
   templateUrl: './users.component.html',
@@ -52,13 +53,12 @@ export class UsersComponent implements OnInit {
 
   loadUsers(): void {
     this.loading = true;
-    this.userService.getUsers().subscribe({
+    this.userService.getUsers().pipe(finalize(() => this.loading = false)).subscribe({
       next: (users) => {
         this.users = users;
         this.updateEmployeesWithoutUser();
         this.loading = false;
-      },
-      error: () => this.loading = false
+      }
     });
   }
 

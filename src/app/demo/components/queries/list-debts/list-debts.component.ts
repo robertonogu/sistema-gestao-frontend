@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { TableFilterEvent } from 'primeng/table';
 import { RowInput } from 'jspdf-autotable';
 import { euros, exportStatementPdf } from 'src/app/demo/service/statementPdf';
-import { ExpenseInDebt } from 'src/app/demo/api/expenseInDebt';
+import { ExpenseInDebt, OriginDebt } from 'src/app/demo/api/expenseInDebt';
 import { ORIGIN_GROUP_ORDER, OriginType, originGroupLabel } from 'src/app/demo/api/originType';
 import { ExpenseService } from 'src/app/demo/service/transactions/expense.service';
 
@@ -11,8 +11,9 @@ export interface DebtsByOrigin {
   originId: number;
   origin: string;
   originType: OriginType | null;
-  expenses: ExpenseInDebt[];
+  documents: number;
   totalDebt: number;
+  expenses: ExpenseInDebt[];
 }
 
 @Component({
@@ -22,12 +23,9 @@ export interface DebtsByOrigin {
 
 export class ListDebtsComponent {
 
-  expensesInDebt!: ExpenseInDebt[];
   debtsByOrigin: DebtsByOrigin[] = [];
   expandedRows: { [originId: number]: boolean } = {};
-  totalRecords: number = 0;
-  pageSize: number = 5;
-  currentPage: number = 0;
+  readonly documentsPerPage = 10;
   totalInDebt: number = 0;
   now = new Date();
 
@@ -36,12 +34,18 @@ export class ListDebtsComponent {
   originOptions: { label: string; items: { label: string; value: number }[] }[] = [];
 
   ngOnInit(): void {
-    this.expenseService.getExpensesInDebt(this.currentPage, this.pageSize).subscribe((expensesInDebt) => {
-      this.expensesInDebt = expensesInDebt;
-      this.debtsByOrigin = this.groupByOrigin(expensesInDebt);
+    this.expenseService.getDebtsByOrigin().subscribe((debts) => {
+      this.debtsByOrigin = this.sortByType(debts);
       this.expandedRows = {};
       this.originOptions = this.buildOriginOptions(this.debtsByOrigin);
       this.updateTotal(this.debtsByOrigin);
+    });
+  }
+
+  loadDocuments(group: DebtsByOrigin, event: any) {
+    const rows = event.rows ?? this.documentsPerPage;
+    this.expenseService.getExpensesInDebtPage(group.originId, (event.first ?? 0) / rows, rows).subscribe((page) => {
+      group.expenses = page.objectList;
     });
   }
 
@@ -76,19 +80,11 @@ export class ListDebtsComponent {
       .filter(option => option.items.length);
   }
 
-  private groupByOrigin(expenses: ExpenseInDebt[]): DebtsByOrigin[] {
-    const groups = new Map<number, DebtsByOrigin>();
-    for (const expense of expenses) {
-      let group = groups.get(expense.originId);
-      if (!group) {
-        group = { originId: expense.originId, origin: expense.origin, originType: expense.originType ?? null, expenses: [], totalDebt: 0 };
-        groups.set(expense.originId, group);
-      }
-      group.expenses.push(expense);
-      group.totalDebt += expense.debtValue;
-    }
+  private sortByType(debts: OriginDebt[]): DebtsByOrigin[] {
     const typeIndex = (group: DebtsByOrigin) => group.originType ? ORIGIN_GROUP_ORDER.indexOf(group.originType) : ORIGIN_GROUP_ORDER.length;
-    return [...groups.values()].sort((a, b) => typeIndex(a) - typeIndex(b) || b.totalDebt - a.totalDebt);
+    return debts
+      .map((debt) => ({ ...debt, originType: debt.originType ?? null, expenses: [] }))
+      .sort((a, b) => typeIndex(a) - typeIndex(b) || b.totalDebt - a.totalDebt);
   }
 
   exportPdf(rows: DebtsByOrigin[]): void {

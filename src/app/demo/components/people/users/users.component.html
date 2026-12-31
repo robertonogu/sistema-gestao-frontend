@@ -94,16 +94,14 @@
             <input pInputText [(ngModel)]="editName" maxlength="120" autocomplete="off"
                    [ngClass]="{ 'ng-invalid ng-dirty': submitted && !editName.trim() }" />
             <small class="p-error" *ngIf="submitted && !editName.trim()">Indique o nome.</small>
-            <small class="text-600 block mt-1">É o nome do funcionário, por isso muda em todo o sistema.</small>
         </div>
 
         <div class="field">
             <label class="tx-dlabel">Utilizador</label>
-            <input pInputText [(ngModel)]="editUsername" autocomplete="off" autocapitalize="none" placeholder="ex.: joao.silva"
+            <input pInputText [(ngModel)]="editUsername" autocomplete="off" autocapitalize="none"
                    [ngClass]="{ 'ng-invalid ng-dirty': submitted && (!editUsername.trim() || editUsername.trim().includes(' ')) }" />
             <small class="p-error" *ngIf="submitted && !editUsername.trim()">Indique o utilizador.</small>
             <small class="p-error" *ngIf="submitted && editUsername.trim().includes(' ')">Não pode ter espaços.</small>
-            <small class="text-600 block mt-1">É com este nome que entra na app.</small>
         </div>
     </ng-template>
 
